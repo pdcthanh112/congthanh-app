@@ -12,7 +12,6 @@ public interface CustomerReturns {
 
     List<ReturnRequest> mine(String customerId);
 
-    /** @param admin true khi người gọi là ADMIN/SUPPORT: xem được yêu cầu của mọi khách */
     ReturnRequest get(String returnId, String callerId, boolean admin);
 
     void cancel(String returnId, String customerId);

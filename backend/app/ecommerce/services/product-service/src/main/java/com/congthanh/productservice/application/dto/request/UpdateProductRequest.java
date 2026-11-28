@@ -7,10 +7,6 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.List;
 
-/**
- * Sửa thông tin sản phẩm. Trường null giữ nguyên giá trị cũ; {@code categoryIds} khác null thì thay toàn bộ danh mục.
- * {@code version} là khoá lạc quan lấy từ lần đọc trước: lệch thì trả 409. Trạng thái đổi qua endpoint riêng.
- */
 public record UpdateProductRequest(@NotBlank String id,
                                    @NotNull Long version,
                                    @Size(max = 255) String name,

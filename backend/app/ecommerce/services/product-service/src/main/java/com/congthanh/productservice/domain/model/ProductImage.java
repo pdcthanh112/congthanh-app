@@ -2,7 +2,6 @@ package com.congthanh.productservice.domain.model;
 
 import com.congthanh.commonservice.exception.BadRequestException;
 
-/** Ảnh của sản phẩm; {@code mediaId} là id do media-service cấp (unique toàn hệ thống). */
 public record ProductImage(long mediaId, String url, int displayOrder) {
 
     public ProductImage {

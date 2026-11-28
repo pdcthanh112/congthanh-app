@@ -17,21 +17,17 @@ import java.util.List;
 @Builder
 public class ProductAttributeValueRequest {
 
-    /** Id thuộc tính. */
     @NotNull
     private Long attribute;
 
     @NotBlank
     private String product;
 
-    /** Một giá trị (thuộc tính TEXT/NUMBER/BOOLEAN). Gửi {@code value} hoặc {@code values}, không cả hai. */
     private String value;
 
-    /** Nhiều giá trị cho thuộc tính MULTI_SELECT (ADR 0033). */
     @Size(max = 50)
     private List<String> values;
 
-    /** Danh sách giá trị đã gộp từ {@code value}/{@code values}; thiếu cả hai hoặc gửi cả hai thì 400. */
     public List<String> rawValues() {
         boolean hasValue = value != null && !value.isBlank();
         boolean hasValues = values != null && !values.isEmpty();

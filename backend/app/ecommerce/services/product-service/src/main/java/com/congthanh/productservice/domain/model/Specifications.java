@@ -8,10 +8,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/**
- * Thông số tự do của sản phẩm, chỉ để hiển thị (ADR 0033): nhóm có tên (hoặc không tên) chứa các dòng tên/giá trị.
- * Thông số cần lọc, so sánh hay kiểm giá trị phải là thuộc tính EAV ({@link ProductAttribute}), không đặt ở đây.
- */
 public record Specifications(List<Group> groups) {
 
     public static final Specifications EMPTY = new Specifications(List.of());
@@ -20,7 +16,6 @@ public record Specifications(List<Group> groups) {
     private static final int MAX_NAME_LENGTH = 120;
     private static final int MAX_VALUE_LENGTH = 1_000;
 
-    /** {@code name} null = nhóm không tiêu đề. */
     public record Group(String name, List<Item> items) {
         public Group {
             items = items == null ? List.of() : List.copyOf(items);
@@ -34,10 +29,6 @@ public record Specifications(List<Group> groups) {
         groups = groups == null ? List.of() : List.copyOf(groups);
     }
 
-    /**
-     * Chuẩn hoá và kiểm dữ liệu từ ngoài: bỏ khoảng trắng thừa, bỏ nhóm rỗng; tên/giá trị không được rỗng, không quá dài,
-     * tên dòng không trùng trong cùng nhóm, tên nhóm không trùng. Sai thì 400 nêu rõ vị trí.
-     */
     public static Specifications of(List<Group> raw) {
         if (raw == null || raw.isEmpty()) {
             return EMPTY;

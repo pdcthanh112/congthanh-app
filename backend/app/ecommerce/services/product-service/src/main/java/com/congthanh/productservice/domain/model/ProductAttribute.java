@@ -14,17 +14,10 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/**
- * Aggregate định nghĩa thuộc tính mô tả (EAV có kiểu, ADR 0030, 0033). {@code code} là khoá ổn định dùng trong URL lọc
- * và chỉ mục tìm kiếm; thuộc tính lọc được bắt buộc có code. Không đổi kiểu khi đã có giá trị (giá trị cũ sẽ lệch kiểu).
- * {@code options} là danh sách giá trị cho phép (chỉ TEXT/MULTI_SELECT); rỗng nghĩa là nhập tự do.
- */
 public final class ProductAttribute {
 
     public static final Pattern CODE = Pattern.compile("^[a-z][a-z0-9_]{0,63}$");
-    /** Trần số giá trị của một thuộc tính MULTI_SELECT trên một sản phẩm, giữ trang chi tiết và bộ lọc gọn. */
     public static final int MAX_VALUES_PER_PRODUCT = 20;
-    /** Trần số giá trị cho phép của một thuộc tính. */
     public static final int MAX_OPTIONS = 200;
     private static final int MAX_OPTION_LENGTH = 255;
 
@@ -43,7 +36,6 @@ public final class ProductAttribute {
         this.id = id;
     }
 
-    /** Thông số của một định nghĩa thuộc tính, dùng cho cả tạo mới và sửa. {@code options} null coi như rỗng. */
     public record Spec(String code, String name, AttributeDataType dataType, String unit, boolean filterable,
                        boolean searchable, int displayOrder, Long groupId, List<String> options) {
     }
@@ -54,16 +46,10 @@ public final class ProductAttribute {
         return a;
     }
 
-    /** @param hasValues thuộc tính đã có giá trị trên sản phẩm nào chưa (quyết định có được đổi kiểu không) */
     public void redefine(Spec spec, boolean hasValues) {
         apply(spec, hasValues);
     }
 
-    /**
-     * Chuẩn hoá các giá trị của thuộc tính này trên một sản phẩm. Thuộc tính không phải MULTI_SELECT nhận đúng một giá
-     * trị; giá trị trùng (không phân biệt hoa thường) bị gộp; có danh sách cho phép thì giá trị phải nằm trong đó và
-     * được viết lại đúng chính tả của danh sách.
-     */
     public List<AttributeValue> valuesOf(List<String> raws) {
         if (raws == null || raws.isEmpty()) {
             throw new BadRequestException(name + ": at least one value is required");
@@ -159,7 +145,6 @@ public final class ProductAttribute {
         return List.copyOf(out);
     }
 
-    /** Dựng lại từ storage, không kiểm tra lại. */
     public static ProductAttribute rehydrate(long id, String code, String name, AttributeDataType dataType, String unit,
                                              boolean filterable, boolean searchable, int displayOrder, Long groupId,
                                              List<String> options) {

@@ -9,10 +9,5 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class AddProductViewRequest {
-
-    private String productId;
-
-    private String customerId;
-
+public record AddProductViewRequest( String productId, String customerId) {
 }

@@ -4,7 +4,6 @@ import com.congthanh.commonservice.exception.BadRequestException;
 
 import java.util.Objects;
 
-/** Nhóm hiển thị của thông số sản phẩm ("Màn hình", "Pin"); trang chi tiết xếp nhóm theo {@code displayOrder} (ADR 0033). */
 public final class AttributeGroup {
 
     private static final int MAX_NAME_LENGTH = 255;

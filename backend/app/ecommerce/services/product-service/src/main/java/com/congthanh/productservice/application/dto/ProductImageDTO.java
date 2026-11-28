@@ -9,7 +9,6 @@ import lombok.NoArgsConstructor;
 import java.io.Serial;
 import java.io.Serializable;
 
-/** Ảnh sản phẩm; {@code id} là id media do media-service cấp. */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

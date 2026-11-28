@@ -20,39 +20,39 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class PromotionService implements CheckoutDiscounts, PromotionAdmin {
 
-    private final PromotionRepository repo;
+    private final PromotionRepository promotionRepository;
     private final Clock clock;
 
     @Override
     @Transactional(readOnly = true)
     public Quote quote(String code, String customerId, BigDecimal subtotal, String currency) {
-        Optional<Promotion> p = repo.findByCode(normalize(code));
+        Optional<Promotion> p = promotionRepository.findByCode(normalize(code));
         if (p.isEmpty()) {
             return Quote.rejected("NOT_FOUND", currency);
         }
-        int uses = customerId == null ? 0 : repo.countActiveRedemptions(p.get().id(), customerId);
+        int uses = customerId == null ? 0 : promotionRepository.countActiveRedemptions(p.get().id(), customerId);
         return p.get().quote(subtotal, currency, uses, clock.instant());
     }
 
     @Override
     @Transactional
     public Quote redeem(String code, String customerId, String orderId, BigDecimal subtotal, String currency) {
-        Optional<Redemption> existing = repo.findRedemption(orderId);
+        Optional<Redemption> existing = promotionRepository.findRedemption(orderId);
         if (existing.isPresent()) {
             Redemption r = existing.get();
             return r.cancelled() ? Quote.rejected("CANCELLED", currency)
                     : new Quote(true, r.discount(), r.currency(), null, r.promotionId());
         }
-        Optional<Promotion> locked = repo.lockByCode(normalize(code));
+        Optional<Promotion> locked = promotionRepository.lockByCode(normalize(code));
         if (locked.isEmpty()) {
             return Quote.rejected("NOT_FOUND", currency);
         }
         Promotion p = locked.get();
-        int uses = repo.countActiveRedemptions(p.id(), customerId);
+        int uses = promotionRepository.countActiveRedemptions(p.id(), customerId);
         Quote q = p.redeem(subtotal, currency, uses, orderId, customerId, clock.instant());
         if (q.valid()) {
-            repo.saveRedemption(new Redemption(p.id(), orderId, customerId, q.discount(), currency, false, clock.instant()));
-            repo.save(p);
+            promotionRepository.saveRedemption(new Redemption(p.id(), orderId, customerId, q.discount(), currency, false, clock.instant()));
+            promotionRepository.save(p);
         }
         return q;
     }
@@ -60,54 +60,54 @@ public class PromotionService implements CheckoutDiscounts, PromotionAdmin {
     @Override
     @Transactional
     public boolean cancelRedemption(String orderId, String reason) {
-        Optional<Redemption> r = repo.findRedemption(orderId);
+        Optional<Redemption> r = promotionRepository.findRedemption(orderId);
         if (r.isEmpty() || r.get().cancelled()) {
             return false;
         }
-        Promotion p = repo.lockById(r.get().promotionId())
+        Promotion p = promotionRepository.lockById(r.get().promotionId())
                 .orElseThrow(() -> PromotionException.notFound("promotion " + r.get().promotionId()));
         p.releaseUse(orderId, reason);
-        repo.saveRedemption(r.get().cancel());
-        repo.save(p);
+        promotionRepository.saveRedemption(r.get().cancel());
+        promotionRepository.save(p);
         return true;
     }
 
     @Override
     @Transactional
     public Promotion create(PromotionSpec s) {
-        if (repo.findByCode(normalize(s.code())).isPresent()) {
+        if (promotionRepository.findByCode(normalize(s.code())).isPresent()) {
             throw PromotionException.conflict("promotion code " + s.code() + " already exists");
         }
-        return repo.save(Promotion.create(s.code(), s.type(), s.rule(), s.usageLimit(), s.perCustomerLimit(),
+        return promotionRepository.save(Promotion.create(s.code(), s.type(), s.rule(), s.usageLimit(), s.perCustomerLimit(),
                 s.startsAt(), s.endsAt(), s.description()));
     }
 
     @Override
     @Transactional
     public Promotion update(long id, PromotionSpec s) {
-        Promotion p = repo.lockById(id).orElseThrow(() -> PromotionException.notFound("promotion " + id));
+        Promotion p = promotionRepository.lockById(id).orElseThrow(() -> PromotionException.notFound("promotion " + id));
         p.update(s.type(), s.rule(), s.usageLimit(), s.perCustomerLimit(), s.startsAt(), s.endsAt(), s.description());
-        return repo.save(p);
+        return promotionRepository.save(p);
     }
 
     @Override
     @Transactional
     public void deactivate(long id) {
-        Promotion p = repo.lockById(id).orElseThrow(() -> PromotionException.notFound("promotion " + id));
+        Promotion p = promotionRepository.lockById(id).orElseThrow(() -> PromotionException.notFound("promotion " + id));
         p.deactivate();
-        repo.save(p);
+        promotionRepository.save(p);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Promotion byId(long id) {
-        return repo.findById(id).orElseThrow(() -> PromotionException.notFound("promotion " + id));
+        return promotionRepository.findById(id).orElseThrow(() -> PromotionException.notFound("promotion " + id));
     }
 
     @Override
     @Transactional(readOnly = true)
     public Promotion byCode(String code) {
-        return repo.findByCode(normalize(code)).orElseThrow(() -> PromotionException.notFound("promotion " + code));
+        return promotionRepository.findByCode(normalize(code)).orElseThrow(() -> PromotionException.notFound("promotion " + code));
     }
 
     private static String normalize(String code) {

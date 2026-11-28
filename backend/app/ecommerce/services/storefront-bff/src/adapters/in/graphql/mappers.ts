@@ -1,16 +1,7 @@
 import type { OrderDto, OrderSummaryDto, Recommendation, StockLevel } from "@ecommerce/clients";
 import { formatMoney, fromDecimal, type Money, toDecimal } from "@ecommerce/shared";
 import type { CartSnapshot, CheckoutOutcome } from "../../../application/storefront.service.js";
-import type {
-  CartModel,
-  CheckoutResultModel,
-  MoneyModel,
-  OrderModel,
-  OrderSummaryModel,
-  RecommendationModel,
-  StockModel,
-  StockStatusGql,
-} from "./types.js";
+import type { CartModel, CheckoutResultModel, MoneyModel, OrderModel, OrderSummaryModel, RecommendationModel, StockModel, StockStatusGql } from "./types.js";
 
 export function money(m: Money): MoneyModel {
   return { amount: toDecimal(m), currency: m.currency, formatted: formatMoney(m) };

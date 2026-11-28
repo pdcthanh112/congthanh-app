@@ -20,7 +20,6 @@ public class ProductAttributeValueDTO implements Serializable {
 
     private Long id;
 
-    /** Tên thuộc tính (giữ tên trường cũ cho client hiện có). */
     private String attribute;
 
     private Long attributeId;
@@ -35,10 +34,8 @@ public class ProductAttributeValueDTO implements Serializable {
 
     private String unit;
 
-    /** Thứ tự của thuộc tính trong nhóm (product_attribute.display_order). */
     private int attributeOrder;
 
-    /** Nhóm hiển thị; null khi thuộc tính không thuộc nhóm nào (ADR 0033). */
     private Long groupId;
 
     private String groupName;

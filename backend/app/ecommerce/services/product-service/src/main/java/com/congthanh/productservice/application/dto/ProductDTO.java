@@ -12,7 +12,6 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Sản phẩm đọc từ write model (back-office). Trang storefront đọc read model qua ProductDetailVm. */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -46,23 +45,19 @@ public class ProductDTO implements Serializable {
 
     private String description;
 
-    /** Đường dẫn ảnh đại diện. */
     private String thumbnail;
 
     private List<ProductImageDTO> image;
 
     private List<ProductAttributeValueDTO> attribute;
 
-    /** Thông số tự do chỉ để hiển thị (ADR 0033); chỉ có ở API chi tiết, danh sách để null. */
     private List<Specifications.Group> specifications;
 
     private String supplier;
 
-    /** Id thương hiệu ở catalog-service (chuỗi để client JS không mất chính xác). */
     private String brand;
 
     private ProductStatus status;
 
-    /** Khoá lạc quan: gửi lại khi cập nhật để không ghi đè thay đổi của người khác. */
     private Long version;
 }

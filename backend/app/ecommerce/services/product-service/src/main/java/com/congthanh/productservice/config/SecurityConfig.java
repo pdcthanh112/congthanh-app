@@ -8,7 +8,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
-/** Thay JWT tự ký (SecurityFilter cũ) bằng resource server Keycloak. Đọc công khai, ghi cần SELLER/ADMIN. */
 @Configuration
 class SecurityConfig {
 
@@ -22,7 +21,6 @@ class SecurityConfig {
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/api/ecommerce/products/read-model/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/ecommerce/**").permitAll()
-                        // Định nghĩa thuộc tính và trục variant dùng chung cho cả catalog: chỉ ADMIN sửa.
                         .requestMatchers("/api/ecommerce/product-attribute/**", "/api/ecommerce/variant-options/**").hasRole("ADMIN")
                         .requestMatchers("/api/ecommerce/**").hasAnyRole("SELLER", "ADMIN")
                         .anyRequest().denyAll())

@@ -73,7 +73,6 @@ class SubscriptionController {
         return Dto.of(subs.resume(id, jwt.getSubject()));
     }
 
-    /** Huỷ ngay, không cần gọi điện hay qua nhiều bước (FTC click-to-cancel). */
     @PostMapping("/{id}/cancel")
     Dto cancel(@PathVariable String id, @RequestBody(required = false) CancelRequest r, @AuthenticationPrincipal Jwt jwt) {
         return Dto.of(subs.cancel(id, jwt.getSubject(), r == null ? null : r.reason()));

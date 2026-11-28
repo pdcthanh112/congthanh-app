@@ -1,13 +1,12 @@
-import type { ProductDetail, ProductOptionValue, ProductSummary, ProductVariant, StockLevel } from '@ecommerce/clients';
-import type { Principal } from '@ecommerce/platform';
-import DataLoader from 'dataloader';
-import type { StorefrontService } from '../../../application/storefront.service.js';
+import type { ProductDetail, ProductOptionValue, ProductSummary, ProductVariant, StockLevel } from "@ecommerce/clients";
+import type { Principal } from "@ecommerce/platform";
+import DataLoader from "dataloader";
+import type { StorefrontService } from "../../../application/storefront.service.js";
 
 export class Loaders {
   readonly summary: DataLoader<string, ProductSummary | null>;
   readonly detail: DataLoader<string, ProductDetail>;
   readonly stock: DataLoader<string, StockLevel | null>;
-  /** Biến thể và giá trị option chỉ cần cho trang chi tiết (một sản phẩm), nên không gom lô mà chỉ nhớ trong request. */
   readonly variants: DataLoader<string, ProductVariant[]>;
   readonly optionValues: DataLoader<string, ProductOptionValue[]>;
 
@@ -40,7 +39,7 @@ export function loadersOf(ctx: GqlCtx, svc: StorefrontService): Loaders {
 }
 
 export function clientIp(ctx: GqlCtx): string | undefined {
-  const fwd = ctx.req?.headers['x-forwarded-for'];
-  const first = (Array.isArray(fwd) ? fwd[0] : fwd)?.split(',')[0]?.trim();
+  const fwd = ctx.req?.headers["x-forwarded-for"];
+  const first = (Array.isArray(fwd) ? fwd[0] : fwd)?.split(",")[0]?.trim();
   return first || ctx.req?.ip;
 }

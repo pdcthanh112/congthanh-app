@@ -4,7 +4,6 @@ import com.congthanh.returnsservice.domain.model.OrderSnapshot;
 
 import java.time.Instant;
 
-/** Dựng bản chiếu đơn hàng từ event của order/shipping. */
 public interface OrderProjection {
 
     void placed(OrderSnapshot order);

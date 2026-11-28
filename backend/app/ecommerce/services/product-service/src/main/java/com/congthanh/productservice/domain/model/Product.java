@@ -22,12 +22,6 @@ import java.util.function.LongSupplier;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-/**
- * Aggregate Product: sản phẩm gốc ({@code parentId == null}) hoặc variant (đúng một cấp dưới sản phẩm gốc, ADR 0030).
- * Mọi thay đổi đi qua method có kiểm bất biến và ghi một {@link ProductEvent}; adapter persistence lưu aggregate rồi
- * ghi event vào outbox cùng transaction. Ràng buộc cần nhìn các aggregate khác (slug/SKU/GTIN unique, tổ hợp variant
- * không trùng) do use case kiểm trước, DB là chốt chặn cuối.
- */
 public final class Product {
 
     private static final Pattern GTIN = Pattern.compile("^[0-9]{8,14}$");
@@ -54,7 +48,6 @@ public final class Product {
     private final Long version;
     private final List<ProductImage> images = new ArrayList<>();
     private final List<CategoryAssignment> categories = new ArrayList<>();
-    /** Giá trị thông số theo id thuộc tính; thuộc tính MULTI_SELECT có thể có nhiều giá trị (ADR 0033). */
     private final Map<Long, List<AttributeValue>> attributes = new LinkedHashMap<>();
     private final List<OptionValue> optionValues = new ArrayList<>();
     private final List<OptionSelection> selections = new ArrayList<>();
@@ -68,20 +61,14 @@ public final class Product {
         this.version = version;
     }
 
-    /**
-     * Thông tin tạo sản phẩm gốc. Ảnh là ảnh đã có trên media-service. {@code ownerId}: subject của SELLER tạo sản
-     * phẩm, {@code null} là sản phẩm của sàn (chỉ ADMIN sửa).
-     */
     public record Draft(String id, String name, String slug, String sku, String gtin, Money price, String description,
                         String supplier, Long brandId, boolean featured, List<String> categoryIds,
                         List<ProductImage> images, Long thumbnailId, String ownerId) {
     }
 
-    /** Thông tin tạo variant; {@code name} trống thì ghép tên sản phẩm gốc với các giá trị đã chọn. */
     public record VariantDraft(String id, String name, String sku, String gtin, Money price, ProductStatus status) {
     }
 
-    /** Tạo sản phẩm gốc ở trạng thái INACTIVE (bật bán bằng {@link #activate}). */
     public static Product create(Draft d) {
         Product p = new Product(d.id(), null, null, null);
         p.status = ProductStatus.INACTIVE;
@@ -112,11 +99,6 @@ public final class Product {
         return p;
     }
 
-    /**
-     * Tạo variant dưới sản phẩm gốc này. {@code chosen}: đúng một giá trị trên mỗi trục, đã khai báo trên sản phẩm gốc
-     * (xem {@link #declareOptionValue}). {@code existingAxes}: bộ trục của các variant đang có (rỗng nếu chưa có), mọi
-     * variant phải dùng cùng bộ trục. Use case kiểm SKU và tổ hợp chưa tồn tại trước khi gọi.
-     */
     public Product createVariant(VariantDraft d, List<OptionValue> chosen, Set<Long> existingAxes) {
         requireLive();
         if (parentId != null) {
@@ -162,15 +144,10 @@ public final class Product {
         return v;
     }
 
-    /** Id các giá trị đã chọn, sắp tăng dần, nối '-' (giống seed và unique index products_variant_key). */
     public static String variantKey(Collection<OptionValue> values) {
         return values.stream().map(OptionValue::id).sorted().map(String::valueOf).collect(Collectors.joining("-"));
     }
 
-    /**
-     * Trả giá trị trục đã khai báo (khớp không phân biệt hoa thường), hoặc khai báo mới với thứ tự tiếp theo.
-     * Chỉ sản phẩm gốc mới khai báo giá trị trục.
-     */
     public OptionValue declareOptionValue(long optionId, String value, LongSupplier newId) {
         requireLive();
         if (parentId != null) {

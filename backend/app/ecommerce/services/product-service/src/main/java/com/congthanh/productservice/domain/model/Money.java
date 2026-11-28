@@ -6,7 +6,6 @@ import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
-/** Số tiền không âm kèm currency ISO 4217 (ADR 0029: không có currency mặc định). */
 public record Money(BigDecimal amount, String currency) {
 
     private static final Pattern ISO_4217 = Pattern.compile("^[A-Z]{3}$");
@@ -23,7 +22,6 @@ public record Money(BigDecimal amount, String currency) {
         }
     }
 
-    /** Có số tiền thì bắt buộc currency; không có số tiền thì không có giá. Currency được chuẩn hoá chữ hoa. */
     public static Money ofNullable(BigDecimal amount, String currency) {
         if (amount == null) {
             return null;

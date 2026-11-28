@@ -1,13 +1,5 @@
 import { CurrentPrincipal, type Principal } from "@ecommerce/platform";
-import {
-  Args,
-  Context,
-  ID,
-  Int,
-  Mutation,
-  Query,
-  Resolver,
-} from "@nestjs/graphql";
+import { Args, Context, ID, Int, Mutation, Query, Resolver } from "@nestjs/graphql";
 import { StorefrontService } from "../../../application/storefront.service.js";
 import { type GqlCtx, loadersOf } from "./loaders.js";
 import { cart, money } from "./mappers.js";
@@ -25,10 +17,7 @@ export class CartResolver {
   @Query(() => PromotionQuoteModel, {
     description: "Thử mã giảm giá trên giỏ hiện tại",
   })
-  async quotePromotion(
-    @CurrentPrincipal() p: Principal,
-    @Args("code") code: string,
-  ): Promise<PromotionQuoteModel> {
+  async quotePromotion(@CurrentPrincipal() p: Principal, @Args("code") code: string): Promise<PromotionQuoteModel> {
     const q = await this.svc.quotePromotion(p, code);
     return {
       valid: q.valid,
@@ -56,18 +45,11 @@ export class CartResolver {
     @Args("itemId", { type: () => ID }) itemId: string,
     @Args("quantity", { type: () => Int }) quantity: number,
   ) {
-    return this.view(
-      await this.svc.updateItem(p, Number(itemId), quantity),
-      ctx,
-    );
+    return this.view(await this.svc.updateItem(p, Number(itemId), quantity), ctx);
   }
 
   @Mutation(() => CartModel)
-  async removeCartItem(
-    @CurrentPrincipal() p: Principal,
-    @Context() ctx: GqlCtx,
-    @Args("itemId", { type: () => ID }) itemId: string,
-  ) {
+  async removeCartItem(@CurrentPrincipal() p: Principal, @Context() ctx: GqlCtx, @Args("itemId", { type: () => ID }) itemId: string) {
     return this.view(await this.svc.removeItem(p, Number(itemId)), ctx);
   }
 
@@ -76,14 +58,9 @@ export class CartResolver {
     return this.view(await this.svc.clearCart(p), ctx);
   }
 
-  /** Giỏ đã nạp sẵn thông tin sản phẩm: mồi DataLoader để trường Product không gọi lại gRPC. */
-  private view(
-    snapshot: Awaited<ReturnType<StorefrontService["cart"]>>,
-    ctx: GqlCtx,
-  ): CartModel {
+  private view(snapshot: Awaited<ReturnType<StorefrontService["cart"]>>, ctx: GqlCtx): CartModel {
     const loaders = loadersOf(ctx, this.svc);
-    for (const l of snapshot.lines)
-      if (l.product) loaders.summary.prime(l.productId, l.product);
+    for (const l of snapshot.lines) if (l.product) loaders.summary.prime(l.productId, l.product);
     return cart(snapshot);
   }
 }

@@ -1,30 +1,20 @@
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import {
-  CartClient,
-  CheckoutClient,
-  CustomerClient,
-  InventoryClient,
-  OrderClient,
-  ProductClient,
-  PromotionClient,
-  RecommendationClient,
-  SearchClient,
-} from '@ecommerce/clients';
-import { PlatformAuthModule, PlatformHealthModule, PlatformLoggerModule, subgraphConfig } from '@ecommerce/platform';
-import { type DynamicModule, Module } from '@nestjs/common';
-import { GraphQLModule } from '@nestjs/graphql';
-import { CartResolver } from './adapters/in/graphql/cart.resolver.js';
-import { OrderResolver } from './adapters/in/graphql/order.resolver.js';
-import { ProductResolver } from './adapters/in/graphql/product.resolver.js';
-import { RecommendationResolver } from './adapters/in/graphql/recommendation.resolver.js';
-import { CategoryRef } from './adapters/in/graphql/types.js';
+import { CartClient, CheckoutClient, CustomerClient, InventoryClient, OrderClient, ProductClient, PromotionClient, RecommendationClient, SearchClient } from "@ecommerce/clients";
+import { PlatformAuthModule, PlatformHealthModule, PlatformLoggerModule, subgraphConfig } from "@ecommerce/platform";
+import { type DynamicModule, Module } from "@nestjs/common";
+import { GraphQLModule } from "@nestjs/graphql";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { CartResolver } from "./adapters/in/graphql/cart.resolver.js";
+import { OrderResolver } from "./adapters/in/graphql/order.resolver.js";
+import { ProductResolver } from "./adapters/in/graphql/product.resolver.js";
+import { RecommendationResolver } from "./adapters/in/graphql/recommendation.resolver.js";
+import { CategoryRef } from "./adapters/in/graphql/types.js";
 import {
   ADDRESSES,
   type AddressPort,
   CARTS,
-  type CartPort,
   CHECKOUTS,
+  type CartPort,
   type CheckoutPort,
   INVENTORY,
   type InventoryPort,
@@ -38,9 +28,9 @@ import {
   type RecommendationPort,
   SEARCH,
   type SearchPort,
-} from './application/ports.js';
-import { StorefrontService } from './application/storefront.service.js';
-import type { Env } from './config/env.js';
+} from "./application/ports.js";
+import { StorefrontService } from "./application/storefront.service.js";
+import type { Env } from "./config/env.js";
 
 export interface Backends {
   products: ProductPort;
@@ -71,7 +61,7 @@ export function realBackends(env: Env): Backends {
   };
 }
 
-const serviceDir = join(dirname(fileURLToPath(import.meta.url)), '..');
+const serviceDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 @Module({})
 export class AppModule {
@@ -94,7 +84,7 @@ export class AppModule {
         GraphQLModule.forRoot(
           subgraphConfig({
             serviceDir,
-            production: env.NODE_ENV === 'production',
+            production: env.NODE_ENV === "production",
             extra: { buildSchemaOptions: { orphanedTypes: [CategoryRef] } },
           }),
         ),
