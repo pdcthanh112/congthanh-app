@@ -32,10 +32,10 @@ public class CustomAuditingEntityListener extends AuditingEntityListener {
     @Override
     @PreUpdate
     public void touchForUpdate(@NotNull Object target) {
-        BaseEntity entity = (BaseEntity) target;
-        if (entity.getUpdatedBy() == null) {
-            super.touchForUpdate(target);
-        }
+        // Luôn ghi updatedBy theo auditor hiện tại (người đăng nhập, không có thì common.audit.system-auditor): entity
+        // nạp từ DB luôn có updatedBy nên kiểm "khác null" sẽ giữ mãi người tạo. AuditorAware trả rỗng thì
+        // AuditingHandler không gán gì, cột giữ giá trị cũ chứ không thành null.
+        super.touchForUpdate(target);
     }
 
 }

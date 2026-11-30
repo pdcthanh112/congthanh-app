@@ -12,8 +12,8 @@ public interface AttributeGroupService {
 
     AttributeGroupDto create(AttributeGroupRequest request);
 
-    AttributeGroupDto update(long id, AttributeGroupRequest request);
+    AttributeGroupDto update(Long id, AttributeGroupRequest request);
 
     /** Xoá nhóm; thuộc tính trong nhóm thành "không nhóm". Không có nhóm thì 404. */
-    void delete(long id);
+    void delete(Long id);
 }

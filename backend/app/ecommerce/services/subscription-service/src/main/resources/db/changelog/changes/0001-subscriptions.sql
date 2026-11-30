@@ -21,3 +21,10 @@ CREATE TABLE subscriptions (
 CREATE INDEX subscriptions_customer ON subscriptions (customer_id, created_at DESC);
 CREATE INDEX subscriptions_due ON subscriptions (next_delivery_date) WHERE status = 'ACTIVE';
 CREATE INDEX subscriptions_retry ON subscriptions (next_attempt_at) WHERE status = 'PAST_DUE';
+
+CREATE TABLE renewal_orders (
+    order_id        VARCHAR(36) PRIMARY KEY,
+    subscription_id BIGINT      NOT NULL REFERENCES subscriptions (id),
+    cycle           INT         NOT NULL,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);

@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface ProductAttributeRepository {
 
-    Optional<ProductAttribute> findById(long id);
+    Optional<ProductAttribute> findById(Long id);
 
     Optional<ProductAttribute> findByCode(String code);
 
@@ -17,7 +17,7 @@ public interface ProductAttributeRepository {
     List<ProductAttribute> findAll();
 
     /** Đã có sản phẩm nào mang giá trị của thuộc tính này chưa. */
-    boolean hasValues(long id);
+    boolean hasValues(Long id);
 
     void save(ProductAttribute attribute);
 }

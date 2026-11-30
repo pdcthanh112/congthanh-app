@@ -6,7 +6,7 @@ import java.time.Instant;
 public interface ProductViews {
 
     /** @return id lượt xem */
-    long record(String productId, String customerId, Instant viewedAt);
+    Long record(String productId, String customerId, Instant viewedAt);
 
     long count(String productId);
 }

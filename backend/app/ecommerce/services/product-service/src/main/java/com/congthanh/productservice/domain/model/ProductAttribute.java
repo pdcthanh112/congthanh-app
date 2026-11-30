@@ -21,7 +21,7 @@ public final class ProductAttribute {
     public static final int MAX_OPTIONS = 200;
     private static final int MAX_OPTION_LENGTH = 255;
 
-    private final long id;
+    private final Long id;
     private String code;
     private String name;
     private AttributeDataType dataType;
@@ -32,7 +32,7 @@ public final class ProductAttribute {
     private Long groupId;
     private List<String> options = List.of();
 
-    private ProductAttribute(long id) {
+    private ProductAttribute(Long id) {
         this.id = id;
     }
 
@@ -40,7 +40,7 @@ public final class ProductAttribute {
                        boolean searchable, int displayOrder, Long groupId, List<String> options) {
     }
 
-    public static ProductAttribute define(long id, Spec spec) {
+    public static ProductAttribute define(Long id, Spec spec) {
         ProductAttribute a = new ProductAttribute(id);
         a.apply(spec, false);
         return a;
@@ -145,7 +145,7 @@ public final class ProductAttribute {
         return List.copyOf(out);
     }
 
-    public static ProductAttribute rehydrate(long id, String code, String name, AttributeDataType dataType, String unit,
+    public static ProductAttribute rehydrate(Long id, String code, String name, AttributeDataType dataType, String unit,
                                              boolean filterable, boolean searchable, int displayOrder, Long groupId,
                                              List<String> options) {
         ProductAttribute a = new ProductAttribute(id);
@@ -161,7 +161,7 @@ public final class ProductAttribute {
         return a;
     }
 
-    public long id() { return id; }
+    public Long id() { return id; }
     public String code() { return code; }
     public String name() { return name; }
     public AttributeDataType dataType() { return dataType; }

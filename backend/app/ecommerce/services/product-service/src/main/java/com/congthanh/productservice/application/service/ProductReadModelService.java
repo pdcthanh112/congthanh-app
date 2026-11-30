@@ -111,7 +111,7 @@ public class ProductReadModelService implements ProductReadModelUseCase {
     }
 
     @Override
-    public void onBrandChanged(long brandId, String name, String slug, Instant at) {
+    public void onBrandChanged(Long brandId, String name, String slug, Instant at) {
         store.applyBrand(brandId, name, slug, at);
     }
 

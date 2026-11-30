@@ -10,6 +10,6 @@ public interface Tax {
 
     Map<String, Money> calculate(Address address, List<TaxableLine> lines);
 
-    record TaxableLine(String lineId, long taxClassId, Money taxable) {
+    record TaxableLine(String lineId, Long taxClassId, Money taxable) {
     }
 }

@@ -8,7 +8,7 @@ import java.util.Optional;
 /** Lưu nhóm hiển thị của thông số (ADR 0033). */
 public interface AttributeGroupRepository {
 
-    Optional<AttributeGroup> findById(long id);
+    Optional<AttributeGroup> findById(Long id);
 
     Optional<AttributeGroup> findByNameIgnoreCase(String name);
 
@@ -18,5 +18,5 @@ public interface AttributeGroupRepository {
     void save(AttributeGroup group);
 
     /** Xoá nhóm; thuộc tính trong nhóm thành "không nhóm" (FK ON DELETE SET NULL). */
-    void delete(long id);
+    void delete(Long id);
 }

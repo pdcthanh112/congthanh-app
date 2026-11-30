@@ -25,7 +25,7 @@ class SnapshotJsonTest {
         s.changeAddresses(new Address("A", "1", "L", null, null, null, "CA", "US", null), null);
         s.applyQuote(new CheckoutSession.Quote(
                 List.of(new CheckoutSession.PricedLine("p-1", "S", "N", 2, Money.of("10", "USD"), Money.of("12", "USD"),
-                        Money.of("20", "USD"), 500, 1)),
+                        Money.of("20", "USD"), 500, 1L)),
                 List.of(), Money.of("5", "USD"), null,
                 List.of(new CheckoutSession.ShippingOption("internal", "standard", "Std", Money.of("3", "USD"), 1, 2)),
                 Map.of("p-1", Money.of("2", "USD"))), now, Duration.ofMinutes(30));

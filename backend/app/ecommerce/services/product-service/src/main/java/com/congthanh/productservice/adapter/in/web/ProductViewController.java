@@ -31,7 +31,7 @@ public class ProductViewController {
 
     @PostMapping("/add-product-view")
     public ResponseEntity<Response<ProductViewDTO>> addProductView(@RequestBody AddProductViewRequest requestData) {
-        ProductViewDTO result = productViewService.addProductView(requestData.getProductId(), requestData.getCustomerId());
+        ProductViewDTO result = productViewService.addProductView(requestData.productId(), requestData.customerId());
         Response<ProductViewDTO> response = new Response<>();
         response.setData(result);
         response.setStatus(ResponseStatus.STATUS_SUCCESS);

@@ -266,7 +266,7 @@ class ProductReadModelServiceTest {
         }
 
         @Override
-        public void applyBrand(long brandId, String name, String slug, Instant at) {
+        public void applyBrand(Long brandId, String name, String slug, Instant at) {
         }
     }
 

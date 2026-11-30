@@ -28,7 +28,7 @@ public class ProductViewServiceImpl implements ProductViewService {
             throw new BadRequestException("productId and customerId are required");
         }
         Instant now = clock.instant();
-        long id = views.record(productId, customerId, now);
+        Long id = views.record(productId, customerId, now);
         return ProductViewDTO.builder().id(id).productId(productId).customerId(customerId).viewedAt(now.toEpochMilli()).build();
     }
 }

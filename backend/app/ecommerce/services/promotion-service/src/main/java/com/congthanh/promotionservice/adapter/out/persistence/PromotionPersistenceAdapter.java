@@ -30,7 +30,7 @@ class PromotionPersistenceAdapter implements PromotionRepository {
     private final OutboxWriter outbox;
 
     @Override
-    public Optional<Promotion> findById(long id) {
+    public Optional<Promotion> findById(Long id) {
         return promotions.findById(id).map(PromotionPersistenceAdapter::toDomain);
     }
 
@@ -47,7 +47,7 @@ class PromotionPersistenceAdapter implements PromotionRepository {
 
     @Override
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
-    public Optional<Promotion> lockById(long id) {
+    public Optional<Promotion> lockById(Long id) {
         return promotions.lockById(id).map(PromotionPersistenceAdapter::toDomain);
     }
 
@@ -91,7 +91,7 @@ class PromotionPersistenceAdapter implements PromotionRepository {
     }
 
     @Override
-    public int countActiveRedemptions(long promotionId, String customerId) {
+    public int countActiveRedemptions(Long promotionId, String customerId) {
         return redemptions.countByPromotionIdAndCustomerIdAndCancelledFalse(promotionId, customerId);
     }
 

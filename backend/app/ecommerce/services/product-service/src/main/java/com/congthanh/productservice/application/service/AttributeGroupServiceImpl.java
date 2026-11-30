@@ -37,7 +37,7 @@ public class AttributeGroupServiceImpl implements AttributeGroupService {
 
     @Override
     @Transactional
-    public AttributeGroupDto update(long id, AttributeGroupRequest request) {
+    public AttributeGroupDto update(Long id, AttributeGroupRequest request) {
         AttributeGroup g = require(id);
         g.rename(request.name(), request.displayOrder());
         requireUnique(g);
@@ -47,18 +47,18 @@ public class AttributeGroupServiceImpl implements AttributeGroupService {
 
     @Override
     @Transactional
-    public void delete(long id) {
+    public void delete(Long id) {
         require(id);
         groups.delete(id);
     }
 
-    private AttributeGroup require(long id) {
+    private AttributeGroup require(Long id) {
         return groups.findById(id).orElseThrow(() -> new NotFoundException("attribute group not found: " + id));
     }
 
     /** Tên unique (DB cũng chặn bằng unique index lower(name)); kiểm trước để trả 409 rõ ràng. */
     private void requireUnique(AttributeGroup g) {
-        groups.findByNameIgnoreCase(g.name()).filter(o -> o.id() != g.id()).ifPresent(o -> {
+        groups.findByNameIgnoreCase(g.name()).filter(o -> !o.id().equals(g.id())).ifPresent(o -> {
             throw new ConflictException("attribute group name already exists: " + g.name());
         });
     }

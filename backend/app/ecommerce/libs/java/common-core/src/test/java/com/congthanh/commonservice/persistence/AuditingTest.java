@@ -59,6 +59,46 @@ class AuditingTest {
         });
     }
 
+    @Test
+    void updateStampsTheCurrentUserAndKeepsTheCreator() {
+        runner.run(context -> {
+            NoteRepository notes = context.getBean(NoteRepository.class);
+            signIn("seller-1");
+            Long id = notes.saveAndFlush(new Note()).id;
+
+            signIn("seller-2");
+            Note loaded = notes.findById(id).orElseThrow();
+            loaded.text = "changed";
+            notes.saveAndFlush(loaded);
+
+            Note stored = notes.findById(id).orElseThrow();
+            assertThat(stored.getCreatedBy()).isEqualTo("seller-1");
+            assertThat(stored.getUpdatedBy()).isEqualTo("seller-2");
+        });
+    }
+
+    @Test
+    void updateWithoutAUserStampsTheSystemAuditor() {
+        runner.withPropertyValues("common.audit.system-auditor=catalog-job").run(context -> {
+            NoteRepository notes = context.getBean(NoteRepository.class);
+            signIn("seller-1");
+            Long id = notes.saveAndFlush(new Note()).id;
+
+            SecurityContextHolder.clearContext();
+            Note loaded = notes.findById(id).orElseThrow();
+            loaded.text = "changed";
+            notes.saveAndFlush(loaded);
+
+            Note stored = notes.findById(id).orElseThrow();
+            assertThat(stored.getCreatedBy()).isEqualTo("seller-1");
+            assertThat(stored.getUpdatedBy()).isEqualTo("catalog-job");
+        });
+    }
+
+    private static void signIn(String userId) {
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(userId, "n/a", "ROLE_SELLER"));
+    }
+
     @Configuration(proxyBeanMethods = false)
     @EntityScan(basePackageClasses = AuditingTest.class)
     @EnableJpaRepositories(basePackageClasses = AuditingTest.class, considerNestedRepositories = true)
@@ -73,5 +113,7 @@ class AuditingTest {
         @Id
         @GeneratedValue
         Long id;
+
+        String text;
     }
 }

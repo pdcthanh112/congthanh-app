@@ -12,7 +12,7 @@ public record CategoryAttributeTemplate(String categoryId, List<Item> items) {
     public static final int MAX_ITEMS = 100;
     private static final int MAX_CATEGORY_ID_LENGTH = 32;
 
-    public record Item(long attributeId, boolean required, int displayOrder) {
+    public record Item(Long attributeId, boolean required, int displayOrder) {
     }
 
     public CategoryAttributeTemplate {

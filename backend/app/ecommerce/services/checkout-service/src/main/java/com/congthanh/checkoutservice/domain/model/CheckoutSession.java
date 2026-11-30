@@ -20,7 +20,7 @@ public final class CheckoutSession {
     }
 
     public record PricedLine(String productId, String sku, String name, int quantity, Money unitPrice, Money compareAt,
-                             Money lineTotal, int weightGrams, long taxClassId) {
+                             Money lineTotal, int weightGrams, Long taxClassId) {
     }
 
     public record ShippingOption(String carrier, String serviceCode, String serviceName, Money fee, int daysMin,

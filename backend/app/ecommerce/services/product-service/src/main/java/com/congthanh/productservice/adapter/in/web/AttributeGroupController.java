@@ -45,13 +45,13 @@ class AttributeGroupController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Rename or reorder an attribute group")
-    ResponseEntity<Response<AttributeGroupDto>> update(@PathVariable("id") long id, @Valid @RequestBody AttributeGroupRequest body) {
+    ResponseEntity<Response<AttributeGroupDto>> update(@PathVariable("id") Long id, @Valid @RequestBody AttributeGroupRequest body) {
         return ResponseEntity.ok(ok(attributeGroupService.update(id, body), "Updated successfully"));
     }
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete an attribute group", description = "Attributes in the group become ungrouped")
-    ResponseEntity<Void> delete(@PathVariable("id") long id) {
+    ResponseEntity<Void> delete(@PathVariable("id") Long id) {
         attributeGroupService.delete(id);
         return ResponseEntity.noContent().build();
     }

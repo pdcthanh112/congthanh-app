@@ -2,7 +2,7 @@ package com.congthanh.productservice.domain.model;
 
 import com.congthanh.commonservice.exception.BadRequestException;
 
-public record ProductImage(long mediaId, String url, int displayOrder) {
+public record ProductImage(Long mediaId, String url, int displayOrder) {
 
     public ProductImage {
         if (url == null || url.isBlank()) {

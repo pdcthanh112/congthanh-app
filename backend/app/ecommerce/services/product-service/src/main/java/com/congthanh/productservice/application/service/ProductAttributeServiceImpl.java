@@ -58,11 +58,11 @@ public class ProductAttributeServiceImpl implements ProductAttributeService {
 
     /** Tên và code unique (DB cũng chặn); kiểm trước để trả lời rõ ràng. */
     private void requireUnique(ProductAttribute a) {
-        attributes.findByNameIgnoreCase(a.name()).filter(o -> o.id() != a.id()).ifPresent(o -> {
+        attributes.findByNameIgnoreCase(a.name()).filter(o -> !o.id().equals(a.id())).ifPresent(o -> {
             throw new ConflictException("attribute name already exists: " + a.name());
         });
         if (a.code() != null) {
-            attributes.findByCode(a.code()).filter(o -> o.id() != a.id()).ifPresent(o -> {
+            attributes.findByCode(a.code()).filter(o -> !o.id().equals(a.id())).ifPresent(o -> {
                 throw new ConflictException("attribute code already exists: " + a.code());
             });
         }

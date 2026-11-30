@@ -1,4 +1,4 @@
 package com.congthanh.productservice.domain.model;
 
-public record OptionSelection(long optionId, long optionValueId, int displayOrder) {
+public record OptionSelection(Long optionId, Long optionValueId, int displayOrder) {
 }

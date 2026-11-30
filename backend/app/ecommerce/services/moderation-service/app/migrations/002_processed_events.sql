@@ -1,6 +1,0 @@
--- Chống xử lý trùng yêu cầu xoá dữ liệu từ privacy-service (ADR 0027).
-CREATE TABLE processed_events (
-    event_id     TEXT PRIMARY KEY,
-    consumer     TEXT        NOT NULL,
-    processed_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);

@@ -6,37 +6,37 @@ INSERT INTO product_attribute (id, name, created_at, created_by, updated_at, upd
     (16556939800219645, 'Pages', CURRENT_TIMESTAMP, 'thanh', CURRENT_TIMESTAMP, 'thanh'),
     (16556939800219646, 'ISBN', CURRENT_TIMESTAMP, 'thanh', CURRENT_TIMESTAMP, 'thanh');
 
-INSERT INTO products (id, name, slug, has_variant, sku, gtin, price, parent_id, description, status) VALUES
-    (279094089499572, 'Nhà Giả Kim', 'nha-gia-kim', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE'),
-    (369334726608713, 'Iphone 16 Pro Max', 'iphone-16-pro-max', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE'),
-    (2990462819940328, 'Iphone 15 Pro Max', 'iphone-15-pro-max', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE'),
-    (1969035744565312, 'Iphone 14 Pro Max', 'iphone-14-pro-max', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE'),
-    (1523785008147580, 'Iphone 16 Pro', 'iphone-16-pro', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE'),
-    (3375540433374088, 'Iphone 15 Pro', 'iphone-15-pro', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE'),
-    (2362902282504487, 'Iphone 14 Pro', 'iphone-14-pro', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE'),
-    (312214921293860, 'Những Người Khốn Khổ', 'nhung-nguoi-khon-kho', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE'),
-    (3836321763247313, 'Sapiens Lược Sử Loài Người', 'sapiens-luoc-su-loai-nguoi', false, NULL, NULL, NULL, NULL, 'description', 'ACTIVE'),
-    (2201591933659885, 'Guns, Germs, and Steel: The Fates of Human Societies', 'guns-germs-and-steel', false, NULL, NULL, NULL, NULL, 'description', 'ACTIVE'),
-    (263230787848070, 'Samsung Galaxy Fold 6', 'samsung-galaxy-fold-6', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE'),
-    (1354711447400425, 'Samsung Galaxy Zflip 6', 'samsung-galaxy-zflip-6', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE'),
-    (3219423096702472, 'Samsung Galaxy S25 Ultra', 'samsung-galaxy-s25-ultra', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE'),
-    (124839411726669, 'Patek Philippe Nautilus 5723', 'patek-philippe-nautilus-5723', false, NULL, NULL, NULL, NULL, 'description', 'ACTIVE'),
-    (1136423099780520, 'Rolex GMT Master II ', 'rolex-gmt-master-ii', false, NULL, NULL, NULL, NULL, 'description', 'ACTIVE'),
-    (1233877787362295, 'Richard Mille RM 70-01 Tourbillon', 'richard-mille-rm-70-01', false, NULL, NULL, NULL, NULL, 'description', 'ACTIVE');
+INSERT INTO products (id, name, slug, has_variant, sku, gtin, price, parent_id, description, status, created_by, updated_by) VALUES
+    (279094089499572, 'Nhà Giả Kim', 'nha-gia-kim', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE', 'system', 'system'),
+    (369334726608713, 'Iphone 16 Pro Max', 'iphone-16-pro-max', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE', 'system', 'system'),
+    (2990462819940328, 'Iphone 15 Pro Max', 'iphone-15-pro-max', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE', 'system', 'system'),
+    (1969035744565312, 'Iphone 14 Pro Max', 'iphone-14-pro-max', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE', 'system', 'system'),
+    (1523785008147580, 'Iphone 16 Pro', 'iphone-16-pro', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE', 'system', 'system'),
+    (3375540433374088, 'Iphone 15 Pro', 'iphone-15-pro', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE', 'system', 'system'),
+    (2362902282504487, 'Iphone 14 Pro', 'iphone-14-pro', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE', 'system', 'system'),
+    (312214921293860, 'Những Người Khốn Khổ', 'nhung-nguoi-khon-kho', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE', 'system', 'system'),
+    (3836321763247313, 'Sapiens Lược Sử Loài Người', 'sapiens-luoc-su-loai-nguoi', false, NULL, NULL, NULL, NULL, 'description', 'ACTIVE', 'system', 'system'),
+    (2201591933659885, 'Guns, Germs, and Steel: The Fates of Human Societies', 'guns-germs-and-steel', false, NULL, NULL, NULL, NULL, 'description', 'ACTIVE', 'system', 'system'),
+    (263230787848070, 'Samsung Galaxy Fold 6', 'samsung-galaxy-fold-6', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE', 'system', 'system'),
+    (1354711447400425, 'Samsung Galaxy Zflip 6', 'samsung-galaxy-zflip-6', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE', 'system', 'system'),
+    (3219423096702472, 'Samsung Galaxy S25 Ultra', 'samsung-galaxy-s25-ultra', true, NULL, NULL, NULL, NULL, 'description', 'ACTIVE', 'system', 'system'),
+    (124839411726669, 'Patek Philippe Nautilus 5723', 'patek-philippe-nautilus-5723', false, NULL, NULL, NULL, NULL, 'description', 'ACTIVE', 'system', 'system'),
+    (1136423099780520, 'Rolex GMT Master II ', 'rolex-gmt-master-ii', false, NULL, NULL, NULL, NULL, 'description', 'ACTIVE', 'system', 'system'),
+    (1233877787362295, 'Richard Mille RM 70-01 Tourbillon', 'richard-mille-rm-70-01', false, NULL, NULL, NULL, NULL, 'description', 'ACTIVE', 'system', 'system');
 
-INSERT INTO products (id, name, has_variant, parent_id, sku, gtin, price, currency, description, status) VALUES
-    (772266622382519, 'Iphone 16 Pro Max Đen 128GB', false, 369334726608713, 'IPHON-COLOR-CAPAC-1432', '1845678901901', 25000000, 'VND', 'description', 'ACTIVE'),
-    (4375511598425480, 'Iphone 16 Pro Max Đen 256GB', false, 369334726608713, 'IPHON-COLOR-CAPAC-5432', '1845678901001', 35000000, 'VND', 'description', 'ACTIVE'),
-    (3290008034609610, 'Iphone 16 Pro Max Đen 512GB', false, 369334726608713, 'IPHON-COLOR-CAPAC-7652', '1845678901201', 45000000, 'VND', 'description', 'ACTIVE'),
-    (4074358702518785, 'Iphone 16 Pro Max Đen 1TB', false, 369334726608713, 'IPHON-COLOR-CAPAC-1245', '1845678901301', 55000000, 'VND', 'description', 'ACTIVE'),
-    (3462609080730822, 'Iphone 16 Pro Max Trắng 128GB', false, 369334726608713, 'IPHON-COLOR-CAPAC-6565', '1845678901021', 26000000, 'VND', 'description', 'ACTIVE'),
-    (1626969164074855, 'Iphone 16 Pro Max Trắng 256GB', false, 369334726608713, 'IPHON-COLOR-CAPAC-8623', '1845678901401', 36000000, 'VND', 'description', 'ACTIVE'),
-    (1785377336959597, 'Iphone 16 Pro Max Trắng 512GB', false, 369334726608713, 'IPHON-COLOR-CAPAC-4184', '1845678901501', 46000000, 'VND', 'description', 'ACTIVE'),
-    (3310162956519876, 'Iphone 16 Pro Max Trắng 1TB', false, 369334726608713, 'IPHON-COLOR-CAPAC-1457', '1845678901601', 56000000, 'VND', 'description', 'ACTIVE'),
-    (1731618100637396, 'Iphone 16 Pro Max Titan 128GB', false, 369334726608713, 'IPHON-COLOR-CAPAC-6894', '1845678901071', 29000000, 'VND', 'description', 'ACTIVE'),
-    (87950754801030, 'Iphone 16 Pro Max Titan 256GB', false, 369334726608713, 'IPHON-COLOR-CAPAC-9867', '1845678901611', 39000000, 'VND', 'description', 'ACTIVE'),
-    (2183680520018239, 'Iphone 16 Pro Max Titan 512B', false, 369334726608713, 'IPHON-COLOR-CAPAC-6474', '1845678901614', 49000000, 'VND', 'description', 'ACTIVE'),
-    (625333548123667, 'Iphone 16 Pro Max Titan 1TB', false, 369334726608713, 'IPHON-COLOR-CAPAC-8735', '1845678901612', 59000000, 'VND', 'description', 'ACTIVE');
+INSERT INTO products (id, name, has_variant, parent_id, sku, gtin, price, currency, description, status, created_by, updated_by) VALUES
+    (772266622382519, 'Iphone 16 Pro Max Đen 128GB', false, 369334726608713, 'IPHON-COLOR-CAPAC-1432', '1845678901901', 25000000, 'VND', 'description', 'ACTIVE', 'system', 'system'),
+    (4375511598425480, 'Iphone 16 Pro Max Đen 256GB', false, 369334726608713, 'IPHON-COLOR-CAPAC-5432', '1845678901001', 35000000, 'VND', 'description', 'ACTIVE', 'system', 'system'),
+    (3290008034609610, 'Iphone 16 Pro Max Đen 512GB', false, 369334726608713, 'IPHON-COLOR-CAPAC-7652', '1845678901201', 45000000, 'VND', 'description', 'ACTIVE', 'system', 'system'),
+    (4074358702518785, 'Iphone 16 Pro Max Đen 1TB', false, 369334726608713, 'IPHON-COLOR-CAPAC-1245', '1845678901301', 55000000, 'VND', 'description', 'ACTIVE', 'system', 'system'),
+    (3462609080730822, 'Iphone 16 Pro Max Trắng 128GB', false, 369334726608713, 'IPHON-COLOR-CAPAC-6565', '1845678901021', 26000000, 'VND', 'description', 'ACTIVE', 'system', 'system'),
+    (1626969164074855, 'Iphone 16 Pro Max Trắng 256GB', false, 369334726608713, 'IPHON-COLOR-CAPAC-8623', '1845678901401', 36000000, 'VND', 'description', 'ACTIVE', 'system', 'system'),
+    (1785377336959597, 'Iphone 16 Pro Max Trắng 512GB', false, 369334726608713, 'IPHON-COLOR-CAPAC-4184', '1845678901501', 46000000, 'VND', 'description', 'ACTIVE', 'system', 'system'),
+    (3310162956519876, 'Iphone 16 Pro Max Trắng 1TB', false, 369334726608713, 'IPHON-COLOR-CAPAC-1457', '1845678901601', 56000000, 'VND', 'description', 'ACTIVE', 'system', 'system'),
+    (1731618100637396, 'Iphone 16 Pro Max Titan 128GB', false, 369334726608713, 'IPHON-COLOR-CAPAC-6894', '1845678901071', 29000000, 'VND', 'description', 'ACTIVE', 'system', 'system'),
+    (87950754801030, 'Iphone 16 Pro Max Titan 256GB', false, 369334726608713, 'IPHON-COLOR-CAPAC-9867', '1845678901611', 39000000, 'VND', 'description', 'ACTIVE', 'system', 'system'),
+    (2183680520018239, 'Iphone 16 Pro Max Titan 512B', false, 369334726608713, 'IPHON-COLOR-CAPAC-6474', '1845678901614', 49000000, 'VND', 'description', 'ACTIVE', 'system', 'system'),
+    (625333548123667, 'Iphone 16 Pro Max Titan 1TB', false, 369334726608713, 'IPHON-COLOR-CAPAC-8735', '1845678901612', 59000000, 'VND', 'description', 'ACTIVE', 'system', 'system');
 
 INSERT INTO product_images (id, product_id, image_path, is_default, display_order) VALUES
     (2026111500000001, 279094089499572, 'https://www.mrlinhadventure.com/UserFiles/image/Travel-blog/Image-content/Top-Landscapes-in-Vietnam-1.jpg', true, 0),

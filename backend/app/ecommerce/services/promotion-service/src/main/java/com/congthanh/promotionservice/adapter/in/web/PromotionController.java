@@ -51,7 +51,7 @@ class PromotionController {
         }
     }
 
-    record PromotionView(long id, String code, String type, String discountKind, BigDecimal discountValue,
+    record PromotionView(Long id, String code, String type, String discountKind, BigDecimal discountValue,
                          String currency, BigDecimal minSubtotal, BigDecimal maxDiscount, int usageLimit,
                          int perCustomerLimit, int usedCount, Instant startsAt, Instant endsAt, boolean active,
                          String description) {
@@ -69,7 +69,7 @@ class PromotionController {
     }
 
     @GetMapping("/{id}")
-    PromotionView byId(@PathVariable long id) {
+    PromotionView byId(@PathVariable Long id) {
         return PromotionView.of(admin.byId(id));
     }
 
@@ -87,13 +87,13 @@ class PromotionController {
     }
 
     @PutMapping("/{id}")
-    PromotionView update(@PathVariable long id, @Valid @RequestBody PromotionRequest body) {
+    PromotionView update(@PathVariable Long id, @Valid @RequestBody PromotionRequest body) {
         return PromotionView.of(admin.update(id, body.spec()));
     }
 
     @PostMapping("/{id}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void deactivate(@PathVariable long id) {
+    void deactivate(@PathVariable Long id) {
         admin.deactivate(id);
     }
 }

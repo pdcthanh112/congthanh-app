@@ -25,5 +25,5 @@ public interface ProductReadModelStore {
 
     void applyCategory(String categoryId, String name, String slug, Instant at);
 
-    void applyBrand(long brandId, String name, String slug, Instant at);
+    void applyBrand(Long brandId, String name, String slug, Instant at);
 }

@@ -191,7 +191,7 @@ class MongoProductReadModelStore implements ProductReadModelStore {
     }
 
     @Override
-    public void applyBrand(long brandId, String name, String slug, Instant at) {
+    public void applyBrand(Long brandId, String name, String slug, Instant at) {
         long ms = at.toEpochMilli();
         Query q = query(where("brand.id").is(brandId).orOperator(
                 where("versions.brand").lt(ms), where("versions.brand").exists(false)));

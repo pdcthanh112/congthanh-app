@@ -77,7 +77,7 @@ class CheckoutServiceTest {
         };
         Catalog catalog = idsIn -> {
             Map<String, Catalog.Product> out = new HashMap<>();
-            idsIn.forEach(id -> out.put(id, new Catalog.Product(id, "SKU-" + id, "Product " + id, !id.equals("gone"), 5, 1000, 1, "USD")));
+            idsIn.forEach(id -> out.put(id, new Catalog.Product(id, "SKU-" + id, "Product " + id, !id.equals("gone"), 5, 1000, 1L, "USD")));
             return out;
         };
         Pricing pricing = (q, currency, groups) -> {
@@ -270,8 +270,8 @@ class CheckoutServiceTest {
     @Test
     void discountIsSpreadOverLinesForTax() {
         var lines = List.of(
-                new CheckoutSession.PricedLine("a", null, "A", 1, Money.of("1.00", "USD"), null, Money.of("1.00", "USD"), 0, 1),
-                new CheckoutSession.PricedLine("b", null, "B", 1, Money.of("2.00", "USD"), null, Money.of("2.00", "USD"), 0, 1));
+                new CheckoutSession.PricedLine("a", null, "A", 1, Money.of("1.00", "USD"), null, Money.of("1.00", "USD"), 0, 1L),
+                new CheckoutSession.PricedLine("b", null, "B", 1, Money.of("2.00", "USD"), null, Money.of("2.00", "USD"), 0, 1L));
         var taxable = CheckoutService.taxable(lines, Money.of("3.00", "USD"), Money.of("1.00", "USD"));
         assertThat(taxable).extracting(Tax.TaxableLine::taxable)
                 .containsExactly(Money.of("0.67", "USD"), Money.of("1.33", "USD"));

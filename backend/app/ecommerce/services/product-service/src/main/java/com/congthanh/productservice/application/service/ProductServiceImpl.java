@@ -329,7 +329,7 @@ public class ProductServiceImpl implements ProductService {
         return products.findById(id).orElseThrow(() -> new NotFoundException("product not found: " + id));
     }
 
-    private ProductAttribute requireAttribute(long id) {
+    private ProductAttribute requireAttribute(Long id) {
         return attributes.findById(id).orElseThrow(() -> new NotFoundException("attribute not found: " + id));
     }
 

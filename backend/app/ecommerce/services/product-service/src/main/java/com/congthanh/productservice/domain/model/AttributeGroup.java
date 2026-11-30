@@ -8,15 +8,15 @@ public final class AttributeGroup {
 
     private static final int MAX_NAME_LENGTH = 255;
 
-    private final long id;
+    private final Long id;
     private String name;
     private int displayOrder;
 
-    private AttributeGroup(long id) {
+    private AttributeGroup(Long id) {
         this.id = id;
     }
 
-    public static AttributeGroup define(long id, String name, int displayOrder) {
+    public static AttributeGroup define(Long id, String name, int displayOrder) {
         AttributeGroup g = new AttributeGroup(id);
         g.rename(name, displayOrder);
         return g;
@@ -36,14 +36,14 @@ public final class AttributeGroup {
     }
 
     /** Dựng lại từ storage, không kiểm tra lại. */
-    public static AttributeGroup rehydrate(long id, String name, int displayOrder) {
+    public static AttributeGroup rehydrate(Long id, String name, int displayOrder) {
         AttributeGroup g = new AttributeGroup(id);
         g.name = Objects.requireNonNull(name, "name");
         g.displayOrder = displayOrder;
         return g;
     }
 
-    public long id() { return id; }
+    public Long id() { return id; }
     public String name() { return name; }
     public int displayOrder() { return displayOrder; }
 }

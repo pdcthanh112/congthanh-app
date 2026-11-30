@@ -56,9 +56,9 @@ public class ProductAttributeValueServiceImpl implements ProductAttributeValueSe
         products.save(product);
     }
 
-    private List<ProductAttributeValueDTO> valuesOf(String productId, long attributeId) {
+    private List<ProductAttributeValueDTO> valuesOf(String productId, Long attributeId) {
         return queries.attributeValues(productId).stream()
-                .filter(v -> v.getAttributeId() == attributeId)
+                .filter(v -> attributeId.equals(v.getAttributeId()))
                 .toList();
     }
 

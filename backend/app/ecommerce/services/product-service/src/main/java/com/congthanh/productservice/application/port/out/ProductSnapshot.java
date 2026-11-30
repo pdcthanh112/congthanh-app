@@ -26,7 +26,7 @@ public record ProductSnapshot(String id, String parentId, String name, String sl
         variants = List.copyOf(variants);
     }
 
-    public record Image(long id, String url, int displayOrder) {
+    public record Image(Long id, String url, int displayOrder) {
     }
 
     /** {@code code} null nếu thuộc tính chưa có code; {@code number} chỉ có với thuộc tính NUMBER. */
@@ -35,6 +35,6 @@ public record ProductSnapshot(String id, String parentId, String name, String sl
                             boolean filterable, boolean searchable, int displayOrder, String group, Integer groupOrder) {
     }
 
-    public record Option(long optionId, String optionName, long valueId, String value, int valueOrder, int displayOrder) {
+    public record Option(Long optionId, String optionName, Long valueId, String value, int valueOrder, int displayOrder) {
     }
 }

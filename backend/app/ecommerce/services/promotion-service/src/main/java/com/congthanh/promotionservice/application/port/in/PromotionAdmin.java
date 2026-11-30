@@ -10,11 +10,11 @@ public interface PromotionAdmin {
 
     Promotion create(PromotionSpec spec);
 
-    Promotion update(long id, PromotionSpec spec);
+    Promotion update(Long id, PromotionSpec spec);
 
-    void deactivate(long id);
+    void deactivate(Long id);
 
-    Promotion byId(long id);
+    Promotion byId(Long id);
 
     Promotion byCode(String code);
 

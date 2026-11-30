@@ -64,13 +64,16 @@ CREATE TABLE outbox (
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Khoá chính (event_id, consumer) giống Java/TS: hai consumer group cùng ghi một bảng không chặn nhau.
 CREATE TABLE processed_events (
-    event_id     TEXT PRIMARY KEY,
+    event_id     TEXT        NOT NULL,
     consumer     TEXT        NOT NULL,
-    processed_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    processed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (event_id, consumer)
 );
 
-INSERT INTO price_lists (code, name, currency, priority) VALUES ('default', 'Giá bán lẻ', 'VND', 0);
+-- ADR 0015: thị trường chính là Mỹ, bảng giá mặc định tính bằng USD (đơn vị nhỏ nhất: cent).
+INSERT INTO price_lists (code, name, currency, priority) VALUES ('default', 'Retail', 'USD', 0);
 
 -- +goose Down
 DROP TABLE processed_events;

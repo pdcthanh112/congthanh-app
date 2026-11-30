@@ -30,16 +30,17 @@ CREATE INDEX reviews_status ON reviews (status, created_at);
 
 -- Lịch sử đơn của khách (dựng từ event), dùng cho các luật theo lịch sử.
 CREATE TABLE customer_orders (
-    order_id       TEXT PRIMARY KEY,
-    customer_id    TEXT        NOT NULL,
-    amount_minor   BIGINT      NOT NULL,
-    currency       CHAR(3)     NOT NULL,
-    payment_method TEXT,
-    address_fp     TEXT,
-    status         TEXT        NOT NULL DEFAULT 'PLACED' CHECK (status IN ('PLACED', 'PAID', 'CANCELLED', 'REFUNDED')),
-    cod_refused    BOOLEAN     NOT NULL DEFAULT FALSE,
-    placed_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+    order_id          TEXT PRIMARY KEY,
+    customer_id       TEXT        NOT NULL,
+    amount_minor      BIGINT      NOT NULL,
+    currency          CHAR(3)     NOT NULL,
+    payment_method    TEXT,
+    address_fp        TEXT,
+    status            TEXT        NOT NULL DEFAULT 'PLACED' CHECK (status IN ('PLACED', 'PAID', 'CANCELLED', 'REFUNDED')),
+    -- Kiện bị hoàn về là tín hiệu rủi ro (địa chỉ giả, reshipping) với mọi phương thức thanh toán.
+    shipment_returned BOOLEAN  NOT NULL DEFAULT FALSE,
+    placed_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX customer_orders_customer ON customer_orders (customer_id, placed_at DESC);
 
@@ -58,6 +59,17 @@ CREATE TABLE refunds (
     refunded_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX refunds_customer ON refunds (customer_id, refunded_at DESC);
+
+-- Nhãn chargeback từ dispute-service (ADR 0025): khách từng thua chargeback gian lận là tín hiệu rủi ro mạnh nhất.
+CREATE TABLE chargebacks (
+    dispute_id  TEXT PRIMARY KEY,
+    order_id    TEXT        NOT NULL,
+    customer_id TEXT,
+    outcome     TEXT        NOT NULL,
+    reason      TEXT        NOT NULL,
+    closed_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX chargebacks_customer ON chargebacks (customer_id);
 
 -- Danh sách chặn do backoffice quản lý.
 CREATE TABLE blocklist (

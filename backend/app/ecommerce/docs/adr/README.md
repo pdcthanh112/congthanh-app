@@ -38,3 +38,4 @@ Không sửa ADR đã "Accepted"; muốn đổi thì viết ADR mới và đánh
 | 0032 | [Partition theo tháng cho bảng nhật ký ghi thêm lớn](0032-time-partitioned-tables.md) | Proposed |
 | 0033 | [Thông số sản phẩm: nhiều giá trị, giá trị cho phép, nhóm hiển thị, mẫu theo danh mục](0033-product-specifications.md) | Proposed |
 | 0034 | [Gửi thông báo và email hàng loạt (broadcast) trong notification-service](0034-bulk-notification-broadcast.md) | Proposed |
+| 0036 | [Mỗi service một migration gốc khi chưa có dữ liệu thật](0036-single-baseline-migration.md) | Proposed |

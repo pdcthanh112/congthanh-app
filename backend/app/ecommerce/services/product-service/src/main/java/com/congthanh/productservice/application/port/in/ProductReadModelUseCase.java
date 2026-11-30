@@ -22,7 +22,7 @@ public interface ProductReadModelUseCase {
 
     void onCategoryChanged(String categoryId, String name, String slug, Instant at);
 
-    void onBrandChanged(long brandId, String name, String slug, Instant at);
+    void onBrandChanged(Long brandId, String name, String slug, Instant at);
 
     RebuildResult rebuildAll();
 

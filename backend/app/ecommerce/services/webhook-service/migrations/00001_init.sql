@@ -30,10 +30,12 @@ CREATE TABLE deliveries (
 CREATE INDEX deliveries_due ON deliveries (next_attempt_at) WHERE status = 'PENDING';
 CREATE INDEX deliveries_webhook ON deliveries (webhook_id, created_at DESC);
 
+-- Khoá chính (event_id, consumer) giống Java/TS: hai consumer group cùng ghi một bảng không chặn nhau.
 CREATE TABLE processed_events (
-    event_id     TEXT PRIMARY KEY,
+    event_id     TEXT        NOT NULL,
     consumer     TEXT        NOT NULL,
-    processed_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    processed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (event_id, consumer)
 );
 
 -- +goose Down

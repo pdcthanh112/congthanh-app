@@ -22,6 +22,34 @@ CREATE TABLE cart_items (
     CONSTRAINT cart_items_cart_product_uq UNIQUE (cart_id, product_id)
 );
 
+CREATE TABLE pending_order_clears (
+    order_id    TEXT PRIMARY KEY,
+    customer_id TEXT        NOT NULL,
+    product_ids TEXT[]      NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX pending_order_clears_created_at ON pending_order_clears (created_at);
+
+CREATE TABLE outbox (
+    id            UUID PRIMARY KEY,
+    aggregatetype TEXT        NOT NULL,
+    aggregateid   TEXT        NOT NULL,
+    type          TEXT        NOT NULL,
+    payload       BYTEA       NOT NULL,
+    traceparent   TEXT,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE processed_events (
+    event_id     TEXT        NOT NULL,
+    consumer     TEXT        NOT NULL,
+    processed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (event_id, consumer)
+);
+
 -- +goose Down
+DROP TABLE processed_events;
+DROP TABLE outbox;
+DROP TABLE pending_order_clears;
 DROP TABLE cart_items;
 DROP TABLE carts;

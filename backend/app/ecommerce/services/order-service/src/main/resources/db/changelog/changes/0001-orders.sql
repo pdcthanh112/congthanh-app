@@ -10,7 +10,13 @@ CREATE TABLE orders (
     currency         VARCHAR(3)     NOT NULL,
     subtotal         NUMERIC(19, 4) NOT NULL,
     discount         NUMERIC(19, 4) NOT NULL DEFAULT 0,
+    -- Phí giao hàng và thuế do checkout-service báo giá.
+    shipping_fee     NUMERIC(19, 4) NOT NULL DEFAULT 0,
+    tax              NUMERIC(19, 4) NOT NULL DEFAULT 0,
     total            NUMERIC(19, 4) NOT NULL,
+    -- Phần trả bằng store credit và điểm thưởng (ADR 0027); saga chỉ charge cổng phần còn lại.
+    store_credit     NUMERIC(19, 4) CHECK (store_credit IS NULL OR store_credit >= 0),
+    loyalty_points   BIGINT         NOT NULL DEFAULT 0 CHECK (loyalty_points >= 0),
     promotion_code   VARCHAR(64),
     payment_method   VARCHAR(32)    NOT NULL,
     payment_token    VARCHAR(255),

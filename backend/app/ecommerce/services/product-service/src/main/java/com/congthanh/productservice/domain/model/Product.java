@@ -115,7 +115,7 @@ public final class Product {
             throw new BadRequestException("all variants of a product must use the same options " + existingAxes);
         }
         for (OptionValue v : chosen) {
-            if (optionValues.stream().noneMatch(o -> o.id() == v.id())) {
+            if (optionValues.stream().noneMatch(o -> o.id().equals(v.id()))) {
                 throw new BadRequestException("option value " + v.id() + " is not declared on product " + id);
             }
         }
@@ -148,7 +148,7 @@ public final class Product {
         return values.stream().map(OptionValue::id).sorted().map(String::valueOf).collect(Collectors.joining("-"));
     }
 
-    public OptionValue declareOptionValue(long optionId, String value, LongSupplier newId) {
+    public OptionValue declareOptionValue(Long optionId, String value, LongSupplier newId) {
         requireLive();
         if (parentId != null) {
             throw new BadRequestException("option values are declared on the parent product");
@@ -158,11 +158,11 @@ public final class Product {
             throw new BadRequestException("option value is required");
         }
         Optional<OptionValue> existing = optionValues.stream()
-                .filter(o -> o.optionId() == optionId && o.value().equalsIgnoreCase(v)).findFirst();
+                .filter(o -> o.optionId().equals(optionId) && o.value().equalsIgnoreCase(v)).findFirst();
         if (existing.isPresent()) {
             return existing.get();
         }
-        int order = optionValues.stream().filter(o -> o.optionId() == optionId)
+        int order = optionValues.stream().filter(o -> o.optionId().equals(optionId))
                 .mapToInt(OptionValue::displayOrder).max().orElse(0) + 1;
         OptionValue created = new OptionValue(newId.getAsLong(), optionId, v, order);
         optionValues.add(created);
@@ -285,7 +285,7 @@ public final class Product {
     /** Gắn ảnh; {@code asDefault} hoặc chưa có ảnh đại diện thì ảnh này thành ảnh đại diện. */
     public void addImage(ProductImage image, boolean asDefault) {
         requireLive();
-        if (images.stream().anyMatch(i -> i.mediaId() == image.mediaId())) {
+        if (images.stream().anyMatch(i -> i.mediaId().equals(image.mediaId()))) {
             throw new ConflictException("image " + image.mediaId() + " is already attached to this product");
         }
         images.add(image);
@@ -296,20 +296,20 @@ public final class Product {
     }
 
     /** Gỡ ảnh; gỡ ảnh đại diện thì ảnh đầu tiên còn lại (theo thứ tự hiển thị) thành ảnh đại diện. */
-    public void removeImage(long mediaId) {
+    public void removeImage(Long mediaId) {
         requireLive();
-        if (!images.removeIf(i -> i.mediaId() == mediaId)) {
+        if (!images.removeIf(i -> i.mediaId().equals(mediaId))) {
             throw new NotFoundException("image " + mediaId + " is not an image of product " + id);
         }
         if (Objects.equals(thumbnailId, mediaId)) {
             thumbnailId = images.stream()
-                    .min(Comparator.comparingInt(ProductImage::displayOrder).thenComparingLong(ProductImage::mediaId))
+                    .min(Comparator.comparingInt(ProductImage::displayOrder).thenComparing(ProductImage::mediaId))
                     .map(ProductImage::mediaId).orElse(null);
         }
         changed();
     }
 
-    public void setThumbnail(long mediaId) {
+    public void setThumbnail(Long mediaId) {
         requireLive();
         setThumbnailInternal(mediaId);
         changed();
@@ -323,7 +323,7 @@ public final class Product {
      */
     public void addAttribute(List<AttributeValue> values) {
         requireLive();
-        long attributeId = requireSameAttribute(values);
+        Long attributeId = requireSameAttribute(values);
         if (attributes.containsKey(attributeId)) {
             throw new ConflictException("product already has a value for attribute " + attributeId);
         }
@@ -334,7 +334,7 @@ public final class Product {
     /** Thay toàn bộ giá trị của một thuộc tính đã có trên sản phẩm; chưa có thì 404. */
     public void changeAttribute(List<AttributeValue> values) {
         requireLive();
-        long attributeId = requireSameAttribute(values);
+        Long attributeId = requireSameAttribute(values);
         if (!attributes.containsKey(attributeId)) {
             throw new NotFoundException("attribute value not found");
         }
@@ -342,7 +342,7 @@ public final class Product {
         changed();
     }
 
-    public void removeAttribute(long attributeId) {
+    public void removeAttribute(Long attributeId) {
         requireLive();
         if (attributes.remove(attributeId) == null) {
             throw new NotFoundException("attribute value not found");
@@ -350,12 +350,12 @@ public final class Product {
         changed();
     }
 
-    private static long requireSameAttribute(List<AttributeValue> values) {
+    private static Long requireSameAttribute(List<AttributeValue> values) {
         if (values == null || values.isEmpty()) {
             throw new BadRequestException("at least one attribute value is required");
         }
-        long attributeId = values.getFirst().attributeId();
-        if (values.stream().anyMatch(v -> v.attributeId() != attributeId)) {
+        Long attributeId = values.getFirst().attributeId();
+        if (values.stream().anyMatch(v -> !v.attributeId().equals(attributeId))) {
             throw new IllegalStateException("values must belong to one attribute");
         }
         return attributeId;
@@ -435,8 +435,8 @@ public final class Product {
         }
     }
 
-    private void setThumbnailInternal(long mediaId) {
-        if (images.stream().noneMatch(i -> i.mediaId() == mediaId)) {
+    private void setThumbnailInternal(Long mediaId) {
+        if (images.stream().noneMatch(i -> i.mediaId().equals(mediaId))) {
             throw new BadRequestException("thumbnail " + mediaId + " is not an image of this product");
         }
         thumbnailId = mediaId;

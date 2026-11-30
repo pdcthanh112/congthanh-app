@@ -7,21 +7,21 @@ import java.util.Optional;
 
 public interface PromotionRepository {
 
-    Optional<Promotion> findById(long id);
+    Optional<Promotion> findById(Long id);
 
     Optional<Promotion> findByCode(String code);
 
     /** SELECT ... FOR UPDATE: tuần tự hoá các lượt redeem cùng một voucher. Phải gọi trong transaction. */
     Optional<Promotion> lockByCode(String code);
 
-    Optional<Promotion> lockById(long id);
+    Optional<Promotion> lockById(Long id);
 
     /** Lưu + ghi event vào outbox cùng transaction; trả về bản có id. */
     Promotion save(Promotion promotion);
 
     Optional<Redemption> findRedemption(String orderId);
 
-    int countActiveRedemptions(long promotionId, String customerId);
+    int countActiveRedemptions(Long promotionId, String customerId);
 
     void saveRedemption(Redemption redemption);
 }

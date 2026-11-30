@@ -84,7 +84,7 @@ public class PromotionService implements CheckoutDiscounts, PromotionAdmin {
 
     @Override
     @Transactional
-    public Promotion update(long id, PromotionSpec s) {
+    public Promotion update(Long id, PromotionSpec s) {
         Promotion p = promotionRepository.lockById(id).orElseThrow(() -> PromotionException.notFound("promotion " + id));
         p.update(s.type(), s.rule(), s.usageLimit(), s.perCustomerLimit(), s.startsAt(), s.endsAt(), s.description());
         return promotionRepository.save(p);
@@ -92,7 +92,7 @@ public class PromotionService implements CheckoutDiscounts, PromotionAdmin {
 
     @Override
     @Transactional
-    public void deactivate(long id) {
+    public void deactivate(Long id) {
         Promotion p = promotionRepository.lockById(id).orElseThrow(() -> PromotionException.notFound("promotion " + id));
         p.deactivate();
         promotionRepository.save(p);
@@ -100,7 +100,7 @@ public class PromotionService implements CheckoutDiscounts, PromotionAdmin {
 
     @Override
     @Transactional(readOnly = true)
-    public Promotion byId(long id) {
+    public Promotion byId(Long id) {
         return promotionRepository.findById(id).orElseThrow(() -> PromotionException.notFound("promotion " + id));
     }
 

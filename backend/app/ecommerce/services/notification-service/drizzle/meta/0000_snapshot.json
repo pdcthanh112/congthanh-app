@@ -1,9 +1,194 @@
 {
-  "id": "256c54e1-97cd-48e7-9114-4e57ad324986",
+  "id": "bf2c7a2d-172b-429d-a392-3cf0802fbe8f",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
+    "notification_service.broadcasts": {
+      "name": "broadcasts",
+      "schema": "notification_service",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "category": {
+          "name": "category",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "link": {
+          "name": "link",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "channels": {
+          "name": "channels",
+          "type": "channel[]",
+          "typeSchema": "notification_service",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "audience": {
+          "name": "audience",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "broadcast_status",
+          "typeSchema": "notification_service",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'SCHEDULED'"
+        },
+        "scheduled_at": {
+          "name": "scheduled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "audience_cursor": {
+          "name": "audience_cursor",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "recipients": {
+          "name": "recipients",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "lease_until": {
+          "name": "lease_until",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "idempotency_key": {
+          "name": "idempotency_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "completed_at": {
+          "name": "completed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancelled_at": {
+          "name": "cancelled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "broadcasts_idempotency_key": {
+          "name": "broadcasts_idempotency_key",
+          "columns": [
+            {
+              "expression": "created_by",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "idempotency_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "broadcasts_due_idx": {
+          "name": "broadcasts_due_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "scheduled_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "broadcasts_category_check": {
+          "name": "broadcasts_category_check",
+          "value": "category IN ('PROMOTION', 'SYSTEM')"
+        },
+        "broadcasts_title_check": {
+          "name": "broadcasts_title_check",
+          "value": "length(btrim(title)) > 0"
+        },
+        "broadcasts_body_check": {
+          "name": "broadcasts_body_check",
+          "value": "length(btrim(body)) > 0"
+        },
+        "broadcasts_channels_check": {
+          "name": "broadcasts_channels_check",
+          "value": "cardinality(channels) > 0"
+        },
+        "broadcasts_cursor_check": {
+          "name": "broadcasts_cursor_check",
+          "value": "audience_cursor >= 0 AND recipients >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "notification_service.deliveries": {
       "name": "deliveries",
       "schema": "notification_service",
@@ -60,14 +245,54 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
+        },
+        "priority": {
+          "name": "priority",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 5
+        },
+        "broadcast_id": {
+          "name": "broadcast_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
+        "deliveries_notification_channel_key": {
+          "name": "deliveries_notification_channel_key",
+          "columns": [
+            {
+              "expression": "notification_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "channel",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "deliveries_due_idx": {
           "name": "deliveries_due_idx",
           "columns": [
             {
-              "expression": "status",
+              "expression": "channel",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "priority",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -80,6 +305,29 @@
             }
           ],
           "isUnique": false,
+          "where": "status = 'PENDING'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "deliveries_broadcast_idx": {
+          "name": "deliveries_broadcast_idx",
+          "columns": [
+            {
+              "expression": "broadcast_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "broadcast_id IS NOT NULL",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -99,12 +347,31 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
+        },
+        "deliveries_broadcast_id_broadcasts_id_fk": {
+          "name": "deliveries_broadcast_id_broadcasts_id_fk",
+          "tableFrom": "deliveries",
+          "tableTo": "broadcasts",
+          "schemaTo": "notification_service",
+          "columnsFrom": [
+            "broadcast_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "deliveries_priority_check": {
+          "name": "deliveries_priority_check",
+          "value": "priority BETWEEN 0 AND 9"
+        }
+      },
       "isRLSEnabled": false
     },
     "notification_service.fcm_tokens": {
@@ -583,6 +850,17 @@
     }
   },
   "enums": {
+    "notification_service.broadcast_status": {
+      "name": "broadcast_status",
+      "schema": "notification_service",
+      "values": [
+        "SCHEDULED",
+        "EXPANDING",
+        "SENDING",
+        "COMPLETED",
+        "CANCELLED"
+      ]
+    },
     "notification_service.channel": {
       "name": "channel",
       "schema": "notification_service",

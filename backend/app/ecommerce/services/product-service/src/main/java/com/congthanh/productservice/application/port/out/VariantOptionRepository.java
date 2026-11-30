@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface VariantOptionRepository {
 
-    Optional<VariantOption> findById(long id);
+    Optional<VariantOption> findById(Long id);
 
     Optional<VariantOption> findByNameIgnoreCase(String name);
 

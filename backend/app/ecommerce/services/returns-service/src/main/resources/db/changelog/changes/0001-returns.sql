@@ -20,6 +20,9 @@ CREATE TABLE return_requests (
     status         VARCHAR(16)    NOT NULL CHECK (status IN ('REQUESTED', 'APPROVED', 'REJECTED', 'RECEIVED',
                                                    'REFUND_PENDING', 'REFUNDED', 'REFUND_FAILED', 'CANCELLED')),
     refund_amount  NUMERIC(19, 4) CHECK (refund_amount IS NULL OR refund_amount >= 0),
+    -- Khách chọn nhận hoàn tiền về phương thức gốc hay thành store credit (ADR 0025).
+    refund_method  VARCHAR(16)    NOT NULL DEFAULT 'ORIGINAL_PAYMENT'
+                                  CHECK (refund_method IN ('ORIGINAL_PAYMENT', 'STORE_CREDIT')),
     restocking_fee NUMERIC(19, 4),
     payment_id     VARCHAR(36),
     note           TEXT,
