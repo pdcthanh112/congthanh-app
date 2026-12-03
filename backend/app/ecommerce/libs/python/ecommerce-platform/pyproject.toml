@@ -14,7 +14,7 @@ fastapi = ["fastapi==0.162.0"]
 dev = ["pytest==9.1.1", "fastapi==0.162.0", "httpx==0.28.1", "ruff==0.17.2"]
 
 [tool.uv]
-exclude-newer = "2026-10-27T00:00:00Z"
+exclude-newer = "2026-11-19T00:00:00Z"
 
 [build-system]
 requires = ["hatchling==1.27.0"]

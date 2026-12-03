@@ -32,7 +32,7 @@ target-version = "py313"
 
 [tool.uv]
 # Chỉ nhận bản phát hành đã ra ít nhất 2 tuần (chính sách supply chain); nâng mốc khi cập nhật lock.
-exclude-newer = "2026-10-27T00:00:00Z"
+exclude-newer = "2026-11-19T00:00:00Z"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]

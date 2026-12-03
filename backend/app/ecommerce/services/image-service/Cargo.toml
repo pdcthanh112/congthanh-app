@@ -10,7 +10,7 @@ publish = false
 anyhow = "1"
 axum = { version = "0.8", default-features = false, features = ["tokio", "http1", "query"] }
 bytes = "1"
-fast_image_resize = { version = "5", features = ["image"] }
+fast_image_resize = { version = "6", features = ["image"] }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 object_store = { version = "0.12", features = ["aws"] }
 serde = { version = "1", features = ["derive"] }

@@ -29,7 +29,7 @@ target-version = "py313"
 
 [tool.uv]
 # Chỉ nhận bản phát hành đã ra ít nhất 2 tuần (chính sách supply chain); nâng mốc khi cập nhật lock.
-exclude-newer = "2026-10-27T00:00:00Z"
+exclude-newer = "2026-11-19T00:00:00Z"
 
 [tool.ruff.lint]
 # Bộ luật cố định trong repo, không phụ thuộc cấu hình ruff trên máy dev.
