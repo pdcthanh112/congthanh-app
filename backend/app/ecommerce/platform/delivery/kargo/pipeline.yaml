@@ -112,6 +112,13 @@ spec:
       allowTagsRegexes:
       - ^[0-9a-f]{12}$
       discoveryLimit: 5
+  - name: image-service
+    image:
+      repoURL: ghcr.io/pdcthanh112/congthanhapp/image-service
+      imageSelectionStrategy: NewestBuild
+      allowTagsRegexes:
+      - ^[0-9a-f]{12}$
+      discoveryLimit: 5
   - name: inventory-service
     image:
       repoURL: ghcr.io/pdcthanh112/congthanhapp/inventory-service
@@ -419,6 +426,15 @@ spec:
         value: ${{ imageFrom('ghcr.io/pdcthanh112/congthanhapp/graphql-router-backoffice').Tag }}
       - key: image.digest
         value: ${{ imageFrom('ghcr.io/pdcthanh112/congthanhapp/graphql-router-backoffice').Digest }}
+  - uses: yaml-update
+    as: update-image-service
+    config:
+      path: ./src/backend/app/ecommerce/deploy/helm/values/image-service/values-${{ vars.env }}.yaml
+      updates:
+      - key: image.tag
+        value: ${{ imageFrom('ghcr.io/pdcthanh112/congthanhapp/image-service').Tag }}
+      - key: image.digest
+        value: ${{ imageFrom('ghcr.io/pdcthanh112/congthanhapp/image-service').Digest }}
   - uses: yaml-update
     as: update-inventory-service
     config:

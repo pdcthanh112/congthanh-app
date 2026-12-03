@@ -302,6 +302,19 @@ services:
       MEDIA_PUBLIC_URL: http://localhost:9000/ecommerce-media/
     depends_on: { postgres: { condition: service_healthy }, minio-init: { condition: service_completed_successfully } }
 
+  image-service:
+    profiles: [apps-go]
+    build: { context: ../.., dockerfile: services/image-service/Dockerfile }
+    ports: ["5040:5040"]
+    environment:
+      LOG_FORMAT: text
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: us-east-1
+      S3_BUCKET: ecommerce-media
+      S3_ACCESS_KEY: minioadmin
+      S3_SECRET_KEY: minioadmin
+    depends_on: { minio-init: { condition: service_completed_successfully } }
+
   minio:
     profiles: [apps-go]
     image: cgr.dev/chainguard/minio:latest@sha256:59953701f8f8d0de81aab456f0b0b6c0a1804119415559bf7ede79d944108879

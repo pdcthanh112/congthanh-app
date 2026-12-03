@@ -37,6 +37,9 @@ class Store:
     async def save_assessment(self, aid, tx, a, signals):
         self.signals = signals
 
+    async def get_assessment(self, id_or_checkout):
+        return None
+
 
 class Vel:
     async def record_and_count(self, tx, now):

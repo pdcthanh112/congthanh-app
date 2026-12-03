@@ -5,7 +5,7 @@ image:
   digest: ""
   pullPolicy: IfNotPresent
 
-# go | java | java-native | node | python | router — quyết định probe và biến môi trường mặc định
+# go | java | java-native | node | python | rust | router — quyết định probe và biến môi trường mặc định
 # java-native: image GraalVM (tag <sha>-native, build bằng bootBuildImage), khởi động nhanh như Go nên probe ngắn.
 runtime: go
 

@@ -26,8 +26,6 @@ const (
 // ShippingServiceClient is the client API for ShippingService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-//
-// shipping-service (Go). order-service gọi QuoteShipping khi checkout để hiện phí giao hàng.
 type ShippingServiceClient interface {
 	QuoteShipping(ctx context.Context, in *QuoteShippingRequest, opts ...grpc.CallOption) (*QuoteShippingResponse, error)
 	GetShipment(ctx context.Context, in *GetShipmentRequest, opts ...grpc.CallOption) (*GetShipmentResponse, error)
@@ -64,8 +62,6 @@ func (c *shippingServiceClient) GetShipment(ctx context.Context, in *GetShipment
 // ShippingServiceServer is the server API for ShippingService service.
 // All implementations must embed UnimplementedShippingServiceServer
 // for forward compatibility.
-//
-// shipping-service (Go). order-service gọi QuoteShipping khi checkout để hiện phí giao hàng.
 type ShippingServiceServer interface {
 	QuoteShipping(context.Context, *QuoteShippingRequest) (*QuoteShippingResponse, error)
 	GetShipment(context.Context, *GetShipmentRequest) (*GetShipmentResponse, error)

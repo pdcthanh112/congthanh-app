@@ -1,0 +1,20 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: image-service
+  description: Trả ảnh, thu nhỏ theo kích thước yêu cầu lúc đọc (Rust)
+  tags:
+  - rust
+  annotations:
+    github.com/project-slug: pdcthanh112/CongThanhApp
+    backstage.io/source-location: url:https://github.com/pdcthanh112/CongThanhApp/tree/main/backend/app/ecommerce/services/image-service
+    argocd/app-selector: app.kubernetes.io/name=image-service
+    grafana/dashboard-selector: tags @> 'image-service'
+    backstage.io/techdocs-ref: dir:../../docs
+spec:
+  type: service
+  lifecycle: production
+  owner: team-ecommerce
+  system: ecommerce
+  dependsOn:
+  - resource:ecommerce-media-bucket

@@ -1,0 +1,21 @@
+# image-service: giá trị chung mọi môi trường. Ghi đè theo môi trường ở values-<env>.yaml.
+nameOverride: image-service
+runtime: rust
+image:
+  repository: ghcr.io/pdcthanh112/congthanhapp/image-service
+ports:
+  http: 5040
+env:
+  S3_BUCKET: congthanhapp-ecommerce-media
+  S3_REGION: ap-southeast-1
+  # Bằng cỡ mặc định của next/image (imageSizes + deviceSizes); đổi thì đổi cả next.config của storefront.
+  ALLOWED_SIZES: "16,32,48,64,96,128,256,384,640,750,828,1080,1200,1920,2048,3840"
+  RESIZE_QUEUE_TIMEOUT_MS: "2000"
+# Credential S3 lấy từ IRSA (role IAM chỉ được đọc bucket media).
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::000000000000:role/congthanhapp-image-service
+# Giải mã ảnh lớn tốn RAM (tối đa ~200 MB cho ảnh 50 MP mỗi việc, số việc đồng thời = số CPU của limit).
+resources:
+  requests: {cpu: 500m, memory: 256Mi}
+  limits: {cpu: "2", memory: 1Gi}

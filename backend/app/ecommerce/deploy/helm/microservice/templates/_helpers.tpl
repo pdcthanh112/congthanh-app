@@ -114,6 +114,10 @@ spec:
         - {name: HTTP_PORT, value: {{ .Values.ports.http | quote }}}
         - {name: LOG_FORMAT, value: json}
         {{- end }}
+        {{- if eq .Values.runtime "rust" }}
+        - {name: HTTP_ADDR, value: "0.0.0.0:{{ .Values.ports.http }}"}
+        - {name: LOG_FORMAT, value: json}
+        {{- end }}
         {{- if eq .Values.runtime "java" }}
         - {name: SERVER_PORT, value: {{ .Values.ports.http | quote }}}
         - {name: JAVA_TOOL_OPTIONS, value: "-XX:MaxRAMPercentage=75 -XX:+UseZGC"}

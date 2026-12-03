@@ -46,6 +46,13 @@ routes:
   - {name: fraud,        service: fraud-service,        port: 5026, auth: required, paths: [/api/ecommerce/fraud]}
   - {name: recommendation, service: recommendation-service, port: 5028, paths: [/api/ecommerce/recommendations]}
   - {name: media,        service: media-service,        port: 5007, paths: [/api/ecommerce/media]}
+  # image-service (Rust): trả ảnh, thu nhỏ theo ?width=&height= lúc đọc. Một trang danh sách tải vài chục ảnh nên nới rate limit;
+  # production đặt CDN phía trước (response có Cache-Control immutable), phần lớn request không tới gateway.
+  - name: images
+    service: image-service
+    port: 5040
+    paths: [/api/ecommerce/images]
+    rate_limit: {count: 3000, window: 60}
   # product-service: đọc công khai; ghi cần SELLER/ADMIN, định nghĩa thuộc tính/trục variant chỉ ADMIN (service tự kiểm).
   - name: product
     service: product-service

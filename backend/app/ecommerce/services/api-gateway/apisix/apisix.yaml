@@ -167,6 +167,19 @@ routes:
       policy: redis
       redis_host: redis
       allow_degradation: true
+- id: images
+  uris:
+  - /api/ecommerce/images*
+  upstream_id: images
+  plugins:
+    limit-count:
+      count: 3000
+      time_window: 60
+      key: remote_addr
+      rejected_code: 429
+      policy: redis
+      redis_host: redis
+      allow_degradation: true
 - id: product
   uris:
   - /api/ecommerce/products*
@@ -625,6 +638,15 @@ upstreams:
   scheme: http
   nodes:
     media-service:5007: 1
+  timeout:
+    connect: 3
+    send: 30
+    read: 30
+- id: images
+  type: roundrobin
+  scheme: http
+  nodes:
+    image-service:5040: 1
   timeout:
     connect: 3
     send: 30

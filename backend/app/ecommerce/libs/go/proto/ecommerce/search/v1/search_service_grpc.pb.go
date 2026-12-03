@@ -26,8 +26,6 @@ const (
 // SearchServiceClient is the client API for SearchService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-//
-// search-service (Go, OpenSearch). storefront-bff gọi để tìm kiếm và gợi ý sản phẩm.
 type SearchServiceClient interface {
 	SearchProducts(ctx context.Context, in *SearchProductsRequest, opts ...grpc.CallOption) (*SearchProductsResponse, error)
 	Suggest(ctx context.Context, in *SuggestRequest, opts ...grpc.CallOption) (*SuggestResponse, error)
@@ -64,8 +62,6 @@ func (c *searchServiceClient) Suggest(ctx context.Context, in *SuggestRequest, o
 // SearchServiceServer is the server API for SearchService service.
 // All implementations must embed UnimplementedSearchServiceServer
 // for forward compatibility.
-//
-// search-service (Go, OpenSearch). storefront-bff gọi để tìm kiếm và gợi ý sản phẩm.
 type SearchServiceServer interface {
 	SearchProducts(context.Context, *SearchProductsRequest) (*SearchProductsResponse, error)
 	Suggest(context.Context, *SuggestRequest) (*SuggestResponse, error)

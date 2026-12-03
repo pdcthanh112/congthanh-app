@@ -10,7 +10,6 @@ import com.congthanh.productservice.grpc.VariantSummary;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/** Bản chụp sản phẩm -> ProductUpserted (protobuf) cho outbox. */
 final class ProductEventMapper {
 
     private ProductEventMapper() {
@@ -75,7 +74,6 @@ final class ProductEventMapper {
                 .build();
     }
 
-    /** Có giá mà thiếu currency là lỗi dữ liệu (DB đã chặn); không đoán currency (ADR 0029). */
     static Money money(Long productId, BigDecimal amount, String currency) {
         if (amount == null) {
             return null;

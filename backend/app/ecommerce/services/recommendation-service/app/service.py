@@ -43,8 +43,6 @@ class RecommendationService:
     def _limit(limit: int) -> int:
         return max(1, min(limit, MAX_LIMIT))
 
-    # ---------- đọc ----------
-
     async def bought_together(self, product_id: str, limit: int = 10) -> list[Scored]:
         return await self.store.bought_together(product_id, self._limit(limit), self.min_support)
 

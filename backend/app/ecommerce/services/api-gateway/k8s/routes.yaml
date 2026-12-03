@@ -318,6 +318,34 @@ spec:
 apiVersion: apisix.apache.org/v2
 kind: ApisixRoute
 metadata:
+  name: images
+  namespace: gateway
+spec:
+  ingressClassName: apisix
+  http:
+  - name: images
+    match:
+      paths:
+      - /api/ecommerce/images*
+    backends:
+    - serviceName: image-service
+      servicePort: 80
+      resolveGranularity: service
+    plugins:
+    - name: limit-count
+      enable: true
+      config:
+        count: 3000
+        time_window: 60
+        key: remote_addr
+        rejected_code: 429
+        policy: redis
+        redis_host: redis.data.svc.cluster.local
+        allow_degradation: true
+---
+apiVersion: apisix.apache.org/v2
+kind: ApisixRoute
+metadata:
   name: product
   namespace: gateway
 spec:

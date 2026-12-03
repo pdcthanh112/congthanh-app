@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import ipaddress
 import logging
+import re
 from datetime import UTC, datetime, timedelta
 
 from ecommerce_platform.ids import snowflake
 
-from .domain.rules import Assessment, Decision, StreamFeatures, Thresholds, Transaction, Velocity, evaluate
+from .domain.rules import Assessment, Decision, Hit, StreamFeatures, Thresholds, Transaction, Velocity, evaluate
 from .ports import Store, StoredAssessment, StreamFeatureStore, VelocityCounter
 
 log = logging.getLogger(__name__)
@@ -34,9 +36,25 @@ class Conflict(Exception):
     pass
 
 
+_PHONE_NOISE = re.compile(r"[^\d+]")
+
+
 def normalize_block_value(kind: str, value: str) -> str:
+    """Dạng chuẩn để so khớp danh sách chặn: cùng một giá trị viết khác nhau phải ra cùng một chuỗi."""
     v = value.strip()
-    return v.lower() if kind in ("EMAIL", "CARD", "DEVICE") else v
+    if kind in ("EMAIL", "CARD", "DEVICE"):
+        return v.lower()
+    if kind == "PHONE":
+        # "+1 (555) 010-0100" và "+15550100100" là một số: chỉ giữ chữ số và dấu + ở đầu.
+        digits = _PHONE_NOISE.sub("", v)
+        return ("+" if digits.startswith("+") else "") + digits.replace("+", "")
+    if kind == "IP":
+        # IPv6 có nhiều cách viết (chữ hoa, rút gọn số 0): đưa về dạng chuẩn của ipaddress.
+        try:
+            return str(ipaddress.ip_address(v))
+        except ValueError:
+            return v.lower()
+    return v
 
 
 class FraudService:
@@ -55,7 +73,14 @@ class FraudService:
         self.now = clock or (lambda: datetime.now(UTC))
 
     async def assess(self, tx: Transaction) -> tuple[str, Assessment]:
-        """Chấm điểm; luôn lưu lại kết quả (kể cả APPROVE) để làm nhãn huấn luyện về sau."""
+        """Chấm điểm; luôn lưu lại kết quả (kể cả APPROVE) để làm nhãn huấn luyện về sau.
+
+        checkout gọi với timeout ngắn rồi có thể gọi lại cùng checkout_id: nếu checkout đó đang chờ duyệt tay thì trả
+        lại kết quả cũ, không tạo thêm review và event FraudReviewRequested trùng.
+        """
+        pending = await self._pending_review(tx.checkout_id)
+        if pending is not None:
+            return pending
         now = self.now()
         try:
             vel: Velocity | None = await self.velocity.record_and_count(tx, now)
@@ -86,6 +111,7 @@ class FraudService:
             log.info(
                 "transaction flagged",
                 extra={
+                    "x_assessment": aid,
                     "x_checkout": tx.checkout_id,
                     "x_decision": a.decision,
                     "x_score": a.score,
@@ -93,6 +119,13 @@ class FraudService:
                 },
             )
         return aid, a
+
+    async def _pending_review(self, checkout_id: str) -> tuple[str, Assessment] | None:
+        existing = await self.store.get_assessment(checkout_id)
+        if existing is None or existing.checkout_id != checkout_id or existing.review_status != "PENDING":
+            return None
+        hits = tuple(Hit(r["code"], int(r["points"]), r.get("detail", "")) for r in existing.reasons)
+        return existing.id, Assessment(existing.score, Decision(existing.decision), hits)
 
     async def _stream_features(self, customer_id: str, now: datetime) -> StreamFeatures | None:
         if self.stream is None:
@@ -134,6 +167,8 @@ class FraudService:
 
     async def unblock(self, kind: str, value: str) -> None:
         kind = kind.upper()
+        if kind not in BLOCK_KINDS:
+            raise Invalid("kind must be one of " + ", ".join(BLOCK_KINDS))
         if not await self.store.unblock(kind, normalize_block_value(kind, value)):
             raise NotFound("entry not found")
 

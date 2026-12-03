@@ -1,0 +1,26 @@
+[package]
+name = "image-service"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+description = "Trả ảnh từ object storage, thu nhỏ theo kích thước yêu cầu ngay lúc đọc"
+publish = false
+
+[dependencies]
+anyhow = "1"
+axum = { version = "0.8", default-features = false, features = ["tokio", "http1", "query"] }
+bytes = "1"
+fast_image_resize = { version = "5", features = ["image"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+object_store = { version = "0.12", features = ["aws"] }
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "sync", "time"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+webp = "0.3"
+
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
