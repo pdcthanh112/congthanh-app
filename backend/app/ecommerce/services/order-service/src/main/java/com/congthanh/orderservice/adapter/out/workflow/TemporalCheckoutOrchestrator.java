@@ -19,10 +19,6 @@ import org.springframework.stereotype.Component;
 import java.time.Duration;
 import java.util.Optional;
 
-/**
- * Hiện thực port CheckoutOrchestrator bằng Temporal client, dùng stub không kiểu (untyped) để
- * adapter ra không phụ thuộc lớp workflow của adapter vào; hợp đồng là tên trong CheckoutContract.
- */
 @Component
 class TemporalCheckoutOrchestrator implements CheckoutOrchestrator {
 
@@ -41,15 +37,13 @@ class TemporalCheckoutOrchestrator implements CheckoutOrchestrator {
     @Override
     public void start(Order order) {
         WorkflowStub stub = client.newUntypedWorkflowStub(CheckoutContract.WORKFLOW_TYPE, WorkflowOptions.newBuilder()
-                .setWorkflowId(CheckoutContract.workflowId(order.id()))
-                // Workflow do checkout-service chạy; order-service chỉ start (sau khi lưu đơn) và chạy activity.
+                .setWorkflowId(CheckoutContract.workflowId(String.valueOf(order.id())))
                 .setTaskQueue(TaskQueues.CHECKOUT_WORKFLOW)
-                // Start lại cùng đơn: nếu đang chạy hoặc đã xong thì bỏ qua; chỉ chạy lại nếu lần trước lỗi hệ thống.
                 .setWorkflowIdReusePolicy(WorkflowIdReusePolicy.WORKFLOW_ID_REUSE_POLICY_ALLOW_DUPLICATE_FAILED_ONLY)
                 .setWorkflowExecutionTimeout(executionTimeout)
                 .build());
         var c = order.checkout();
-        var input = new CheckoutInputPayload(order.id(), order.customerId(), order.total().amount(),
+        var input = new CheckoutInputPayload(String.valueOf(order.id()), order.customerId(), order.total().amount(),
                 order.total().currency(), c.paymentMethod().name(), c.paymentToken(), c.returnUrl(), c.clientIp(),
                 order.hasPromotion(), paymentTimeout.toSeconds(), c.storeCredit(), c.loyaltyPoints());
         try {
@@ -62,9 +56,9 @@ class TemporalCheckoutOrchestrator implements CheckoutOrchestrator {
     }
 
     @Override
-    public Optional<Progress> progress(String orderId) {
+    public Optional<Progress> progress(Long orderId) {
         try {
-            WorkflowStub stub = client.newUntypedWorkflowStub(CheckoutContract.workflowId(orderId));
+            WorkflowStub stub = client.newUntypedWorkflowStub(CheckoutContract.workflowId(String.valueOf(orderId)));
             StatePayload s = stub.query(CheckoutContract.QUERY_STATUS, StatePayload.class);
             return Optional.of(new Progress(s.step(), s.paymentRedirectUrl(), s.failureReason()));
         } catch (WorkflowNotFoundException e) {
@@ -81,15 +75,14 @@ class TemporalCheckoutOrchestrator implements CheckoutOrchestrator {
     }
 
     @Override
-    public void requestCancel(String orderId, String reason) {
+    public void requestCancel(Long orderId, String reason) {
         try {
-            client.newUntypedWorkflowStub(CheckoutContract.workflowId(orderId)).signal(CheckoutContract.SIGNAL_CANCEL, reason);
+            client.newUntypedWorkflowStub(CheckoutContract.workflowId(String.valueOf(orderId))).signal(CheckoutContract.SIGNAL_CANCEL, reason);
         } catch (WorkflowNotFoundException e) {
             throw OrderException.conflict("checkout for order is no longer running");
         }
     }
 
-    /** Cùng shape JSON với CheckoutInput của workflow (Temporal dùng Jackson converter). */
     record CheckoutInputPayload(String orderId, String customerId, java.math.BigDecimal amount, String currency,
                                 String paymentMethod, String paymentToken, String returnUrl, String clientIp,
                                 boolean hasPromotion, long paymentTimeoutSeconds, java.math.BigDecimal storeCredit,

@@ -9,10 +9,6 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
-/**
- * id nội bộ: Snowflake (common-core). Mã đơn cho khách: CT-yyMMdd-XXXXXXXX (Crockford base32, 40 bit ngẫu nhiên),
- * không đoán được và không lộ số lượng đơn như id tăng dần.
- */
 @Component
 class RandomOrderIdentity implements OrderIdentity {
 
@@ -21,8 +17,8 @@ class RandomOrderIdentity implements OrderIdentity {
     private final SecureRandom random = new SecureRandom();
 
     @Override
-    public String newOrderId() {
-        return Snowflake.nextString();
+    public Long newOrderId() {
+        return Snowflake.nextId();
     }
 
     @Override

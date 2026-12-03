@@ -76,7 +76,9 @@
     "subcategory": "подкатегория",
     "Subcategory": "Подкатегория",
     "enter_your_field": "Введите свой ${field} ${label}",
-    "field_is_require": "${feild} является обязательным"
+    "field_is_require": "${feild} является обязательным",
+    "cancel": "Отмена",
+    "confirm": "Подтвердить"
   },
   "manage": {
     "profile": "Профиль",

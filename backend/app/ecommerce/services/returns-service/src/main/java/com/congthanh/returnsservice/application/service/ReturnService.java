@@ -33,8 +33,11 @@ import java.util.function.Consumer;
 @Service
 @RequiredArgsConstructor
 public class ReturnService implements CustomerReturns, ReturnAdmin, RefundOutcomes, OrderProjection {
-
     private static final Logger log = LoggerFactory.getLogger(ReturnService.class);
+    /** Số yêu cầu tối đa mỗi trang (của khách và của nhân viên) và mỗi lượt quét hoàn tiền kẹt. */
+    private static final int MAX_CUSTOMER_RETURNS = 100;
+    private static final int MAX_PAGE_SIZE = 500;
+    private static final int STUCK_BATCH = 100;
     private static final Duration STUCK_AFTER = Duration.ofMinutes(5);
 
     private final ReturnRepository returns;
@@ -59,7 +62,7 @@ public class ReturnService implements CustomerReturns, ReturnAdmin, RefundOutcom
 
     @Override
     public List<ReturnRequest> mine(String customerId) {
-        return returns.byCustomer(customerId, 100);
+        return returns.byCustomer(customerId, MAX_CUSTOMER_RETURNS);
     }
 
     @Override
@@ -113,12 +116,12 @@ public class ReturnService implements CustomerReturns, ReturnAdmin, RefundOutcom
 
     @Override
     public List<ReturnRequest> byStatus(ReturnStatus status, int limit) {
-        return returns.byStatus(status, Math.clamp(limit, 1, 500));
+        return returns.byStatus(status, Math.clamp(limit, 1, MAX_PAGE_SIZE));
     }
 
     @Override
     public int resumeStuckRefunds() {
-        List<ReturnRequest> stuck = returns.stuck(ReturnStatus.REFUND_PENDING, clock.instant().minus(STUCK_AFTER), 100);
+        List<ReturnRequest> stuck = returns.stuck(ReturnStatus.REFUND_PENDING, clock.instant().minus(STUCK_AFTER), STUCK_BATCH);
         stuck.forEach(this::startRefund);
         return stuck.size();
     }

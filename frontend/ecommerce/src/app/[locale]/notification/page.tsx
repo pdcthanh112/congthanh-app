@@ -2,13 +2,15 @@
 
 import React from 'react';
 import { useTranslations } from 'next-intl';
-import { Button, Skeleton } from '@/components/ui';
+import QueryError from '@/components/common/QueryError';
+import { ButtonCustom } from '@/components/custom';
+import { Skeleton } from '@/components/ui';
 import { useMarkAllNotificationsRead, useMyNotifications } from '@/features/notification/hooks';
 import NotificationItem from '@/features/notification/NotificationItem';
 
 export default function NotificationPage() {
   const t = useTranslations('notification');
-  const { data, isLoading } = useMyNotifications();
+  const { data, isLoading, isError, refetch } = useMyNotifications();
   const { mutate: markAll, isPending } = useMarkAllNotificationsRead();
 
   return (
@@ -16,9 +18,9 @@ export default function NotificationPage() {
       <div className="flex items-center justify-between mb-3">
         <h1 className="text-xl font-semibold">{t('title')}</h1>
         {(data?.unread ?? 0) > 0 && (
-          <Button variant="outline" size="sm" disabled={isPending} onClick={() => markAll()}>
+          <ButtonCustom variant="outline" size="sm" loading={isPending} onClick={() => markAll()}>
             {t('mark_all_read')}
-          </Button>
+          </ButtonCustom>
         )}
       </div>
       <div className="bg-white rounded divide-y">
@@ -28,7 +30,8 @@ export default function NotificationPage() {
               <Skeleton className="h-16 w-full" />
             </div>
           ))}
-        {!isLoading && (data?.items.length ?? 0) === 0 && <p className="p-6 text-center">{t('empty')}</p>}
+        {isError && <QueryError onRetry={() => refetch()} />}
+        {!isLoading && !isError && (data?.items.length ?? 0) === 0 && <p className="p-6 text-center">{t('empty')}</p>}
         {data?.items.map((item) => (
           <NotificationItem key={item.id} item={item} />
         ))}

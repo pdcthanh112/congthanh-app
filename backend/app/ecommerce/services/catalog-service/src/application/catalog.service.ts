@@ -16,6 +16,9 @@ import {
   type UnitOfWork,
 } from "./ports.js";
 
+/** Số bản ghi tối đa mỗi trang khi liệt kê. */
+const MAX_PAGE_SIZE = 100;
+
 @Injectable()
 export class CatalogService {
   constructor(
@@ -96,7 +99,7 @@ export class CatalogService {
   }
 
   tags(page: number, size: number, status?: TagStatus): Promise<Page<TagProps>> {
-    const limit = Math.min(Math.max(size, 1), 100);
+    const limit = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
     return this.read.tags.page(Math.max(page - 1, 0) * limit, limit, status);
   }
 

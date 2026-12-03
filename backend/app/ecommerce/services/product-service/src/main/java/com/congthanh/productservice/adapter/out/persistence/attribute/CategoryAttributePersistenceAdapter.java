@@ -9,15 +9,15 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 class CategoryAttributePersistenceAdapter implements CategoryAttributeRepository {
 
-    private final CategoryAttributeJpaRepository jpa;
+    private final CategoryAttributeJpaRepository categoryAttributeJpaRepository;
 
-    CategoryAttributePersistenceAdapter(CategoryAttributeJpaRepository jpa) {
-        this.jpa = jpa;
+    CategoryAttributePersistenceAdapter(CategoryAttributeJpaRepository categoryAttributeJpaRepository) {
+        this.categoryAttributeJpaRepository = categoryAttributeJpaRepository;
     }
 
     @Override
     public CategoryAttributeTemplate find(String categoryId) {
-        return new CategoryAttributeTemplate(categoryId, jpa.findByCategoryIdOrderByDisplayOrderAscAttributeIdAsc(categoryId).stream()
+        return new CategoryAttributeTemplate(categoryId, categoryAttributeJpaRepository.findByCategoryIdOrderByDisplayOrderAscAttributeIdAsc(categoryId).stream()
                 .map(e -> new CategoryAttributeTemplate.Item(e.getAttributeId(), e.isRequired(), e.getDisplayOrder()))
                 .toList());
     }
@@ -25,8 +25,8 @@ class CategoryAttributePersistenceAdapter implements CategoryAttributeRepository
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public void replace(CategoryAttributeTemplate template) {
-        jpa.deleteByCategory(template.categoryId());
-        jpa.saveAll(template.items().stream()
+        categoryAttributeJpaRepository.deleteByCategory(template.categoryId());
+        categoryAttributeJpaRepository.saveAll(template.items().stream()
                 .map(i -> CategoryAttributeEntity.builder()
                         .categoryId(template.categoryId())
                         .attributeId(i.attributeId())
@@ -34,6 +34,6 @@ class CategoryAttributePersistenceAdapter implements CategoryAttributeRepository
                         .displayOrder(i.displayOrder())
                         .build())
                 .toList());
-        jpa.flush();
+        categoryAttributeJpaRepository.flush();
     }
 }

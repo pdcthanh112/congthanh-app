@@ -38,7 +38,7 @@ export default function RatingBreakdown({ rating }: { rating: RatingSummary }) {
                 <span className="flex-1 h-3 bg-gray-200 rounded" aria-hidden>
                   <span className="block h-full bg-yellow-400 rounded" style={{ width: `${percent}%` }} />
                 </span>
-                <span className="w-10 text-right">{percent}%</span>
+                <span className="w-10 text-end">{percent}%</span>
               </li>
             ))}
           </ul>

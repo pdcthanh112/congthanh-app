@@ -58,7 +58,6 @@ export class AttributesPageComponent implements OnInit {
   readonly attributes = signal<ProductAttributeDef[]>([]);
   readonly groups = signal<AttributeGroup[]>([]);
   readonly loading = signal(true);
-  /** undefined = đóng form; null = đang tạo mới. */
   readonly editing = signal<ProductAttributeDef | null | undefined>(undefined);
 
   ngOnInit(): void {
@@ -79,7 +78,7 @@ export class AttributesPageComponent implements OnInit {
     });
   }
 
-  groupName(id: number | null): string {
+  groupName(id: string | null): string {
     if (id === null) return "Không nhóm";
     return this.groups().find((g) => g.id === id)?.name ?? "—";
   }

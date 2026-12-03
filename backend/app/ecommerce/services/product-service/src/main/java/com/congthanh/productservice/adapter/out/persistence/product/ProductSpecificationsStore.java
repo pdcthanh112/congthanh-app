@@ -11,10 +11,6 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.util.List;
 
-/**
- * Cột {@code products.specifications} (jsonb, ADR 0033) đọc/ghi bằng JdbcClient thay vì qua entity JPA: JSON do domain
- * kiểm cấu trúc, DB kiểm là mảng và giới hạn kích thước.
- */
 @Component
 class ProductSpecificationsStore {
 
@@ -28,27 +24,22 @@ class ProductSpecificationsStore {
         this.jdbc = jdbc;
     }
 
-    /** Thông số của sản phẩm; không có sản phẩm hoặc chưa có thông số thì rỗng. */
-    Specifications load(String productId) {
+    Specifications load(Long productId) {
         return jdbc.sql("SELECT specifications::text FROM products WHERE id = :id")
-                .param("id", Long.parseLong(productId))
+                .param("id", productId)
                 .query(String.class)
                 .optional()
                 .map(ProductSpecificationsStore::parse)
                 .orElse(Specifications.EMPTY);
     }
 
-    /**
-     * Ghi thông số và tăng version như mọi thay đổi khác của sản phẩm; version đã đổi (người khác vừa sửa) thì 409.
-     * Gọi sau khi entity đã flush, trong cùng transaction.
-     */
     @Transactional(propagation = Propagation.MANDATORY)
-    void save(String productId, Specifications specifications, long expectedVersion) {
+    void save(Long productId, Specifications specifications, long expectedVersion) {
         int updated = jdbc.sql("""
                         UPDATE products SET specifications = CAST(:json AS jsonb), version = version + 1
                         WHERE id = :id AND version = :version""")
                 .param("json", JSON.writeValueAsString(specifications.groups()))
-                .param("id", Long.parseLong(productId))
+                .param("id", productId)
                 .param("version", expectedVersion)
                 .update();
         if (updated == 0) {

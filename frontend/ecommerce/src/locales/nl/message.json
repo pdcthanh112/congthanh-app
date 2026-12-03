@@ -69,7 +69,9 @@
     "next_page": "Volgende pagina",
     "banner": "Acties",
     "go_to_slide": "Ga naar dia {index}",
-    "wishlist": "Verlanglijst"
+    "wishlist": "Verlanglijst",
+    "cancel": "Annuleren",
+    "confirm": "Bevestigen"
   },
   "manage": {
     "profile": "Profiel",

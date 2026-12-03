@@ -44,7 +44,7 @@ class PaymentController {
     record PaymentView(String paymentId, String orderId, String status, String method, BigDecimal amount,
                        String currency, String redirectUrl, String failureReason, Instant updatedAt) {
         static PaymentView of(Payment p) {
-            return new PaymentView(p.id(), p.orderId(), p.status().name(), p.method().name(), p.amount().amount(),
+            return new PaymentView(String.valueOf(p.id()), p.orderId(), p.status().name(), p.method().name(), p.amount().amount(),
                     p.amount().currency(), p.redirectUrl(), p.failureReason(), p.updatedAt());
         }
     }

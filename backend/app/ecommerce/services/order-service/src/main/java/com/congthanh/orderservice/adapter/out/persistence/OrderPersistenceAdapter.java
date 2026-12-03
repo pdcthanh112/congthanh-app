@@ -29,7 +29,7 @@ class OrderPersistenceAdapter implements OrderRepository {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Order> findById(String id) {
+    public Optional<Order> findById(Long id) {
         return jpa.findWithLinesById(id).map(OrderPersistenceAdapter::toDomain);
     }
 
@@ -53,7 +53,6 @@ class OrderPersistenceAdapter implements OrderRepository {
                 .stream().map(OrderPersistenceAdapter::toDomain).toList();
     }
 
-    /** Lưu đơn + ghi outbox trong cùng transaction (MANDATORY ở OutboxWriter bảo đảm điều đó). */
     @Override
     @Transactional
     public void save(Order order) {
@@ -64,7 +63,7 @@ class OrderPersistenceAdapter implements OrderRepository {
         apply(order, e);
         jpa.save(e);
         for (OrderEvent event : order.pullEvents()) {
-            outbox.write(AGGREGATE, order.id(), OrderEventMapper.toProto(event));
+            outbox.write(AGGREGATE, String.valueOf(order.id()), OrderEventMapper.toProto(event));
         }
     }
 
@@ -96,7 +95,6 @@ class OrderPersistenceAdapter implements OrderRepository {
         e.placedAt = o.placedAt();
         e.updatedAt = o.updatedAt();
         if (isNew) {
-            // Dòng hàng bất biến sau khi đặt.
             for (OrderLine l : o.lines()) {
                 OrderLineEntity le = new OrderLineEntity();
                 le.order = e;

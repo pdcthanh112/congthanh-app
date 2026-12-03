@@ -1,4 +1,4 @@
-import type { Message } from './notification.js';
+import type { Message } from "./notification.js";
 
 export interface MoneyLike {
   currencyCode: string;
@@ -7,69 +7,78 @@ export interface MoneyLike {
 }
 
 export function formatMoney(m: MoneyLike | undefined): string {
-  if (!m) return '';
+  if (!m) return "";
   const value = Number(m.units) + m.nanos / 1e9;
-  // Thiếu đơn vị tiền thì chỉ in con số, không tự gắn ký hiệu USD.
+
   if (!m.currencyCode) return String(value);
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: m.currencyCode }).format(value);
+  return new Intl.NumberFormat("en-US", { style: "currency", currency: m.currencyCode }).format(value);
+}
+
+export function minorDigits(currency: string): number {
+  return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
+}
+
+export function minorToMoney(minor: number, currency: string): MoneyLike {
+  const value = minor / 10 ** minorDigits(currency);
+  const units = Math.trunc(value);
+  return { currencyCode: currency, units: BigInt(units), nanos: Math.round((value - units) * 1e9) };
 }
 
 const shortId = (id: string) => id.slice(-8).toUpperCase();
 
-/** Nội dung tiếng Anh (en-US) cho từng loại thông báo (giữ ngắn để vừa push/SMS). */
 export const templates = {
   orderPlaced: (orderId: string, total: string): Message => ({
-    title: 'Order placed',
+    title: "Order placed",
     body: `Order #${shortId(orderId)} (${total}) has been created. Complete your payment so we can process it.`,
     link: `/orders/${orderId}`,
   }),
   orderConfirmed: (orderId: string): Message => ({
-    title: 'Payment received',
+    title: "Payment received",
     body: `Order #${shortId(orderId)} is paid and being prepared.`,
     link: `/orders/${orderId}`,
   }),
   orderCancelled: (orderId: string, reason: string): Message => ({
-    title: 'Order cancelled',
-    body: `Order #${shortId(orderId)} was cancelled${reason ? `: ${reason}` : ''}.`,
+    title: "Order cancelled",
+    body: `Order #${shortId(orderId)} was cancelled${reason ? `: ${reason}` : ""}.`,
     link: `/orders/${orderId}`,
   }),
   paymentFailed: (orderId: string, reason: string): Message => ({
-    title: 'Payment failed',
-    body: `Payment for order #${shortId(orderId)} failed${reason ? ` (${reason})` : ''}. Please try again.`,
+    title: "Payment failed",
+    body: `Payment for order #${shortId(orderId)} failed${reason ? ` (${reason})` : ""}. Please try again.`,
     link: `/orders/${orderId}/pay`,
   }),
   paymentRefunded: (orderId: string, amount: string): Message => ({
-    title: 'Refund issued',
+    title: "Refund issued",
     body: `We refunded ${amount} for order #${shortId(orderId)}.`,
     link: `/orders/${orderId}`,
   }),
   reviewReplied: (productId: string): Message => ({
-    title: 'The seller replied to your review',
+    title: "The seller replied to your review",
     body: "See the seller's response to your product review.",
     link: `/products/${productId}#reviews`,
   }),
   reviewHidden: (productId: string, reason: string): Message => ({
-    title: 'Your review was hidden',
+    title: "Your review was hidden",
     body: `Reason: ${reason}`,
     link: `/products/${productId}#reviews`,
   }),
   priceDrop: (productId: string, name: string, oldPrice: string, newPrice: string): Message => ({
-    title: 'A wishlist item is on sale',
+    title: "A wishlist item is on sale",
     body: `${name}: ${oldPrice} → ${newPrice}`,
     link: `/products/${productId}`,
   }),
   backInStock: (productId: string, name: string): Message => ({
-    title: 'A wishlist item is back in stock',
+    title: "A wishlist item is back in stock",
     body: `${name} is available again. Order before it sells out!`,
     link: `/products/${productId}`,
   }),
   newMessage: (conversationId: string, preview: string): Message => ({
-    title: 'New message',
+    title: "New message",
     body: preview,
     link: `/messages/${conversationId}`,
   }),
   lowStock: (productId: string, available: number): Message => ({
-    title: 'Low stock',
+    title: "Low stock",
     body: `Product ${productId} has only ${available} left.`,
     link: `/backoffice/inventory?product=${productId}`,
   }),

@@ -72,7 +72,7 @@ final class OrderDtos {
                     Instant placedAt, Instant updatedAt) {
 
         static OrderDto of(Order o) {
-            return new OrderDto(o.id(), o.orderCode(), o.status().name(),
+            return new OrderDto(String.valueOf(o.id()), o.orderCode(), o.status().name(),
                     o.lines().stream().map(l -> new OrderLineDto(l.productId(), l.sku(), l.name(), l.quantity(),
                             MoneyDto.of(l.unitPrice()), MoneyDto.of(l.total()))).toList(),
                     MoneyDto.of(o.subtotal()), MoneyDto.of(o.discount()),

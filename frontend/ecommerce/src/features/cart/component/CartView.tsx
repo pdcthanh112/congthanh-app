@@ -1,20 +1,18 @@
 'use client';
 
-import React from 'react';
-import Image from 'next/image';
+import ConfirmDialog from '@/components/common/ConfirmDialog';
+import { ButtonCustom, ImageCustom } from '@/components/custom';
+import { Separator, Skeleton } from '@/components/ui';
+import CartLineItem from '@/features/cart/component/CartLineItem';
+import { useClearCart, useMyCart } from '@/features/cart/hooks';
+import { useErrorMessage } from '@/hooks/useErrorMessage';
+import { Link } from '@/i18n/routing';
+import { login } from '@/lib/auth/actions';
+import { IMAGE, PATH } from '@/utils/constants/path';
 import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'react-toastify';
-import { Button, Separator, Skeleton } from '@/components/ui';
-import ConfirmDialog from '@/components/common/ConfirmDialog';
-import { Link } from '@/i18n/routing';
-import { useClearCart, useMyCart } from '@/features/cart/hooks';
-import CartLineItem from '@/features/cart/component/CartLineItem';
-import { useErrorMessage } from '@/hooks/useErrorMessage';
-import { login } from '@/lib/auth/actions';
-import { IMAGE, PATH } from '@/utils/constants/path';
 
-/** Nội dung trang giỏ hàng: danh sách dòng và tóm tắt thanh toán (dữ liệu thật từ MyCart). */
 export default function CartView() {
   const t = useTranslations();
   const errorMessage = useErrorMessage();
@@ -26,9 +24,9 @@ export default function CartView() {
     return (
       <div className="p-4 text-center bg-yellow-100 rounded-md">
         <h2 className="text-lg font-medium">{t('cart.please_signin_to_view_your_cart')}</h2>
-        <Button variant="link" onClick={() => login()}>
+        <ButtonCustom variant="link" onClick={() => login()}>
           {t('cart.login_to_view')}
-        </Button>
+        </ButtonCustom>
       </div>
     );
   }
@@ -54,11 +52,11 @@ export default function CartView() {
   if (!cart || cart.lines.length === 0) {
     return (
       <div className="w-full py-12 bg-white text-center rounded">
-        <Image src={IMAGE.cartEmpty} alt="" width={80} height={80} className="mx-auto" />
+        <ImageCustom src={IMAGE.cartEmpty} alt="" width={80} height={80} className="mx-auto" />
         <p className="font-medium text-xl my-5">{t('cart.cart_empty')}</p>
-        <Button asChild className="bg-green-500 rounded-xl text-white">
+        <ButtonCustom asChild className="bg-green-500 rounded-xl text-white">
           <Link href={PATH.HOME}>{t('common.back_to_home')}</Link>
-        </Button>
+        </ButtonCustom>
       </div>
     );
   }
@@ -74,9 +72,9 @@ export default function CartView() {
             title={t('cart.clear_cart_confirm')}
             onConfirm={() => clear(undefined, { onError: (e) => toast.error(errorMessage(e)) })}
           >
-            <Button variant="outline" size="sm">
+            <ButtonCustom variant="outline" size="sm">
               {t('cart.clear_cart')}
-            </Button>
+            </ButtonCustom>
           </ConfirmDialog>
         </div>
       </section>
@@ -100,9 +98,17 @@ export default function CartView() {
             {t('cart.not_ready')}
           </p>
         )}
-        <Button asChild={cart.checkoutReady} disabled={!cart.checkoutReady} className="w-full bg-yellow-400 text-black hover:bg-yellow-500 mt-3">
-          {cart.checkoutReady ? <Link href="/checkout">{t('common.checkout')}</Link> : <span>{t('common.checkout')}</span>}
-        </Button>
+        <ButtonCustom
+          asChild={cart.checkoutReady}
+          disabled={!cart.checkoutReady}
+          className="w-full bg-yellow-400 text-black hover:bg-yellow-500 mt-3"
+        >
+          {cart.checkoutReady ? (
+            <Link href="/checkout">{t('common.checkout')}</Link>
+          ) : (
+            <span>{t('common.checkout')}</span>
+          )}
+        </ButtonCustom>
       </aside>
     </div>
   );

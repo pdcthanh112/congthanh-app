@@ -86,7 +86,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         ProductAttributeValueServiceImpl.class, CatalogSchemaIntegrationTest.Fakes.class})
 class CatalogSchemaIntegrationTest {
 
-    static final String IPHONE = "369334726608713";
+    static final Long IPHONE = 369334726608713L;
     static final long COLOR = 1865809232457271L;
     static final long CAPACITY = 1865809232457272L;
     static final long PAGES = 16556939800219645L;
@@ -167,13 +167,13 @@ class CatalogSchemaIntegrationTest {
     void seedIsNormalisedAndQueriesWork() {
         assertThat(products.findVariants(IPHONE)).hasSize(12).allSatisfy(v -> assertThat(v.getVariantKey()).isNotBlank());
         assertThat(combinations.findByParent(IPHONE)).hasSize(24);
-        assertThat(combinations.findByVariant("772266622382519"))
+        assertThat(combinations.findByVariant(772266622382519L))
                 .extracting(c -> c.getVariantOption().getName() + "=" + c.getVariantOptionValue().getValue())
                 .containsExactly("Color=Black", "Capacity=128 GB");
         assertThat(queries.lookup("iphone 16", 50)).extracting(ProductDTO::getSlug).contains("iphone-16-pro-max", "iphone-16-pro");
         assertThat(queries.activeInCategory("3247917155611621", 1, 10).getResponseList()).extracting(ProductDTO::getId)
-                .containsExactly(IPHONE);
-        assertThat(queries.detail("279094089499572")).get().satisfies(p -> assertThat(p.getAttribute()).hasSize(4));
+                .containsExactly(String.valueOf(IPHONE));
+        assertThat(queries.detail(279094089499572L)).get().satisfies(p -> assertThat(p.getAttribute()).hasSize(4));
         assertThat(queries.usedOptionValues(IPHONE)).hasSize(7);
     }
 
@@ -181,10 +181,10 @@ class CatalogSchemaIntegrationTest {
     void createVariantReusesValuesComputesKeyAndRejectsDuplicates() {
         var created = variants.createVariant(IPHONE, new CreateVariantRequest(null, "IP16PM-BLUE-128", null,
                 new BigDecimal("27000000"), "vnd", null,
-                List.of(new OptionSelection(COLOR, "Blue"), new OptionSelection(CAPACITY, "128 gb"))));
+                List.of(new OptionSelection(String.valueOf(COLOR), "Blue"), new OptionSelection(String.valueOf(CAPACITY), "128 gb"))));
         products.flush();
 
-        ProductEntity v = products.findById(created.id()).orElseThrow();
+        ProductEntity v = products.findById(Long.valueOf(created.id())).orElseThrow();
         assertThat(v.getParent().getId()).isEqualTo(IPHONE);
         assertThat(v.getCurrency()).isEqualTo("VND");
         assertThat(v.getName()).isEqualTo("Iphone 16 Pro Max Blue 128 GB");
@@ -194,26 +194,26 @@ class CatalogSchemaIntegrationTest {
         // Outbox: bản chụp variant và bản chụp sản phẩm gốc (có variant mới).
         ProductUpserted parent = lastUpserted(IPHONE);
         assertThat(parent.getVariantsList()).hasSize(13);
-        assertThat(lastUpserted(created.id()).getParentId()).isEqualTo(IPHONE);
+        assertThat(lastUpserted(Long.valueOf(created.id())).getParentId()).isEqualTo(String.valueOf(IPHONE));
 
         assertThatThrownBy(() -> variants.createVariant(IPHONE, new CreateVariantRequest(null, "IP16PM-BLUE-128-B", null,
-                null, null, null, List.of(new OptionSelection(CAPACITY, "128 GB"), new OptionSelection(COLOR, "blue")))))
+                null, null, null, List.of(new OptionSelection(String.valueOf(CAPACITY), "128 GB"), new OptionSelection(String.valueOf(COLOR), "blue")))))
                 .isInstanceOf(ConflictException.class);
         assertThatThrownBy(() -> variants.createVariant(IPHONE, new CreateVariantRequest(null, "ip16pm-blue-128", null,
-                null, null, null, List.of(new OptionSelection(COLOR, "Red"), new OptionSelection(CAPACITY, "2 TB")))))
+                null, null, null, List.of(new OptionSelection(String.valueOf(COLOR), "Red"), new OptionSelection(String.valueOf(CAPACITY), "2 TB")))))
                 .isInstanceOf(ConflictException.class).hasMessageContaining("sku");
         assertThatThrownBy(() -> variants.createVariant(IPHONE, new CreateVariantRequest(null, "IP16PM-RED", null,
-                null, null, null, List.of(new OptionSelection(COLOR, "Red")))))
+                null, null, null, List.of(new OptionSelection(String.valueOf(COLOR), "Red")))))
                 .isInstanceOf(BadRequestException.class).hasMessageContaining("same options");
     }
 
     @Test
     void createProductWithImagesAttributesThenUpdateAndDelete() {
         var created = productService.createProduct(new CreateProductRequest("Đồng hồ Test", null, "WATCH-1", "12345678",
-                new BigDecimal("1000"), "usd", "mô tả", null, 7L, true, null, List.of("c1", "c2"),
-                List.of(new CreateProductRequest.ImageRequest(900L, "https://img/a.jpg", 1),
-                        new CreateProductRequest.ImageRequest(901L, "https://img/b.jpg", 2)),
-                901L, List.of(new CreateProductRequest.AttributeRequest(PAGES, "320", null)), List.of()), null);
+                new BigDecimal("1000"), "usd", "mô tả", null, "7", true, null, List.of("c1", "c2"),
+                List.of(new CreateProductRequest.ImageRequest("900", "https://img/a.jpg", 1),
+                        new CreateProductRequest.ImageRequest("901", "https://img/b.jpg", 2)),
+                "901", List.of(new CreateProductRequest.AttributeRequest(String.valueOf(PAGES), "320", null)), List.of()), null);
 
         assertThat(created.getSlug()).isEqualTo("dong-ho-test");
         assertThat(created.getStatus()).isEqualTo(ProductStatus.ACTIVE);
@@ -221,7 +221,7 @@ class CatalogSchemaIntegrationTest {
         assertThat(created.getThumbnail()).isEqualTo("https://img/b.jpg");
         assertThat(created.getCategory()).extracting(ProductCategoryDTO::getCategoryId).containsExactly("c1", "c2");
         assertThat(created.getAttribute()).singleElement().satisfies(a -> assertThat(a.getValueNumber()).isEqualByComparingTo("320"));
-        assertThat(lastUpserted(created.getId()).getStatus()).isEqualTo("ACTIVE");
+        assertThat(lastUpserted(Long.valueOf(created.getId())).getStatus()).isEqualTo("ACTIVE");
 
         assertThatThrownBy(() -> productService.createProduct(minimal("x", null, "watch-1", List.of("c1")), null))
                 .isInstanceOf(ConflictException.class).hasMessageContaining("sku");
@@ -233,7 +233,7 @@ class CatalogSchemaIntegrationTest {
                 .startsWith("dong-ho-test-");
 
         var updated = productService.updateProduct(new UpdateProductRequest(created.getId(), created.getVersion(), "Đồng hồ Mới",
-                null, null, null, new BigDecimal("1200"), null, null, null, null, false, 900L, List.of("c2", "c3")));
+                null, null, null, new BigDecimal("1200"), null, null, null, null, false, "900", List.of("c2", "c3")));
         assertThat(updated.getName()).isEqualTo("Đồng hồ Mới");
         assertThat(updated.getPrice()).isEqualByComparingTo("1200");
         assertThat(updated.getCurrency()).isEqualTo("USD");
@@ -243,14 +243,14 @@ class CatalogSchemaIntegrationTest {
                 "cũ", null, null, null, null, null, null, null, null, null, null, null)))
                 .isInstanceOf(ConflictException.class).hasMessageContaining("version");
 
-        categoryService.addCategoryToProduct(created.getId(), "c4");
-        assertThatThrownBy(() -> categoryService.addCategoryToProduct(created.getId(), "c4")).isInstanceOf(ConflictException.class);
-        imageService.deleteProductImage(created.getId(), 900L);
-        assertThat(products.findById(created.getId()).orElseThrow().getThumbnail()).isEqualTo(901L);
+        categoryService.addCategoryToProduct(Long.valueOf(created.getId()), "c4");
+        assertThatThrownBy(() -> categoryService.addCategoryToProduct(Long.valueOf(created.getId()), "c4")).isInstanceOf(ConflictException.class);
+        imageService.deleteProductImage(Long.valueOf(created.getId()), 900L);
+        assertThat(products.findById(Long.valueOf(created.getId())).orElseThrow().getThumbnail()).isEqualTo(901L);
 
-        assertThat(productService.changeStatus(created.getId(), ProductStatus.INACTIVE).getStatus()).isEqualTo(ProductStatus.INACTIVE);
-        productService.deleteProduct(created.getId());
-        assertThat(products.findById(created.getId()).orElseThrow().getStatus()).isEqualTo(ProductStatus.DELETED);
+        assertThat(productService.changeStatus(Long.valueOf(created.getId()), ProductStatus.INACTIVE).getStatus()).isEqualTo(ProductStatus.INACTIVE);
+        productService.deleteProduct(Long.valueOf(created.getId()));
+        assertThat(products.findById(Long.valueOf(created.getId())).orElseThrow().getStatus()).isEqualTo(ProductStatus.DELETED);
         assertThat(productService.createProduct(minimal("x", "dong-ho-test", null, List.of("c1")), null).getSlug()).isEqualTo("dong-ho-test");
     }
 
@@ -258,7 +258,7 @@ class CatalogSchemaIntegrationTest {
     void activatingRequiresPriceAndDeletingParentDeletesVariants() {
         var noPrice = productService.createProduct(new CreateProductRequest("No price", null, null, null, null, null, null,
                 null, null, false, "INACTIVE", List.of("c1"), null, null, null, null), null);
-        assertThatThrownBy(() -> productService.changeStatus(noPrice.getId(), ProductStatus.ACTIVE))
+        assertThatThrownBy(() -> productService.changeStatus(Long.valueOf(noPrice.getId()), ProductStatus.ACTIVE))
                 .isInstanceOf(BadRequestException.class);
 
         productService.deleteProduct(IPHONE);
@@ -277,7 +277,7 @@ class CatalogSchemaIntegrationTest {
         String key = jdbc.queryForObject("SELECT variant_key FROM products WHERE id = 772266622382519", String.class);
         assertThatThrownBy(() -> jdbc.update("""
                 INSERT INTO products (id, name, parent_id, variant_key, created_by, updated_by) VALUES (3, 'x', ?, ?, 't', 't')""",
-                Long.parseLong(IPHONE), key))
+                IPHONE, key))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
@@ -300,7 +300,7 @@ class CatalogSchemaIntegrationTest {
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void databaseRejectsInvalidSpecifications() {
-        assertThatThrownBy(() -> jdbc.update("UPDATE products SET specifications = '{}'::jsonb WHERE id = ?", Long.parseLong(IPHONE)))
+        assertThatThrownBy(() -> jdbc.update("UPDATE products SET specifications = '{}'::jsonb WHERE id = ?", IPHONE))
                 .isInstanceOf(DataIntegrityViolationException.class);
         assertThatThrownBy(() -> jdbc.update("""
                 UPDATE products SET specifications = '[{"name":null,"items":[]}]'::jsonb WHERE id = 772266622382519"""))
@@ -318,21 +318,21 @@ class CatalogSchemaIntegrationTest {
         jdbc.update("INSERT INTO product_attribute_option (id, product_attribute_id, value) VALUES (92, 91, 'Thể thao'), (93, 91, 'Hàn Quốc')");
         try {
             jdbc.update("INSERT INTO product_attribute_value (id, product_id, product_attribute_id, value) VALUES (94, ?, 91, 'Thể thao')",
-                    Long.parseLong(IPHONE));
+                    IPHONE);
             jdbc.update("INSERT INTO product_attribute_value (id, product_id, product_attribute_id, value) VALUES (95, ?, 91, 'Hàn Quốc')",
-                    Long.parseLong(IPHONE));
+                    IPHONE);
             assertThatThrownBy(() -> jdbc.update("""
                     INSERT INTO product_attribute_value (id, product_id, product_attribute_id, value) VALUES (96, ?, 91, 'Cổ điển')""",
-                    Long.parseLong(IPHONE)))
+                    IPHONE))
                     .isInstanceOf(DataIntegrityViolationException.class);
             assertThatThrownBy(() -> jdbc.update("UPDATE product_attribute SET data_type = 'TEXT' WHERE id = 91"))
                     .isInstanceOf(DataIntegrityViolationException.class);
 
             jdbc.update("INSERT INTO product_attribute_value (id, product_id, product_attribute_id, value) VALUES (97, ?, ?, '100')",
-                    Long.parseLong(IPHONE), PAGES);
+                    IPHONE, PAGES);
             assertThatThrownBy(() -> jdbc.update("""
                     INSERT INTO product_attribute_value (id, product_id, product_attribute_id, value) VALUES (98, ?, ?, '200')""",
-                    Long.parseLong(IPHONE), PAGES))
+                    IPHONE, PAGES))
                     .isInstanceOf(DataIntegrityViolationException.class);
         } finally {
             jdbc.update("DELETE FROM product_attribute_value WHERE id IN (94, 95, 96, 97, 98)");
@@ -345,18 +345,18 @@ class CatalogSchemaIntegrationTest {
         signIn("seller-1");
         var created = productService.createProduct(minimal("Audit test", null, null, List.of("c1")), null);
         entityManager.flush();
-        Audit before = audit(created.getId());
+        Audit before = audit(Long.valueOf(created.getId()));
         assertThat(before.createdBy()).isEqualTo("seller-1");
         assertThat(before.updatedBy()).isEqualTo("seller-1");
         assertThat(before.createdAt()).isNotNull();
-        Instant backdated = backdateUpdatedAt(created.getId());
+        Instant backdated = backdateUpdatedAt(Long.valueOf(created.getId()));
 
         signIn("seller-2");
         productService.updateProduct(new UpdateProductRequest(created.getId(), created.getVersion(), "Audit test 2",
                 null, null, null, null, null, null, null, null, null, null, null));
         entityManager.flush();
 
-        Audit after = audit(created.getId());
+        Audit after = audit(Long.valueOf(created.getId()));
         assertThat(after.createdBy()).isEqualTo("seller-1");
         assertThat(after.createdAt()).isEqualTo(before.createdAt());
         assertThat(after.updatedAt()).isAfter(backdated);
@@ -369,7 +369,7 @@ class CatalogSchemaIntegrationTest {
         var created = productService.createProduct(minimal("Audit job", null, null, List.of("c1")), null);
         entityManager.flush();
 
-        Audit audit = audit(created.getId());
+        Audit audit = audit(Long.valueOf(created.getId()));
         assertThat(audit.createdBy()).isEqualTo("catalog-test");
         assertThat(audit.updatedBy()).isEqualTo("catalog-test");
     }
@@ -378,16 +378,16 @@ class CatalogSchemaIntegrationTest {
     void addingOnlyAnImageTouchesTheProductRow() {
         var created = productService.createProduct(new CreateProductRequest("Ảnh test", null, null, null,
                 new BigDecimal("1"), "USD", null, null, null, false, null, List.of("c1"),
-                List.of(new CreateProductRequest.ImageRequest(950L, "https://img/a.jpg", 1)), 950L, null, null), null);
+                List.of(new CreateProductRequest.ImageRequest("950", "https://img/a.jpg", 1)), "950", null, null), null);
         entityManager.flush();
-        Audit before = audit(created.getId());
-        Instant backdated = backdateUpdatedAt(created.getId());
+        Audit before = audit(Long.valueOf(created.getId()));
+        Instant backdated = backdateUpdatedAt(Long.valueOf(created.getId()));
 
         // Ảnh đại diện vẫn là 950: chỉ product_images có dòng mới, không cột nào của products đổi.
-        imageService.addProductImage(new ProductImageDTO(951L, created.getId(), "https://img/b.jpg", 2, false));
+        imageService.addProductImage(new ProductImageDTO("951", created.getId(), "https://img/b.jpg", 2, false));
         entityManager.flush();
 
-        Audit after = audit(created.getId());
+        Audit after = audit(Long.valueOf(created.getId()));
         assertThat(after.version()).isGreaterThan(before.version());
         assertThat(after.updatedAt()).isAfter(backdated);
         assertThat(after.updatedBy()).isEqualTo(before.updatedBy());
@@ -397,17 +397,17 @@ class CatalogSchemaIntegrationTest {
     void changingOnlyAnAttributeValueInPlaceTouchesTheProductRow() {
         var created = productService.createProduct(new CreateProductRequest("Sách test", null, null, null,
                 new BigDecimal("1"), "USD", null, null, null, false, null, List.of("c1"), null, null,
-                List.of(new CreateProductRequest.AttributeRequest(PAGES, "320", null)), null), null);
+                List.of(new CreateProductRequest.AttributeRequest(String.valueOf(PAGES), "320", null)), null), null);
         entityManager.flush();
-        Audit before = audit(created.getId());
-        Instant backdated = backdateUpdatedAt(created.getId());
+        Audit before = audit(Long.valueOf(created.getId()));
+        Instant backdated = backdateUpdatedAt(Long.valueOf(created.getId()));
 
         // Thuộc tính một giá trị: adapter sửa dòng product_attribute_value tại chỗ, collection không thêm/bớt phần tử.
         attributeValues.updateAttributeValue(ProductAttributeValueRequest.builder()
-                .attribute(PAGES).product(created.getId()).value("400").build());
+                .attribute(String.valueOf(PAGES)).product(created.getId()).value("400").build());
         entityManager.flush();
 
-        Audit after = audit(created.getId());
+        Audit after = audit(Long.valueOf(created.getId()));
         assertThat(after.version()).isGreaterThan(before.version());
         assertThat(after.updatedAt()).isAfter(backdated);
     }
@@ -415,21 +415,21 @@ class CatalogSchemaIntegrationTest {
     private record Audit(Instant createdAt, String createdBy, Instant updatedAt, String updatedBy, long version) {
     }
 
-    private Audit audit(String productId) {
+    private Audit audit(Long productId) {
         return jdbc.queryForObject("""
                 SELECT created_at, created_by, updated_at, updated_by, version FROM products WHERE id = ?""",
                 (rs, i) -> new Audit(rs.getObject("created_at", OffsetDateTime.class).toInstant(), rs.getString("created_by"),
                         rs.getObject("updated_at", OffsetDateTime.class).toInstant(), rs.getString("updated_by"),
                         rs.getLong("version")),
-                Long.parseLong(productId));
+                productId);
     }
 
     /**
      * Lùi updated_at về một ngày trước rồi bỏ persistence context, để lần ghi sau so được mà không phụ thuộc đồng hồ
      * thật (hai lần ghi trong cùng micro giây vẫn phân biệt được).
      */
-    private Instant backdateUpdatedAt(String productId) {
-        jdbc.update("UPDATE products SET updated_at = updated_at - interval '1 day' WHERE id = ?", Long.parseLong(productId));
+    private Instant backdateUpdatedAt(Long productId) {
+        jdbc.update("UPDATE products SET updated_at = updated_at - interval '1 day' WHERE id = ?", productId);
         entityManager.clear();
         return audit(productId).updatedAt();
     }
@@ -438,10 +438,10 @@ class CatalogSchemaIntegrationTest {
         SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(userId, "n/a", "ROLE_ADMIN"));
     }
 
-    private ProductUpserted lastUpserted(String productId) {
+    private ProductUpserted lastUpserted(Long productId) {
         byte[] payload = jdbc.queryForObject("""
                 SELECT payload FROM outbox WHERE aggregateid = ? AND type LIKE '%ProductUpserted'
-                ORDER BY created_at DESC, id DESC LIMIT 1""", byte[].class, productId);
+                ORDER BY created_at DESC, id DESC LIMIT 1""", byte[].class, String.valueOf(productId));
         try {
             return ProductUpserted.parseFrom(payload);
         } catch (Exception notPlain) {

@@ -18,6 +18,9 @@ import {
   type WebPushSubscription,
 } from './ports.js';
 
+/** Số thông báo tối đa mỗi trang. */
+const MAX_PAGE_SIZE = 50;
+
 export interface PreferenceToggle {
   category: Category;
   channel: Channel;
@@ -77,7 +80,7 @@ export class NotificationService {
   }
 
   list(userId: string, unreadOnly: boolean, page: number, size: number) {
-    const limit = Math.min(Math.max(size, 1), 50);
+    const limit = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
     return this.read.notifications.list(userId, unreadOnly, limit, (Math.max(page, 1) - 1) * limit);
   }
 

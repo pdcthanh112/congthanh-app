@@ -63,7 +63,7 @@ class OrderController {
         String checkoutUrl = "/api/ecommerce/orders/" + placed.orderCode() + "/checkout";
         return ResponseEntity.accepted()
                 .location(URI.create("/api/ecommerce/orders/" + placed.orderCode()))
-                .body(new CheckoutAccepted(placed.orderId(), placed.orderCode(), placed.status().name(),
+                .body(new CheckoutAccepted(String.valueOf(placed.orderId()), placed.orderCode(), placed.status().name(),
                         MoneyDto.of(placed.total()), MoneyDto.of(placed.discount()), checkoutUrl));
     }
 

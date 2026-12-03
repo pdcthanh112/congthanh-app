@@ -24,8 +24,10 @@ import java.util.function.Consumer;
 @Service
 @RequiredArgsConstructor
 public class SubscriptionService implements SubscriptionUseCases {
-
     private static final Logger log = LoggerFactory.getLogger(SubscriptionService.class);
+    /** Số gói tối đa mỗi trang và số gói đến hạn xử lý mỗi lượt. */
+    private static final int MAX_PAGE_SIZE = 500;
+    private static final int DUE_BATCH = 100;
     /** Ngày giao tính theo giờ New York (ADR 0015). */
     static final ZoneId ZONE = ZoneId.of("America/New_York");
 
@@ -92,7 +94,7 @@ public class SubscriptionService implements SubscriptionUseCases {
 
     @Override
     public List<Subscription> byStatus(SubscriptionStatus status, int limit) {
-        return repo.byStatus(status, Math.clamp(limit, 1, 500));
+        return repo.byStatus(status, Math.clamp(limit, 1, MAX_PAGE_SIZE));
     }
 
     @Override
@@ -101,7 +103,7 @@ public class SubscriptionService implements SubscriptionUseCases {
         Instant now = clock.instant();
         LocalDate horizon = today.plusDays(Math.max(schedule.reminderLead().toDays(), schedule.orderLead().toDays()));
         // Nhận việc trong một transaction ngắn (khoá SKIP LOCKED), xử lý từng gói trong transaction riêng.
-        List<String> due = tx.execute(s -> repo.claimDue(horizon, now, 100).stream().map(Subscription::id).toList());
+        List<String> due = tx.execute(s -> repo.claimDue(horizon, now, DUE_BATCH).stream().map(Subscription::id).toList());
         int n = 0;
         for (String id : due) {
             try {

@@ -1,4 +1,3 @@
-// Package app: use case của pricing-service. Phụ thuộc Repository/Cache qua interface (port).
 package app
 
 import (
@@ -15,6 +14,7 @@ import (
 const (
 	MaxProductsPerRequest = 500
 	MaxPricesPerUpsert    = 1000
+	priceCacheTTL = 30 * time.Second
 )
 
 type Repository interface {
@@ -37,7 +37,6 @@ type Repository interface {
 	AdvanceSchedules(ctx context.Context, now time.Time) (started, ended int, err error)
 }
 
-// Cache: kết quả Resolve ngắn hạn (Redis). Generation tăng mỗi khi giá đổi để vô hiệu toàn bộ.
 type Cache interface {
 	Generation(ctx context.Context) (int64, error)
 	Bump(ctx context.Context) error
@@ -83,7 +82,7 @@ func NewService(repo Repository, cache Cache, ids IDGen, now Clock) *Service {
 	if now == nil {
 		now = time.Now
 	}
-	return &Service{repo: repo, cache: cache, ids: ids, now: now, ttl: 30 * time.Second}
+	return &Service{repo: repo, cache: cache, ids: ids, now: now, ttl: priceCacheTTL}
 }
 
 func (c Context) normalized(now time.Time) (Context, bool, error) {
@@ -294,8 +293,6 @@ func (s *Service) QuoteLines(ctx context.Context, lines []Line, pc Context) (Quo
 	return q, nil
 }
 
-// ---------- quản trị ----------
-
 func (s *Service) Invalidate(ctx context.Context) {
 	if s.cache != nil {
 		if err := s.cache.Bump(ctx); err != nil {
@@ -386,14 +383,13 @@ type NewSchedule struct {
 	PriceList  string          `json:"priceList"`
 	ProductIDs []string        `json:"productIds"`
 	Kind       domain.SaleKind `json:"kind"`
-	Amount     *int64          `json:"amount"`     // giá cố định cho mọi sản phẩm
-	PercentOff *float64        `json:"percentOff"` // hoặc giảm % từ giá thường của từng sản phẩm
+	Amount     *int64          `json:"amount"`
+	PercentOff *float64        `json:"percentOff"`
 	StartsAt   time.Time       `json:"startsAt"`
 	EndsAt     *time.Time      `json:"endsAt"`
 	Reason     string          `json:"reason"`
 }
 
-// CreateSchedules: một đợt sale cho nhiều sản phẩm (tối đa 1000), giá cố định hoặc giảm theo %.
 func (s *Service) CreateSchedules(ctx context.Context, in NewSchedule, by string) ([]domain.Schedule, error) {
 	ids := dedupe(in.ProductIDs)
 	switch {
@@ -466,7 +462,6 @@ func (s *Service) History(ctx context.Context, productID string, limit int) ([]H
 	return s.repo.History(ctx, productID, limit)
 }
 
-// Tick: chuyển trạng thái đợt sale đến giờ và phát PriceChanged (chạy định kỳ, an toàn khi nhiều pod).
 func (s *Service) Tick(ctx context.Context) error {
 	started, ended, err := s.repo.AdvanceSchedules(ctx, s.now())
 	if err != nil {
@@ -479,7 +474,6 @@ func (s *Service) Tick(ctx context.Context) error {
 	return nil
 }
 
-// RunScheduler chạy Tick mỗi interval đến khi ctx huỷ.
 func (s *Service) RunScheduler(interval time.Duration) func(context.Context) error {
 	return func(ctx context.Context) error {
 		t := time.NewTicker(interval)

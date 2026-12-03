@@ -1,5 +1,6 @@
 package com.congthanh.productservice.adapter.out.persistence.product;
 
+import com.congthanh.productservice.application.dto.IdText;
 import com.congthanh.productservice.application.dto.ProductAttributeValueDTO;
 import com.congthanh.productservice.application.dto.ProductDTO;
 import com.congthanh.productservice.application.dto.ProductImageDTO;
@@ -72,9 +73,9 @@ class ProductQueryAdapter implements ProductQueries {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<ProductDTO> detail(String id) {
+    public Optional<ProductDTO> detail(Long id) {
         return products.findDetailById(id).map(ProductDtoMapper::product).map(d -> {
-            d.setSpecifications(specifications.load(d.getId()).groups());
+            d.setSpecifications(specifications.load(id).groups());
             return d;
         });
     }
@@ -89,8 +90,8 @@ class ProductQueryAdapter implements ProductQueries {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProductVariantVm> activeVariants(String parentId) {
-        Map<String, List<VariantOptionCombinationEntity>> combos = combinations.findByParent(parentId).stream()
+    public List<ProductVariantVm> activeVariants(Long parentId) {
+        Map<Long, List<VariantOptionCombinationEntity>> combos = combinations.findByParent(parentId).stream()
                 .collect(Collectors.groupingBy(c -> c.getVariant().getId()));
         return products.findVariants(parentId).stream()
                 .filter(v -> v.getStatus() == ProductStatus.ACTIVE)
@@ -100,23 +101,23 @@ class ProductQueryAdapter implements ProductQueries {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProductOptionValueGetVm> optionValues(String parentId) {
+    public List<ProductOptionValueGetVm> optionValues(Long parentId) {
         return optionValues.findByParent(parentId).stream()
-                .map(v -> new ProductOptionValueGetVm(v.getId(), v.getVariantOption().getId(), v.getValue(),
+                .map(v -> new ProductOptionValueGetVm(IdText.of(v.getId()), IdText.of(v.getVariantOption().getId()), v.getValue(),
                         v.getVariantOption().getName(), v.getDisplayOrder()))
                 .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProductOptionCombinationGetVm> usedOptionValues(String parentId) {
+    public List<ProductOptionCombinationGetVm> usedOptionValues(Long parentId) {
         Map<Long, ProductOptionCombinationGetVm> byValue = new LinkedHashMap<>();
         for (VariantOptionCombinationEntity c : combinations.findByParent(parentId)) {
             if (c.getVariant().getStatus() == ProductStatus.DELETED) {
                 continue;
             }
             byValue.putIfAbsent(c.getVariantOptionValue().getId(), new ProductOptionCombinationGetVm(
-                    c.getVariantOptionValue().getId(), c.getVariantOption().getId(), c.getVariantOptionValue().getValue(),
+                    IdText.of(c.getVariantOptionValue().getId()), IdText.of(c.getVariantOption().getId()), c.getVariantOptionValue().getValue(),
                     c.getVariantOption().getName()));
         }
         return List.copyOf(byValue.values());
@@ -124,13 +125,13 @@ class ProductQueryAdapter implements ProductQueries {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProductAttributeValueDTO> attributeValues(String productId) {
+    public List<ProductAttributeValueDTO> attributeValues(Long productId) {
         return attributeValues.findByProduct(productId).stream().map(ProductDtoMapper::attributeValue).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProductImageDTO> images(String productId) {
+    public List<ProductImageDTO> images(Long productId) {
         return images.findByProductOrdered(productId).stream().map(ProductDtoMapper::image).toList();
     }
 
@@ -141,13 +142,13 @@ class ProductQueryAdapter implements ProductQueries {
                         (a, b) -> a, LinkedHashMap::new));
         List<ProductImageVm> vms = v.getImage().stream()
                 .sorted(Comparator.comparingInt(ProductImageEntity::getDisplayOrder))
-                .map(i -> new ProductImageVm(i.getId(), i.getImagePath()))
+                .map(i -> new ProductImageVm(IdText.of(i.getId()), i.getImagePath()))
                 .toList();
         ProductImageVm thumbnail = vms.stream()
-                .filter(i -> Objects.equals(i.id(), v.getThumbnail()))
+                .filter(i -> Objects.equals(i.id(), IdText.of(v.getThumbnail())))
                 .findFirst()
                 .orElse(vms.isEmpty() ? null : vms.getFirst());
-        return new ProductVariantVm(v.getId(), v.getName(), v.getSlug(), v.getSku(), v.getGtin(), v.getPrice(),
+        return new ProductVariantVm(IdText.of(v.getId()), v.getName(), v.getSlug(), v.getSku(), v.getGtin(), v.getPrice(),
                 v.getCurrency(), thumbnail, vms, options);
     }
 

@@ -13,10 +13,10 @@ interface VariantOptionValueJpaRepository extends JpaRepository<VariantOptionVal
     @Query("""
             SELECT v FROM VariantOptionValueEntity v JOIN FETCH v.variantOption o
             WHERE v.product.id = ?1 ORDER BY o.name, v.displayOrder, v.id""")
-    List<VariantOptionValueEntity> findByParent(String parentId);
+    List<VariantOptionValueEntity> findByParent(Long parentId);
 
     @Query("""
             SELECT v FROM VariantOptionValueEntity v
             WHERE v.product.id = ?1 AND v.variantOption.id = ?2 AND lower(v.value) = lower(?3)""")
-    Optional<VariantOptionValueEntity> findOne(String parentId, Long optionId, String value);
+    Optional<VariantOptionValueEntity> findOne(Long parentId, Long optionId, String value);
 }

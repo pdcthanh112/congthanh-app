@@ -16,6 +16,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class OrderQueryService implements OrderQueries {
 
+    private static final int MAX_PAGE_SIZE = 100;
+
     private final OrderRepository orders;
     private final CheckoutOrchestrator checkout;
 
@@ -32,7 +34,7 @@ public class OrderQueryService implements OrderQueries {
 
     @Override
     public List<Order> history(Requester requester, int limit) {
-        return orders.findByCustomer(requester.subject(), Math.clamp(limit, 1, 100));
+        return orders.findByCustomer(requester.subject(), Math.clamp(limit, 1, MAX_PAGE_SIZE));
     }
 
     @Override

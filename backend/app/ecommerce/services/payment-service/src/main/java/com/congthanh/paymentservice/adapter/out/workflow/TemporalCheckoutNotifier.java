@@ -18,10 +18,10 @@ class TemporalCheckoutNotifier implements CheckoutNotifier {
     private final WorkflowClient client;
 
     @Override
-    public void paymentCompleted(String orderId, String paymentId, boolean success, String reason) {
+    public void paymentCompleted(String orderId, Long paymentId, boolean success, String reason) {
         try {
             client.newUntypedWorkflowStub(CheckoutContract.workflowId(orderId))
-                    .signal(CheckoutContract.SIGNAL_PAYMENT_COMPLETED, new PaymentCompleted(paymentId, success, reason));
+                    .signal(CheckoutContract.SIGNAL_PAYMENT_COMPLETED, new PaymentCompleted(String.valueOf(paymentId), success, reason));
         } catch (WorkflowNotFoundException e) {
             log.info("checkout for order {} is no longer running; payment callback recorded only", orderId);
         }

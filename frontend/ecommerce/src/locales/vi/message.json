@@ -71,7 +71,14 @@
     "go_to_slide": "Tới slide {index}",
     "wishlist": "Yêu thích",
     "subcategory": "subcategory",
-    "Subcategory": "Subcategory"
+    "Subcategory": "Subcategory",
+    "load_error": "Không tải được nội dung này.",
+    "retry": "Thử lại",
+    "page_error": "Đã có lỗi khi tải trang này.",
+    "not_found_title": "Không tìm thấy trang",
+    "not_found_description": "Trang bạn tìm không tồn tại hoặc đã được chuyển đi.",
+    "cancel": "Huỷ",
+    "confirm": "Xác nhận"
   },
   "manage": {
     "profile": "Hồ sơ",
@@ -86,7 +93,13 @@
     "profile_subtitle": "Quản lý thông tin hồ sơ để bảo mật tài khoản",
     "name": "Họ tên",
     "phone": "Số điện thoại",
-    "dob": "Ngày sinh"
+    "dob": "Ngày sinh",
+    "notification_settings": "Cài đặt thông báo",
+    "wallet": "Điểm thưởng và số dư",
+    "return": "Trả hàng",
+    "review": "Đánh giá của tôi",
+    "subscription": "Gói định kỳ",
+    "messages": "Tin nhắn"
   },
   "header": {
     "your_shopping": "Mua sắm",
@@ -212,7 +225,15 @@
     "related_products": "Sản phẩm tương tự",
     "choose_options": "Vui lòng chọn đủ phân loại hàng",
     "stock_left": "Còn {count} sản phẩm",
-    "sku": "Mã SKU"
+    "sku": "Mã SKU",
+    "sort_by": "Sắp xếp",
+    "sort": {
+      "DEFAULT": "Mặc định",
+      "RELEVANCE": "Liên quan nhất",
+      "NEWEST": "Mới nhất",
+      "PRICE_ASC": "Giá thấp đến cao",
+      "PRICE_DESC": "Giá cao đến thấp"
+    }
   },
   "cart": {
     "your_cart": "Giỏ hàng của bạn",
@@ -364,10 +385,48 @@
     "mark_all_read": "Đánh dấu tất cả đã đọc",
     "unread_count": "{count} chưa đọc",
     "need_signin": "Đăng nhập để xem thông báo.",
-    "actions": "Thao tác với thông báo"
+    "actions": "Thao tác với thông báo",
+    "settings": {
+      "title": "Cài đặt thông báo",
+      "table_caption": "Chọn loại thông báo bạn muốn nhận trên từng kênh",
+      "category": "Loại",
+      "channel": {
+        "EMAIL": "Email",
+        "FCM": "Ứng dụng",
+        "IN_APP": "Trong web",
+        "SMS": "SMS",
+        "WEB_PUSH": "Trình duyệt"
+      },
+      "category_name": {
+        "INVENTORY": "Có hàng trở lại",
+        "MESSAGE": "Tin nhắn",
+        "ORDER": "Đơn hàng",
+        "PAYMENT": "Thanh toán",
+        "PROMOTION": "Khuyến mãi",
+        "REVIEW": "Đánh giá",
+        "SYSTEM": "Hệ thống",
+        "WISHLIST": "Yêu thích"
+      },
+      "locked_hint": "Thông báo đơn hàng và thanh toán trong web và qua email không tắt được.",
+      "quiet_hours": "Giờ yên lặng",
+      "quiet_hours_enable": "Không gửi thông báo trong giờ yên lặng",
+      "from": "Từ",
+      "to": "đến",
+      "save": "Lưu cài đặt",
+      "saved": "Đã lưu cài đặt thông báo.",
+      "push_title": "Thông báo trên trình duyệt",
+      "push_description": "Nhận thông báo trên thiết bị này kể cả khi không mở trang.",
+      "push_enable": "Bật",
+      "push_disable": "Tắt",
+      "push_enabled": "Đã bật thông báo trên trình duyệt.",
+      "push_denied": "Trình duyệt đang chặn thông báo, hãy bật lại trong cài đặt trình duyệt."
+    }
   },
   "home": {
-    "recent_products": "Sản phẩm dành cho bạn"
+    "recent_products": "Sản phẩm dành cho bạn",
+    "categories": "Mua theo danh mục",
+    "trending": "Đang thịnh hành",
+    "for_you": "Gợi ý cho bạn"
   },
   "order": {
     "my_orders": "Đơn hàng của tôi",
@@ -410,6 +469,25 @@
         "delivery_too_long": "Thời gian giao quá lâu",
         "other": "Khác"
       }
+    },
+    "write_review": "Viết đánh giá",
+    "shipment": {
+      "title": "Vận chuyển",
+      "load_error": "Không tải được hành trình vận chuyển.",
+      "carrier": "Đơn vị vận chuyển",
+      "tracking_number": "Mã vận đơn",
+      "status_label": "Trạng thái",
+      "status": {
+        "PENDING": "Đang chuẩn bị hàng",
+        "LABEL_CREATED": "Đã tạo vận đơn",
+        "PICKED_UP": "Đã lấy hàng",
+        "IN_TRANSIT": "Đang vận chuyển",
+        "OUT_FOR_DELIVERY": "Đang giao hàng",
+        "DELIVERED": "Đã giao",
+        "FAILED": "Giao không thành công",
+        "RETURNED": "Đã hoàn về người gửi",
+        "CANCELLED": "Đã huỷ"
+      }
     }
   },
   "supplier": {
@@ -433,5 +511,173 @@
     "tool_cart": "Đang cập nhật giỏ hàng...",
     "tool_orders": "Đang xem đơn hàng...",
     "disclaimer": "Trợ lý AI có thể nhầm. Hãy kiểm tra giá và tồn kho trên trang sản phẩm."
+  },
+  "review": {
+    "page_title": "Đánh giá của tôi",
+    "tab_pending": "Chờ đánh giá",
+    "tab_mine": "Đã đánh giá",
+    "star_label": "{count} sao",
+    "write": "Viết đánh giá",
+    "edit": "Sửa",
+    "delete": "Xoá",
+    "write_title": "Viết đánh giá",
+    "edit_title": "Sửa đánh giá",
+    "rating": "Số sao",
+    "title_label": "Tiêu đề (không bắt buộc)",
+    "content_label": "Nội dung đánh giá",
+    "content_placeholder": "Bạn thích hoặc chưa thích điều gì? Bạn dùng sản phẩm thế nào?",
+    "cancel": "Huỷ",
+    "submit": "Gửi đánh giá",
+    "save": "Lưu",
+    "submitted": "Cảm ơn bạn! Đánh giá đã được gửi.",
+    "updated": "Đã cập nhật đánh giá.",
+    "deleted": "Đã xoá đánh giá.",
+    "delete_confirm": "Xoá đánh giá này?",
+    "validation": {
+      "rating": "Vui lòng chọn số sao.",
+      "title_too_long": "Tiêu đề quá dài.",
+      "content_too_long": "Nội dung quá dài."
+    },
+    "verified_purchase": "Đã mua hàng",
+    "media_alt": "Ảnh đánh giá {index}",
+    "seller_reply": "Phản hồi của người bán",
+    "helpful": "Hữu ích ({count})",
+    "out_of_5": "{value} trên 5",
+    "all": "Tất cả",
+    "with_media": "Có ảnh/video",
+    "sort_by": "Sắp xếp",
+    "sort": {
+      "HELPFUL": "Hữu ích nhất",
+      "NEWEST": "Mới nhất",
+      "RATING_HIGH": "Sao cao nhất",
+      "RATING_LOW": "Sao thấp nhất"
+    },
+    "empty": "Chưa có đánh giá nào.",
+    "pending_empty": "Bạn không có sản phẩm nào chờ đánh giá.",
+    "mine_empty": "Bạn chưa viết đánh giá nào.",
+    "purchased_at": "Mua ngày {date}",
+    "hidden": "Đánh giá này đang bị ẩn với người khác. Lý do: {reason}"
+  },
+  "message": {
+    "title": "Tin nhắn",
+    "conversations": "Hội thoại",
+    "select_conversation": "Chọn một hội thoại để bắt đầu trò chuyện.",
+    "support": "Hỗ trợ khách hàng",
+    "seller": "Người bán",
+    "empty": "Chưa có hội thoại nào",
+    "empty_hint": "Bạn có thể hỏi người bán ngay trên trang sản phẩm, hoặc liên hệ hỗ trợ.",
+    "unread": "{count} tin chưa đọc",
+    "view_product": "Xem sản phẩm",
+    "load_older": "Xem tin cũ hơn",
+    "compose": "Nhập tin nhắn",
+    "send": "Gửi",
+    "cancel": "Huỷ",
+    "contact_seller": "Chat với người bán",
+    "contact_support": "Liên hệ hỗ trợ",
+    "first_message_hint": "Nhập câu hỏi của bạn; bạn có thể trò chuyện tiếp trong mục Tin nhắn."
+  },
+  "return": {
+    "title": "Trả hàng và hoàn tiền",
+    "request": "Yêu cầu trả hàng",
+    "request_title": "Yêu cầu trả hàng",
+    "request_description": "Chọn sản phẩm muốn trả và cho chúng tôi biết lý do.",
+    "quantity": "Số lượng",
+    "reason": "Lý do",
+    "reasons": {
+      "DAMAGED": "Hư hỏng hoặc lỗi",
+      "WRONG_ITEM": "Giao sai sản phẩm",
+      "NOT_AS_DESCRIBED": "Không đúng mô tả",
+      "NO_LONGER_NEEDED": "Không còn nhu cầu",
+      "OTHER": "Lý do khác"
+    },
+    "refund_method": "Hoàn tiền về",
+    "refund_methods": {
+      "ORIGINAL_PAYMENT": "Phương thức thanh toán ban đầu",
+      "STORE_CREDIT": "Số dư cửa hàng"
+    },
+    "cancel": "Huỷ",
+    "submit": "Gửi yêu cầu",
+    "submitted": "Đã gửi yêu cầu trả hàng.",
+    "cancelled": "Đã huỷ yêu cầu trả hàng.",
+    "cancel_request": "Huỷ yêu cầu",
+    "cancel_confirm": "Huỷ yêu cầu trả hàng này?",
+    "empty": "Chưa có yêu cầu trả hàng",
+    "empty_hint": "Bạn có thể yêu cầu trả hàng từ một đơn đã giao.",
+    "created_at": "Gửi lúc {date}",
+    "item_count": "{count} sản phẩm",
+    "refund_amount": "Số tiền hoàn",
+    "status": {
+      "REQUESTED": "Chờ duyệt",
+      "APPROVED": "Đã duyệt, vui lòng gửi hàng lại",
+      "REJECTED": "Bị từ chối",
+      "RECEIVED": "Đã nhận hàng trả",
+      "REFUND_PENDING": "Đang hoàn tiền",
+      "REFUNDED": "Đã hoàn tiền",
+      "REFUND_FAILED": "Hoàn tiền thất bại",
+      "CANCELLED": "Đã huỷ"
+    }
+  },
+  "wallet": {
+    "title": "Điểm thưởng và số dư",
+    "loyalty": "Điểm thưởng",
+    "tier": "Hạng",
+    "tiers": {
+      "MEMBER": "Thành viên",
+      "SILVER": "Bạc",
+      "GOLD": "Vàng"
+    },
+    "available_points": "Điểm khả dụng",
+    "pending_points": "Điểm chờ xác nhận",
+    "points_value": "Quy đổi",
+    "expiring": "Sắp hết hạn",
+    "expiring_line": "{points} điểm hết hạn ngày {date}",
+    "balance": "Số dư cửa hàng và thẻ quà tặng",
+    "no_balance": "Bạn chưa có số dư hay thẻ quà tặng nào.",
+    "available": "Khả dụng",
+    "kind": {
+      "STORE_CREDIT": "Số dư cửa hàng",
+      "GIFT_CARD": "Thẻ quà tặng"
+    },
+    "account_status": {
+      "ACTIVE": "Đang hoạt động",
+      "FROZEN": "Bị khoá"
+    },
+    "show_history": "Lịch sử",
+    "hide_history": "Ẩn lịch sử",
+    "no_history": "Chưa có giao dịch.",
+    "movement": {
+      "CREDIT": "Cộng",
+      "HOLD": "Tạm giữ cho đơn",
+      "DEBIT": "Đã dùng",
+      "RELEASE": "Hoàn lại"
+    }
+  },
+  "subscription": {
+    "title": "Gói định kỳ",
+    "empty": "Chưa có gói định kỳ",
+    "empty_hint": "Đăng ký giao định kỳ những sản phẩm bạn mua thường xuyên để được giao tự động.",
+    "every_days": "Mỗi {count} ngày",
+    "next_delivery": "Lần giao tới: {date}",
+    "paused_until": "Tạm dừng tới {date}",
+    "cancel_reason": "Đã huỷ: {reason}",
+    "cancel_confirm": "Huỷ gói định kỳ này?",
+    "status": {
+      "ACTIVE": "Đang hoạt động",
+      "PAUSED": "Tạm dừng",
+      "PAST_DUE": "Quá hạn thanh toán",
+      "CANCELLED": "Đã huỷ"
+    },
+    "actions": {
+      "skip": "Bỏ qua lần giao tới",
+      "pause": "Tạm dừng",
+      "resume": "Tiếp tục",
+      "cancel": "Huỷ gói"
+    },
+    "done": {
+      "skip": "Đã bỏ qua lần giao tới.",
+      "pause": "Đã tạm dừng gói.",
+      "resume": "Đã tiếp tục gói.",
+      "cancel": "Đã huỷ gói."
+    }
   }
 }

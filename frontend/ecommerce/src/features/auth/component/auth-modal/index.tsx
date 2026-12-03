@@ -1,12 +1,12 @@
 'use client';
 
+import { ImageCustom } from '@/components/custom';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import KeycloakSignIn from '@/features/auth/component/KeycloakSignIn';
 import useAppModalStore from '@/store/useAppModal';
 import { IMAGE } from '@/utils/constants/path';
 import { useTranslations } from 'next-intl';
-import Image from 'next/image';
 
 const AuthModal = () => {
   const t = useTranslations('auth');
@@ -17,7 +17,7 @@ const AuthModal = () => {
     <Dialog open={isOpen} onOpenChange={(open) => !open && close()}>
       <DialogContent className="w-[calc(100%-2rem)] max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader className="items-center">
-          <Image src={IMAGE.appLogo} alt="CongThanhApp" width={160} height={80} />
+          <ImageCustom src={IMAGE.appLogo} alt="CongThanhApp" width={160} height={80} />
           <DialogTitle className="sr-only">{t('login')}</DialogTitle>
           <DialogDescription>{t('login_intro')}</DialogDescription>
         </DialogHeader>

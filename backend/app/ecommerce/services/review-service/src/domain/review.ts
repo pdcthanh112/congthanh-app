@@ -3,6 +3,10 @@ import { DomainError } from '@ecommerce/platform/errors';
 export type ReviewStatus = 'PUBLISHED' | 'HIDDEN';
 export const EDIT_WINDOW_DAYS = 30;
 export const MAX_MEDIA = 6;
+export const MAX_TITLE = 150;
+export const MAX_CONTENT = 5000;
+export const MAX_REPLY = 2000;
+const MS_PER_DAY = 86_400_000;
 
 export interface ReviewProps {
   id: string;
@@ -63,7 +67,7 @@ export class Review {
   edit(customerId: string, draft: ReviewDraft, allowedMediaPrefix: string, now: Date): void {
     this.assertAuthor(customerId);
     if (this.props.status === 'HIDDEN') throw DomainError.conflict('hidden reviews cannot be edited', 'REVIEW_HIDDEN');
-    const ageDays = (now.getTime() - this.props.createdAt.getTime()) / 86_400_000;
+    const ageDays = (now.getTime() - this.props.createdAt.getTime()) / MS_PER_DAY;
     if (ageDays > EDIT_WINDOW_DAYS) {
       throw DomainError.conflict(`reviews can only be edited within ${EDIT_WINDOW_DAYS} days`, 'EDIT_WINDOW_CLOSED');
     }
@@ -73,7 +77,7 @@ export class Review {
   reply(text: string, now: Date): void {
     const reply = text?.trim();
     if (!reply) throw DomainError.invalid('reply is required');
-    if (reply.length > 2000) throw DomainError.invalid('reply is at most 2000 characters');
+    if (reply.length > MAX_REPLY) throw DomainError.invalid(`reply is at most ${MAX_REPLY} characters`);
     if (this.props.sellerReply) throw DomainError.conflict('review already has a reply', 'ALREADY_REPLIED');
     this.props = { ...this.props, sellerReply: reply, repliedAt: now, updatedAt: now };
   }
@@ -163,8 +167,8 @@ function validate(d: ReviewDraft, mediaPrefix: string) {
   }
   const title = d.title?.trim() || null;
   const content = d.content?.trim() || null;
-  if (title && title.length > 150) throw DomainError.invalid('title is at most 150 characters');
-  if (content && content.length > 5000) throw DomainError.invalid('content is at most 5000 characters');
+  if (title && title.length > MAX_TITLE) throw DomainError.invalid(`title is at most ${MAX_TITLE} characters`);
+  if (content && content.length > MAX_CONTENT) throw DomainError.invalid(`content is at most ${MAX_CONTENT} characters`);
   const mediaUrls = [...new Set(d.mediaUrls ?? [])];
   if (mediaUrls.length > MAX_MEDIA) throw DomainError.invalid(`at most ${MAX_MEDIA} photos/videos`);
   // Chỉ nhận file đã tải lên qua file-service (tránh nhúng link ngoài/độc hại).

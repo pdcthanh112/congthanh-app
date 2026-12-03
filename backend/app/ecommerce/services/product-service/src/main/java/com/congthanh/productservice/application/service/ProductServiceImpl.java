@@ -4,6 +4,7 @@ import com.congthanh.commonservice.exception.BadRequestException;
 import com.congthanh.commonservice.exception.ConflictException;
 import com.congthanh.commonservice.exception.NotFoundException;
 import com.congthanh.commonservice.id.Snowflake;
+import com.congthanh.productservice.application.dto.IdText;
 import com.congthanh.productservice.application.dto.ProductDTO;
 import com.congthanh.productservice.application.dto.request.ChangeSpecificationsRequest;
 import com.congthanh.productservice.application.dto.request.CreateProductRequest;
@@ -73,7 +74,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Cacheable(cacheNames = "products", key = "'product-' + #id")
-    public ProductDTO getProductById(String id) {
+    public ProductDTO getProductById(Long id) {
         ProductDocument data = readModel.getById(id);
         return ProductDTO.builder()
                 .id(data.getId())
@@ -85,7 +86,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ProductDTO getProductDetailById(String id) {
+    public ProductDTO getProductDetailById(Long id) {
         return queries.detail(id).orElseThrow(() -> new NotFoundException("product not found"));
     }
 
@@ -143,7 +144,7 @@ public class ProductServiceImpl implements ProductService {
                 options.put(o.optionId(), o.value());
             }
         }
-        List<ProductImageVm> images = v.images().stream().map(i -> new ProductImageVm(i.id(), i.url())).toList();
+        List<ProductImageVm> images = v.images().stream().map(i -> new ProductImageVm(IdText.of(i.id()), i.url())).toList();
         ProductImageVm thumbnail = images.stream()
                 .filter(i -> Objects.equals(i.imagePath(), v.thumbnail()))
                 .findFirst()
@@ -152,13 +153,13 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public List<ProductVariantVm> getProductVariationsByParentId(String parentId) {
+    public List<ProductVariantVm> getProductVariationsByParentId(Long parentId) {
         Product parent = products.findById(parentId).orElseThrow(() -> new NotFoundException("product not found"));
         return parent.hasVariant() ? queries.activeVariants(parentId) : List.of();
     }
 
     @Override
-    public List<VariantValueResponse> getVariantOptionGroups(String productId) {
+    public List<VariantValueResponse> getVariantOptionGroups(Long productId) {
         ProductDocument d = readModel.getById(productId);
         return d.getOptionGroups().stream()
                 .map(g -> new VariantValueResponse(g.name(), g.values().stream()
@@ -183,7 +184,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public List<Product> findByIds(Collection<String> ids) {
+    public List<Product> findByIds(Collection<Long> ids) {
         return ids.stream().map(products::findById).flatMap(Optional::stream).toList();
     }
 
@@ -200,24 +201,26 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     public ProductDTO createProduct(CreateProductRequest request, String ownerId) {
         requireCategories(request.categoryIds());
-        String id = Snowflake.nextString();
+        Long id = Snowflake.nextId();
         String slug = request.slug() == null || request.slug().isBlank()
                 ? freeSlug(Slugs.from(request.name()))
                 : requireSlugFree(request.slug().strip(), null);
         requireSkuFree(request.sku(), null);
         requireGtinFree(request.gtin(), null);
         List<ProductImage> images = request.images().stream()
-                .map(i -> new ProductImage(i.mediaId(), i.url(), i.displayOrder()))
+                .map(i -> new ProductImage(IdText.require("mediaId", i.mediaId()), i.url(), i.displayOrder()))
                 .toList();
         Product product = Product.create(new Product.Draft(id, request.name(), slug, request.sku(), request.gtin(),
                 Money.ofNullable(request.price(), request.currency()), request.description(), request.supplier(),
-                request.brandId(), request.featured(), request.categoryIds(), images, request.thumbnailId(), ownerId));
+                IdText.parse("brandId", request.brandId()), request.featured(), request.categoryIds(), images,
+                IdText.parse("thumbnailId", request.thumbnailId()), ownerId));
         Set<Long> seen = new HashSet<>();
         for (CreateProductRequest.AttributeRequest a : request.attributes()) {
-            if (!seen.add(a.attributeId())) {
-                throw new BadRequestException("attribute " + a.attributeId() + " is listed twice");
+            Long attributeId = IdText.require("attributeId", a.attributeId());
+            if (!seen.add(attributeId)) {
+                throw new BadRequestException("attribute " + attributeId + " is listed twice");
             }
-            product.addAttribute(requireAttribute(a.attributeId()).valuesOf(a.rawValues()));
+            product.addAttribute(requireAttribute(attributeId).valuesOf(a.rawValues()));
         }
         products.save(product);
 
@@ -236,7 +239,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional
     public ProductDTO updateProduct(UpdateProductRequest request) {
-        Product product = requireProduct(request.id());
+        Product product = requireProduct(IdText.require("id", request.id()));
         product.requireVersion(request.version());
         if (request.name() != null) {
             product.rename(request.name());
@@ -265,13 +268,13 @@ public class ProductServiceImpl implements ProductService {
             product.changeSupplier(request.supplier());
         }
         if (request.brandId() != null) {
-            product.changeBrand(request.brandId());
+            product.changeBrand(IdText.parse("brandId", request.brandId()));
         }
         if (request.featured() != null) {
             product.feature(request.featured());
         }
         if (request.thumbnailId() != null) {
-            product.setThumbnail(request.thumbnailId());
+            product.setThumbnail(IdText.parse("thumbnailId", request.thumbnailId()));
         }
         if (request.categoryIds() != null) {
             requireCategories(request.categoryIds());
@@ -283,7 +286,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    public ProductDTO changeSpecifications(String id, ChangeSpecificationsRequest request) {
+    public ProductDTO changeSpecifications(Long id, ChangeSpecificationsRequest request) {
         Product product = requireProduct(id);
         product.requireVersion(request.version());
         List<Specifications.Group> groups = request.groups().stream()
@@ -298,7 +301,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    public ProductDTO changeStatus(String id, ProductStatus status) {
+    public ProductDTO changeStatus(Long id, ProductStatus status) {
         Product product = requireProduct(id);
         switch (status) {
             case ACTIVE -> product.activate(hasSellableVariant(product));
@@ -311,7 +314,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional
-    public void deleteProduct(String id) {
+    public void deleteProduct(Long id) {
         Product product = requireProduct(id);
         if (!product.isVariant()) {
             for (Product v : products.findVariants(id)) {
@@ -325,7 +328,7 @@ public class ProductServiceImpl implements ProductService {
         products.save(product);
     }
 
-    private Product requireProduct(String id) {
+    private Product requireProduct(Long id) {
         return products.findById(id).orElseThrow(() -> new NotFoundException("product not found: " + id));
     }
 
@@ -345,7 +348,7 @@ public class ProductServiceImpl implements ProductService {
         }
     }
 
-    private String requireSlugFree(String slug, String productId) {
+    private String requireSlugFree(String slug, Long productId) {
         if (products.existsSlugOnOther(slug, productId)) {
             throw new ConflictException("slug already exists: " + slug);
         }
@@ -361,13 +364,13 @@ public class ProductServiceImpl implements ProductService {
         return slug;
     }
 
-    private void requireSkuFree(String sku, String productId) {
+    private void requireSkuFree(String sku, Long productId) {
         if (sku != null && !sku.isBlank() && products.existsSkuOnOther(sku.strip(), productId)) {
             throw new ConflictException("sku already exists: " + sku.strip());
         }
     }
 
-    private void requireGtinFree(String gtin, String productId) {
+    private void requireGtinFree(String gtin, Long productId) {
         if (gtin != null && !gtin.isBlank() && products.existsGtinOnOther(gtin.strip(), productId)) {
             throw new ConflictException("gtin already exists: " + gtin.strip());
         }

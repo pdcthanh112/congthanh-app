@@ -20,6 +20,9 @@ import java.util.Set;
 @Service
 @RequiredArgsConstructor
 public class StoredValueService implements StoredValueUseCases {
+    /** Số giao dịch tối đa mỗi trang lịch sử và số hold hết hạn xử lý mỗi lượt. */
+    private static final int MAX_PAGE_SIZE = 500;
+    private static final int EXPIRED_HOLD_BATCH = 200;
 
     /** Giữ chỗ dài hơn thời gian sống của saga checkout (cổng redirect có thể mất vài phút) rồi tự trả lại. */
     static final Duration HOLD_TTL = Duration.ofHours(2);
@@ -37,7 +40,7 @@ public class StoredValueService implements StoredValueUseCases {
 
     @Override
     public List<Movement> history(String accountId, int limit) {
-        return repo.history(accountId, Math.clamp(limit, 1, 500));
+        return repo.history(accountId, Math.clamp(limit, 1, MAX_PAGE_SIZE));
     }
 
     @Override
@@ -121,7 +124,7 @@ public class StoredValueService implements StoredValueUseCases {
 
     @Override
     public int releaseExpired() {
-        List<Hold> expired = repo.expiredHolds(clock.instant(), 200);
+        List<Hold> expired = repo.expiredHolds(clock.instant(), EXPIRED_HOLD_BATCH);
         expired.forEach(h -> release(h.id(), "EXPIRED"));
         return expired.size();
     }

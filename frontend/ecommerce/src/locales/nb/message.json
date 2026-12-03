@@ -69,7 +69,9 @@
     "next_page": "Neste side",
     "banner": "Kampanjer",
     "go_to_slide": "Gå til lysbilde {index}",
-    "wishlist": "Ønskeliste"
+    "wishlist": "Ønskeliste",
+    "cancel": "Avbryt",
+    "confirm": "Bekreft"
   },
   "manage": {
     "profile": "Profil",

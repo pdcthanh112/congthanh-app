@@ -1,8 +1,8 @@
 import React from 'react';
-import Image from 'next/image';
 import { BadgeCheck, CalendarDays, Mail, MapPin, Phone, type LucideIcon } from 'lucide-react';
 import { getServerSession } from 'next-auth';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { ImageCustom } from '@/components/custom';
 import DefaultImage from '@/assets/images/default-image.jpg';
 import { redirect } from '@/i18n/routing';
 import { authOptions } from '@/lib/auth/options';
@@ -66,7 +66,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
             {userInfo.address}
           </InformationField>
         </div>
-        <Image
+        <ImageCustom
           src={userInfo.image || DefaultImage}
           alt=""
           width={150}

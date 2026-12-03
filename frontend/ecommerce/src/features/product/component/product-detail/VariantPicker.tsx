@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@/components/ui';
+import { ButtonCustom } from '@/components/custom';
 import type { ProductOption, ProductVariant } from '@/graphql/types';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
@@ -25,7 +25,7 @@ export default function VariantPicker({ options, variants, selection, onToggle }
             {option.values.map((value) => {
               const selected = selection[option.id] === value;
               return (
-                <Button
+                <ButtonCustom
                   key={value}
                   type="button"
                   variant="outline"
@@ -36,7 +36,7 @@ export default function VariantPicker({ options, variants, selection, onToggle }
                   aria-label={t('product.select_option', { name: option.name, value })}
                 >
                   {value}
-                </Button>
+                </ButtonCustom>
               );
             })}
           </div>

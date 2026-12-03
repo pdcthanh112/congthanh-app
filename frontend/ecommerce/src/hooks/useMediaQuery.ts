@@ -1,25 +1,21 @@
-import { useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from 'react';
 
+/** Theo dõi một media query; phía server luôn trả false (chưa biết kích thước màn hình). */
 export const useMediaQuery = (query: string) => {
-    const [matches, setMatches] = useState(false);
-  
-    useEffect(() => {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
       const mediaQuery = window.matchMedia(query);
-  
-      const handleMediaQueryChange = (event: MediaQueryListEvent) => {
-        setMatches(event.matches);
-      };
-  
-      mediaQuery.addListener(handleMediaQueryChange);
-      setMatches(mediaQuery.matches);
-  
-      return () => {
-        mediaQuery.removeListener(handleMediaQueryChange);
-      };
-    }, [query]);
-  
-    return matches;
-  };
+      mediaQuery.addEventListener('change', onChange);
+      return () => mediaQuery.removeEventListener('change', onChange);
+    },
+    [query]
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => false
+  );
+};
 
 //   const isMobile = useMediaQuery("(max-width: 768px)");
 

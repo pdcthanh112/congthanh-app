@@ -1,15 +1,13 @@
 import { Directive, Field, Float, ID, InputType, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
+import type { ReviewSort } from '../../../application/ports.js';
+import type { ReviewStatus } from '../../../domain/review.js';
 
-export enum ReviewStatusGql {
-  PUBLISHED = 'PUBLISHED',
-  HIDDEN = 'HIDDEN',
-}
-export enum ReviewSortGql {
-  NEWEST = 'NEWEST',
-  HELPFUL = 'HELPFUL',
-  RATING_HIGH = 'RATING_HIGH',
-  RATING_LOW = 'RATING_LOW',
-}
+/** Giá trị lấy đúng từ ReviewStatus của domain: thêm/bớt giá trị ở domain mà quên sửa ở đây thì tsc báo lỗi. */
+export const ReviewStatusGql = { PUBLISHED: 'PUBLISHED', HIDDEN: 'HIDDEN' } as const satisfies { [K in ReviewStatus]: K };
+export type ReviewStatusGql = ReviewStatus;
+/** Giá trị lấy đúng từ ReviewSort của domain: thêm/bớt giá trị ở domain mà quên sửa ở đây thì tsc báo lỗi. */
+export const ReviewSortGql = { NEWEST: 'NEWEST', HELPFUL: 'HELPFUL', RATING_HIGH: 'RATING_HIGH', RATING_LOW: 'RATING_LOW' } as const satisfies { [K in ReviewSort]: K };
+export type ReviewSortGql = ReviewSort;
 registerEnumType(ReviewStatusGql, { name: 'ReviewStatus' });
 registerEnumType(ReviewSortGql, { name: 'ReviewSort' });
 

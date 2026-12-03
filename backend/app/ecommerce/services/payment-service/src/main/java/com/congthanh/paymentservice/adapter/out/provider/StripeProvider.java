@@ -81,7 +81,7 @@ class StripeProvider implements PaymentProvider {
                 .setCaptureMethod(PaymentIntentCreateParams.CaptureMethod.MANUAL)
                 .setConfirm(true)
                 .putMetadata("order_id", payment.orderId())
-                .putMetadata("payment_id", payment.id());
+                .putMetadata("payment_id", String.valueOf(payment.id()));
         boolean offSession = isSavedMethod(paymentToken);
         if (paymentToken.startsWith("ctoken_")) {
             params.setConfirmationToken(paymentToken);

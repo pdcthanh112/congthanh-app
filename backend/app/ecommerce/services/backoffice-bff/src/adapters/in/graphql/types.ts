@@ -1,3 +1,4 @@
+import type { AdjustmentKind, StockStatus } from "@ecommerce/clients";
 import { Directive, Field, Float, GraphQLISODateTime, ID, InputType, Int, ObjectType, registerEnumType } from "@nestjs/graphql";
 
 @ObjectType("Money")
@@ -8,13 +9,9 @@ export class MoneyModel {
   @Field() formatted!: string;
 }
 
-export enum StockStatusGql {
-  IN_STOCK = "IN_STOCK",
-  LOW_STOCK = "LOW_STOCK",
-  OUT_OF_STOCK = "OUT_OF_STOCK",
-  BACKORDER = "BACKORDER",
-  DISCONTINUED = "DISCONTINUED",
-}
+/** Giá trị lấy đúng từ StockStatus: thêm/bớt giá trị ở nguồn mà quên sửa ở đây thì tsc báo lỗi. */
+export const StockStatusGql = { IN_STOCK: "IN_STOCK", LOW_STOCK: "LOW_STOCK", OUT_OF_STOCK: "OUT_OF_STOCK", BACKORDER: "BACKORDER", DISCONTINUED: "DISCONTINUED" } as const satisfies { [K in StockStatus]: K };
+export type StockStatusGql = StockStatus;
 registerEnumType(StockStatusGql, { name: "StockStatus" });
 
 @ObjectType("StockLevel", { description: "Tồn kho đầy đủ cho người vận hành" })
@@ -65,14 +62,9 @@ export class ProductPageModel {
   @Field(() => Int) totalItems!: number;
 }
 
-export enum AdjustmentKindGql {
-  RESTOCK = "RESTOCK",
-  DAMAGE = "DAMAGE",
-  LOSS = "LOSS",
-  FOUND = "FOUND",
-  RETURN = "RETURN",
-  CORRECTION = "CORRECTION",
-}
+/** Giá trị lấy đúng từ AdjustmentKind: thêm/bớt giá trị ở nguồn mà quên sửa ở đây thì tsc báo lỗi. */
+export const AdjustmentKindGql = { RESTOCK: "RESTOCK", DAMAGE: "DAMAGE", LOSS: "LOSS", FOUND: "FOUND", RETURN: "RETURN", CORRECTION: "CORRECTION" } as const satisfies { [K in AdjustmentKind]: K };
+export type AdjustmentKindGql = AdjustmentKind;
 registerEnumType(AdjustmentKindGql, {
   name: "AdjustmentKind",
   description: "RESTOCK/FOUND/RETURN phải tăng; DAMAGE/LOSS phải giảm; CORRECTION tuỳ chiều",

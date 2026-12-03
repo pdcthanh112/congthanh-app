@@ -1,6 +1,7 @@
 package com.congthanh.productservice.adapter.in.web;
 
 import com.congthanh.commonservice.model.response.Response;
+import com.congthanh.productservice.application.dto.IdText;
 import com.congthanh.productservice.application.dto.ProductCategoryDTO;
 import com.congthanh.productservice.application.dto.ProductDTO;
 import com.congthanh.productservice.application.dto.request.ChangeSpecificationsRequest;
@@ -49,13 +50,13 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Response<ProductDTO>> getProductById(@PathVariable("id") String id) {
+    public ResponseEntity<Response<ProductDTO>> getProductById(@PathVariable("id") Long id) {
         return ResponseEntity.ok(ok(productService.getProductById(id), "Get by id successfully"));
     }
 
     @GetMapping("/{id}/detail")
     @Operation(summary = "Get product detail by id", description = "Product with categories, images and attributes (write model)")
-    public ResponseEntity<Response<ProductDTO>> getProductDetailById(@PathVariable("id") String id) {
+    public ResponseEntity<Response<ProductDTO>> getProductDetailById(@PathVariable("id") Long id) {
         return ResponseEntity.ok(ok(productService.getProductDetailById(id), "Get detail by id successfully"));
     }
 
@@ -82,7 +83,7 @@ public class ProductController {
 
     @PutMapping("")
     public ResponseEntity<Response<ProductDTO>> updateProduct(@RequestBody @Valid UpdateProductRequest request, Authentication auth) {
-        access.requireModifiable(request.id(), Actors.of(auth));
+        access.requireModifiable(IdText.require("id", request.id()), Actors.of(auth));
         return ResponseEntity.ok(ok(productService.updateProduct(request), "Updated successfully"));
     }
 
@@ -90,7 +91,7 @@ public class ProductController {
     @Operation(summary = "Replace the free-form specifications of a product",
             description = "Display-only specification groups (ADR 0033); filterable specs belong to attributes. Send the "
                     + "product version you have: 409 if someone else changed the product.")
-    public ResponseEntity<Response<ProductDTO>> changeSpecifications(@PathVariable("id") String id,
+    public ResponseEntity<Response<ProductDTO>> changeSpecifications(@PathVariable("id") Long id,
                                                                      @RequestBody @Valid ChangeSpecificationsRequest request,
                                                                      Authentication auth) {
         access.requireModifiable(id, Actors.of(auth));
@@ -98,7 +99,7 @@ public class ProductController {
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<Response<ProductDTO>> changeStatus(@PathVariable("id") String id,
+    public ResponseEntity<Response<ProductDTO>> changeStatus(@PathVariable("id") Long id,
                                                              @RequestBody @Valid ChangeStatusRequest request,
                                                              Authentication auth) {
         access.requireModifiable(id, Actors.of(auth));
@@ -106,14 +107,14 @@ public class ProductController {
     }
 
     @DeleteMapping("/delete/{id}")
-    public ResponseEntity<Void> deleteProduct(@PathVariable("id") String id, Authentication auth) {
+    public ResponseEntity<Void> deleteProduct(@PathVariable("id") Long id, Authentication auth) {
         access.requireModifiable(id, Actors.of(auth));
         productService.deleteProduct(id);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{id}/categories/{categoryId}")
-    public ResponseEntity<Response<List<ProductCategoryDTO>>> addCategory(@PathVariable("id") String id,
+    public ResponseEntity<Response<List<ProductCategoryDTO>>> addCategory(@PathVariable("id") Long id,
                                                                           @PathVariable("categoryId") String categoryId,
                                                                           Authentication auth) {
         access.requireModifiable(id, Actors.of(auth));
@@ -121,7 +122,7 @@ public class ProductController {
     }
 
     @DeleteMapping("/{id}/categories/{categoryId}")
-    public ResponseEntity<Response<List<ProductCategoryDTO>>> removeCategory(@PathVariable("id") String id,
+    public ResponseEntity<Response<List<ProductCategoryDTO>>> removeCategory(@PathVariable("id") Long id,
                                                                              @PathVariable("categoryId") String categoryId,
                                                                              Authentication auth) {
         access.requireModifiable(id, Actors.of(auth));
@@ -152,23 +153,23 @@ public class ProductController {
     }
 
     @GetMapping({"/storefront/product-variations/{parentId}", "/backoffice/product-variations/{parentId}"})
-    public ResponseEntity<List<ProductVariantVm>> getProductVariationsByParentId(@PathVariable("parentId") String parentId) {
+    public ResponseEntity<List<ProductVariantVm>> getProductVariationsByParentId(@PathVariable("parentId") Long parentId) {
         return ResponseEntity.ok(productService.getProductVariationsByParentId(parentId));
     }
 
     @GetMapping("/{id}/variants/attributes/detail")
-    public ResponseEntity<Response<List<VariantValueResponse>>> getVariantAttributeValueDetail(@PathVariable("id") String productId) {
+    public ResponseEntity<Response<List<VariantValueResponse>>> getVariantAttributeValueDetail(@PathVariable("id") Long productId) {
         return ResponseEntity.ok(ok(productService.getVariantOptionGroups(productId), "Get successfully"));
     }
 
     @GetMapping("/storefront/product-option-combinations/{productId}/values")
     public ResponseEntity<Response<List<ProductOptionCombinationGetVm>>> listProductOptionCombinationOfProduct(
-            @PathVariable("productId") String productId) {
+            @PathVariable("productId") Long productId) {
         return ResponseEntity.ok(ok(variantOptionService.getVariantOptionCombinationByProduct(productId), "Get successfully"));
     }
 
     @GetMapping("/storefront/product-option-values/{productId}")
-    public ResponseEntity<Response<List<ProductOptionValueGetVm>>> listProductOptionValueOfProduct(@PathVariable("productId") String productId) {
+    public ResponseEntity<Response<List<ProductOptionValueGetVm>>> listProductOptionValueOfProduct(@PathVariable("productId") Long productId) {
         return ResponseEntity.ok(ok(variantOptionService.getVariantOptionValueByProduct(productId), "Get successfully"));
     }
 }

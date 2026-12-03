@@ -32,7 +32,7 @@ public class PaymentActivitiesImpl implements PaymentActivities {
             }
             var auth = payments.authorize(new AuthorizeCommand(r.orderId(), r.customerId(), r.amount(), r.currency(),
                     method, r.paymentToken(), r.returnUrl(), r.clientIp()));
-            return new PaymentAuthorization(auth.paymentId(),
+            return new PaymentAuthorization(String.valueOf(auth.paymentId()),
                     auth.actionRequired() ? PaymentAuthorization.Status.ACTION_REQUIRED : PaymentAuthorization.Status.AUTHORIZED,
                     auth.redirectUrl());
         } catch (PaymentException e) {
@@ -63,7 +63,7 @@ public class PaymentActivitiesImpl implements PaymentActivities {
         try {
             var res = payments.refundPartial(new PaymentUseCases.PartialRefundCommand(r.orderId(), r.refundId(),
                     r.amount(), r.currency(), r.reason()));
-            return new PartialRefundResult(res.refundId(), res.paymentId(), res.amount(), res.currency(),
+            return new PartialRefundResult(res.refundId(), String.valueOf(res.paymentId()), res.amount(), res.currency(),
                     res.fullyRefunded());
         } catch (PaymentException e) {
             if (e.kind() == PaymentException.Kind.INVALID || e.kind() == PaymentException.Kind.CONFLICT

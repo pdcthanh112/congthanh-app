@@ -1,7 +1,7 @@
 package com.congthanh.productservice.application.service;
 
-import com.congthanh.commonservice.exception.BadRequestException;
 import com.congthanh.commonservice.exception.NotFoundException;
+import com.congthanh.productservice.application.dto.IdText;
 import com.congthanh.productservice.application.dto.ProductImageDTO;
 import com.congthanh.productservice.application.port.in.ProductImageService;
 import com.congthanh.productservice.application.port.out.ProductQueries;
@@ -23,37 +23,32 @@ public class ProductImageServiceImpl implements ProductImageService {
     private final ProductQueries queries;
 
     @Override
-    public List<ProductImageDTO> getImageByProduct(String productId) {
+    public List<ProductImageDTO> getImageByProduct(Long productId) {
         return queries.images(productId);
     }
 
     @Override
     @Transactional
     public ProductImageDTO addProductImage(ProductImageDTO dto) {
-        if (dto.getId() == null) {
-            throw new BadRequestException("id (media id from media-service) is required");
-        }
-        if (dto.getProduct() == null || dto.getProduct().isBlank()) {
-            throw new BadRequestException("product is required");
-        }
-        Product product = requireProduct(dto.getProduct());
-        product.addImage(new ProductImage(dto.getId(), dto.getImagePath(), dto.getDisplayOrder()), dto.isDefault());
+        Long mediaId = IdText.require("id (media id from media-service)", dto.getId());
+        Product product = requireProduct(IdText.require("product", dto.getProduct()));
+        product.addImage(new ProductImage(mediaId, dto.getImagePath(), dto.getDisplayOrder()), dto.isDefault());
         products.save(product);
         return queries.images(product.id()).stream()
-                .filter(i -> Objects.equals(i.getId(), dto.getId()))
+                .filter(i -> Objects.equals(i.getId(), IdText.of(mediaId)))
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException("image " + dto.getId() + " was not saved"));
+                .orElseThrow(() -> new IllegalStateException("image " + mediaId + " was not saved"));
     }
 
     @Override
     @Transactional
-    public void deleteProductImage(String productId, Long imageId) {
+    public void deleteProductImage(Long productId, Long imageId) {
         Product product = requireProduct(productId);
         product.removeImage(imageId);
         products.save(product);
     }
 
-    private Product requireProduct(String id) {
+    private Product requireProduct(Long id) {
         return products.findById(id).orElseThrow(() -> new NotFoundException("product not found: " + id));
     }
 }

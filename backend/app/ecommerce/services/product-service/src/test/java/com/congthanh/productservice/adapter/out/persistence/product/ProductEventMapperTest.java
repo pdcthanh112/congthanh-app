@@ -16,14 +16,16 @@ class ProductEventMapperTest {
     @Test
     void parentSnapshotCarriesAttributesAndVariantsWithOptions() {
         var black = new ProductSnapshot.Option(1L, "Color", 10L, "Black", 1, 1);
-        var variant = snapshot("v1", "p1", "SKU-1", new BigDecimal("25000000.5"), "VND", List.of(), List.of(black), List.of());
-        var parent = new ProductSnapshot("p1", null, "Iphone", "iphone", null, null, null, ProductStatus.ACTIVE, false, true,
+        var variant = snapshot(101L, 1L, "SKU-1", new BigDecimal("25000000.5"), "VND", List.of(), List.of(black), List.of());
+        var parent = new ProductSnapshot(1L, null, "Iphone", "iphone", null, null, null, ProductStatus.ACTIVE, false, true,
                 null, 7L, null, null, null, List.of(), List.of("c1", "c2"),
                 List.of(new ProductSnapshot.Attribute("pages", "Pages", "225", new BigDecimal("225"), null, true, false, 0, null, null)),
                 List.of(), List.of(variant), null);
 
         ProductUpserted e = ProductEventMapper.toProto(parent);
 
+        assertThat(e.getProductId()).isEqualTo("1");
+        assertThat(e.getVariants(0).getProductId()).isEqualTo("101");
         assertThat(e.getCategoryId()).isEqualTo("c1");
         assertThat(e.getCategoryIdsList()).containsExactly("c1", "c2");
         assertThat(e.getBrandId()).isEqualTo(7L);
@@ -38,14 +40,14 @@ class ProductEventMapperTest {
 
     @Test
     void priceWithoutCurrencyIsAProgrammingError() {
-        assertThatThrownBy(() -> ProductEventMapper.toProto(snapshot("p1", null, "S", BigDecimal.ONE, null, List.of(), List.of(),
+        assertThatThrownBy(() -> ProductEventMapper.toProto(snapshot(1L, null, "S", BigDecimal.ONE, null, List.of(), List.of(),
                 List.of()))).isInstanceOf(IllegalStateException.class);
     }
 
-    private static ProductSnapshot snapshot(String id, String parentId, String sku, BigDecimal price, String currency,
+    private static ProductSnapshot snapshot(Long id, Long parentId, String sku, BigDecimal price, String currency,
                                             List<String> categories, List<ProductSnapshot.Option> options,
                                             List<ProductSnapshot> variants) {
-        return new ProductSnapshot(id, parentId, id, null, sku, null, null, ProductStatus.ACTIVE, false, false, null, null,
+        return new ProductSnapshot(id, parentId, String.valueOf(id), null, sku, null, null, ProductStatus.ACTIVE, false, false, null, null,
                 price, currency, null, List.of(), categories, List.of(), options, variants, null);
     }
 }

@@ -1,6 +1,7 @@
 package com.congthanh.productservice.adapter.in.web;
 
 import com.congthanh.commonservice.constants.ResponseStatus;
+import com.congthanh.productservice.application.dto.IdText;
 import com.congthanh.productservice.application.dto.ProductViewDTO;
 import com.congthanh.productservice.application.dto.request.AddProductViewRequest;
 import com.congthanh.commonservice.model.response.Response;
@@ -20,7 +21,7 @@ public class ProductViewController {
     private final ProductViewService productViewService;
 
     @GetMapping("/get-total-view-product")
-    public ResponseEntity<Response<Long>> getTotalViewOfProduct(@RequestParam("product") String productId) {
+    public ResponseEntity<Response<Long>> getTotalViewOfProduct(@RequestParam("product") Long productId) {
         long result = productViewService.getTotalViewOfProduct(productId);
         Response<Long> response = new Response<>();
         response.setData(result);
@@ -31,12 +32,11 @@ public class ProductViewController {
 
     @PostMapping("/add-product-view")
     public ResponseEntity<Response<ProductViewDTO>> addProductView(@RequestBody AddProductViewRequest requestData) {
-        ProductViewDTO result = productViewService.addProductView(requestData.productId(), requestData.customerId());
+        ProductViewDTO result = productViewService.addProductView(IdText.require("productId", requestData.productId()), requestData.customerId());
         Response<ProductViewDTO> response = new Response<>();
         response.setData(result);
         response.setStatus(ResponseStatus.STATUS_SUCCESS);
         response.setMessage("Get all successfully");
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
-
 }

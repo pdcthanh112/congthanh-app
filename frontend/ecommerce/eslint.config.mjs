@@ -1,14 +1,16 @@
-import { dirname } from 'path';
-import { fileURLToPath } from 'url';
-import { FlatCompat } from '@eslint/eslintrc';
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import nextTs from 'eslint-config-next/typescript';
+import storybook from 'eslint-plugin-storybook';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const compat = new FlatCompat({ baseDirectory: __dirname });
-
-/** Cấu hình ESLint duy nhất (flat config). `next build` chạy lint, lỗi lint làm fail build. */
+/**
+ * Cấu hình ESLint duy nhất (flat config, dùng thẳng config phẳng của eslint-config-next 16).
+ * Từ Next.js 16, `next build` không chạy lint nữa: chạy `npm run lint` trước khi build/commit.
+ */
 const eslintConfig = [
-  { ignores: ['.next/**', 'node_modules/**', 'playwright-report/**', 'test-results/**', 'storybook-static/**'] },
-  ...compat.extends('next/core-web-vitals', 'next/typescript', 'plugin:storybook/recommended'),
+  { ignores: ['.next/**', 'node_modules/**', 'playwright-report/**', 'test-results/**', 'storybook-static/**', 'cypress.config.ts'] },
+  ...nextVitals,
+  ...nextTs,
+  ...storybook.configs['flat/recommended'],
   {
     rules: {
       // Dùng Sentry / thông báo UI thay cho console; console.warn/error vẫn được phép cho lỗi thật.

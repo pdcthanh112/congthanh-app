@@ -14,11 +14,9 @@ public interface VariantOptionService {
 
     VariantOptionVm createOption(String name);
 
-    /** Giá trị được phép của các trục trên sản phẩm gốc. */
-    List<ProductOptionValueGetVm> getVariantOptionValueByProduct(String productId);
+    List<ProductOptionValueGetVm> getVariantOptionValueByProduct(Long productId);
 
-    /** Các giá trị đang được ít nhất một variant của sản phẩm gốc dùng (mỗi giá trị một lần). */
-    List<ProductOptionCombinationGetVm> getVariantOptionCombinationByProduct(String productId);
+    List<ProductOptionCombinationGetVm> getVariantOptionCombinationByProduct(Long productId);
 
-    ProductVariantVm createVariant(String parentId, CreateVariantRequest request);
+    ProductVariantVm createVariant(Long parentId, CreateVariantRequest request);
 }

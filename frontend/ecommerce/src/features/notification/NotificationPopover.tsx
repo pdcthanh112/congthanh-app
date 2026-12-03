@@ -32,7 +32,7 @@ export default function NotificationPopover() {
         >
           <NotificationIcon width={30} height={30} aria-hidden />
           {unread > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 bg-yellow-400 text-[10px] leading-4 text-center rounded-full text-black font-bold">
+            <span className="absolute -top-1 -end-1 min-w-4 h-4 px-1 bg-yellow-400 text-[10px] leading-4 text-center rounded-full text-black font-bold">
               {unread}
             </span>
           )}

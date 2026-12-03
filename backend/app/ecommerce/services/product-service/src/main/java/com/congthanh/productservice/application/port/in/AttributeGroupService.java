@@ -5,7 +5,6 @@ import com.congthanh.productservice.application.dto.request.AttributeGroupReques
 
 import java.util.List;
 
-/** Quản lý nhóm hiển thị của thông số (ADR 0033). Tên nhóm unique, không phân biệt hoa thường. */
 public interface AttributeGroupService {
 
     List<AttributeGroupDto> list();
@@ -14,6 +13,5 @@ public interface AttributeGroupService {
 
     AttributeGroupDto update(Long id, AttributeGroupRequest request);
 
-    /** Xoá nhóm; thuộc tính trong nhóm thành "không nhóm". Không có nhóm thì 404. */
     void delete(Long id);
 }

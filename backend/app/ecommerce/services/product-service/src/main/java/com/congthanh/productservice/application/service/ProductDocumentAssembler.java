@@ -14,7 +14,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-/** Bản chụp sản phẩm -> document của read model trang chi tiết (ADR 0020, 0030). Chỉ variant đang bán được hiển thị. */
 @Component
 class ProductDocumentAssembler {
 
@@ -28,7 +27,7 @@ class ProductDocumentAssembler {
 
     ProductDocument assemble(ProductSnapshot p, long coreVersion) {
         ProductDocument d = new ProductDocument();
-        d.setId(p.id());
+        d.setId(String.valueOf(p.id()));
         d.setSlug(p.slug());
         d.setName(p.name());
         d.setSku(p.sku());
@@ -38,14 +37,13 @@ class ProductDocumentAssembler {
         d.setStatus(p.status());
         d.setFeatured(p.featured());
         d.setHasVariant(p.hasVariant());
-        d.setParentId(p.parentId());
+        d.setParentId(p.parentId() == null ? null : String.valueOf(p.parentId()));
         d.setSupplier(p.supplier());
         d.setBrand(p.brandId() == null ? null : new ProductDocument.Brand(p.brandId(), null, null));
         d.setCategories(categoriesOf(p.categoryIds()));
         List<ProductDocument.Image> images = images(p.images());
         d.setImages(images);
         d.setThumbnail(thumbnail(p.thumbnailId(), images));
-        // Thứ tự hiển thị: nhóm (không nhóm xếp cuối), thứ tự thuộc tính, tên; sort ổn định giữ thứ tự giá trị MULTI_SELECT.
         d.setAttributes(p.attributes().stream()
                 .sorted(Comparator.comparing(ProductSnapshot.Attribute::groupOrder, Comparator.nullsLast(Comparator.naturalOrder()))
                         .thenComparing(ProductSnapshot.Attribute::group, Comparator.nullsLast(String::compareTo))
@@ -70,7 +68,7 @@ class ProductDocumentAssembler {
         if (ids.isEmpty()) {
             return List.of();
         }
-        // catalog-service lỗi thì ném ra: consumer thử lại, không ghi document thiếu tên danh mục.
+
         Map<String, CategoryCatalog.CategoryRef> byId = categories.byIds(ids).stream()
                 .collect(Collectors.toMap(CategoryCatalog.CategoryRef::id, c -> c, (a, b) -> a));
         return ids.stream().map(id -> {
@@ -84,11 +82,10 @@ class ProductDocumentAssembler {
         List<ProductDocument.VariantOption> options = v.options().stream()
                 .map(o -> new ProductDocument.VariantOption(o.optionId(), o.optionName(), o.valueId(), o.value()))
                 .toList();
-        return new ProductDocument.Variant(v.id(), v.name(), v.slug(), v.sku(), v.gtin(), v.price(), v.currency(),
+        return new ProductDocument.Variant(String.valueOf(v.id()), v.name(), v.slug(), v.sku(), v.gtin(), v.price(), v.currency(),
                 thumbnail(v.thumbnailId(), images), images, options);
     }
 
-    /** Trục theo thứ tự trong tổ hợp; giá trị chỉ gồm những giá trị có variant đang bán. */
     private static List<ProductDocument.OptionGroup> optionGroups(List<ProductSnapshot> activeVariants) {
         Map<Long, List<ProductSnapshot.Option>> byOption = activeVariants.stream()
                 .flatMap(v -> v.options().stream())
@@ -115,7 +112,6 @@ class ProductDocumentAssembler {
                 .toList();
     }
 
-    /** Ảnh đại diện = ảnh có id {@code thumbnailId}; không có thì ảnh đầu tiên. */
     private static String thumbnail(Long thumbnailId, List<ProductDocument.Image> images) {
         return images.stream()
                 .filter(i -> Objects.equals(i.id(), thumbnailId))

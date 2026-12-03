@@ -20,6 +20,8 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class LoyaltyService implements LoyaltyUseCases {
+    /** Số khách xử lý mỗi lượt dọn điểm (xác nhận, hết hạn). */
+    private static final int HOUSEKEEPING_BATCH = 500;
 
     private final LoyaltyRepository repo;
     private final Ids ids;
@@ -134,7 +136,7 @@ public class LoyaltyService implements LoyaltyUseCases {
     @Override
     public int housekeeping() {
         Instant now = clock.instant();
-        List<String> due = repo.dueForHousekeeping(now, 500);
+        List<String> due = repo.dueForHousekeeping(now, HOUSEKEEPING_BATCH);
         for (String c : due) {
             tx.executeWithoutResult(s -> {
                 Member m = repo.lock(c);

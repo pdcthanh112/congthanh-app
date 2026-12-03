@@ -18,47 +18,46 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AttributeGroupServiceImpl implements AttributeGroupService {
 
-    private final AttributeGroupRepository groups;
+    private final AttributeGroupRepository attributeGroupRepository;
 
     @Override
     @Transactional(readOnly = true)
     public List<AttributeGroupDto> list() {
-        return groups.findAll().stream().map(AttributeGroupDto::of).toList();
+        return attributeGroupRepository.findAll().stream().map(AttributeGroupDto::of).toList();
     }
 
     @Override
     @Transactional
     public AttributeGroupDto create(AttributeGroupRequest request) {
-        AttributeGroup g = AttributeGroup.define(Snowflake.nextId(), request.name(), request.displayOrder());
-        requireUnique(g);
-        groups.save(g);
-        return AttributeGroupDto.of(g);
+        AttributeGroup attributeGroup = AttributeGroup.define(Snowflake.nextId(), request.name(), request.displayOrder());
+        requireUnique(attributeGroup);
+        attributeGroupRepository.save(attributeGroup);
+        return AttributeGroupDto.of(attributeGroup);
     }
 
     @Override
     @Transactional
     public AttributeGroupDto update(Long id, AttributeGroupRequest request) {
-        AttributeGroup g = require(id);
-        g.rename(request.name(), request.displayOrder());
-        requireUnique(g);
-        groups.save(g);
-        return AttributeGroupDto.of(g);
+        AttributeGroup attributeGroup = require(id);
+        attributeGroup.rename(request.name(), request.displayOrder());
+        requireUnique(attributeGroup);
+        attributeGroupRepository.save(attributeGroup);
+        return AttributeGroupDto.of(attributeGroup);
     }
 
     @Override
     @Transactional
     public void delete(Long id) {
         require(id);
-        groups.delete(id);
+        attributeGroupRepository.delete(id);
     }
 
     private AttributeGroup require(Long id) {
-        return groups.findById(id).orElseThrow(() -> new NotFoundException("attribute group not found: " + id));
+        return attributeGroupRepository.findById(id).orElseThrow(() -> new NotFoundException("attribute group not found: " + id));
     }
 
-    /** Tên unique (DB cũng chặn bằng unique index lower(name)); kiểm trước để trả 409 rõ ràng. */
     private void requireUnique(AttributeGroup g) {
-        groups.findByNameIgnoreCase(g.name()).filter(o -> !o.id().equals(g.id())).ifPresent(o -> {
+        attributeGroupRepository.findByNameIgnoreCase(g.name()).filter(o -> !o.id().equals(g.id())).ifPresent(o -> {
             throw new ConflictException("attribute group name already exists: " + g.name());
         });
     }

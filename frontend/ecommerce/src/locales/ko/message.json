@@ -76,7 +76,9 @@
     "subcategory": "하위 카테고리",
     "Subcategory": "하위 카테고리",
     "enter_your_field": "${label} ${field}을(를) 입력하세요",
-    "field_is_require": "${feild}은(는) 필수 항목입니다"
+    "field_is_require": "${feild}은(는) 필수 항목입니다",
+    "cancel": "취소",
+    "confirm": "확인"
   },
   "manage": {
     "profile": "프로필",

@@ -8,13 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Aggregate Order. Mọi thay đổi trạng thái đi qua method có kiểm tra chuyển trạng thái hợp lệ
- * và đều idempotent (gọi lại với cùng tham số không làm gì), vì saga Temporal có thể retry activity.
- */
 public final class Order {
 
-    private final String id;
+    private final Long id;
     private final String orderCode;
     private final String customerId;
     private final List<OrderLine> lines;
@@ -30,7 +26,6 @@ public final class Order {
     private final String note;
     private final Instant placedAt;
     private final long version;
-
     private OrderStatus status;
     private String reservationId;
     private String paymentId;
@@ -46,7 +41,6 @@ public final class Order {
         this.lines = List.copyOf(b.lines);
         this.subtotal = b.subtotal;
         this.discount = b.discount;
-        // Đơn tạo trước khi có phí giao/thuế (hoặc dựng trong test) coi như 0.
         String cur = b.total == null ? null : b.total.currency();
         this.shippingFee = b.shippingFee != null ? b.shippingFee : (cur == null ? null : Money.zero(cur));
         this.tax = b.tax != null ? b.tax : (cur == null ? null : Money.zero(cur));
@@ -65,8 +59,7 @@ public final class Order {
         this.updatedAt = b.updatedAt;
     }
 
-    /** Đặt đơn không có phí giao hàng/thuế (luồng cũ). */
-    public static Order place(String id, String orderCode, String customerId, List<OrderLine> lines,
+    public static Order place(Long id, String orderCode, String customerId, List<OrderLine> lines,
                               String promotionCode, Money discount, CheckoutDetails checkout,
                               Address shippingAddress, Address billingAddress, String note,
                               String checkoutWorkflowId, Instant now) {
@@ -74,11 +67,7 @@ public final class Order {
                 shippingAddress, billingAddress, note, checkoutWorkflowId, now);
     }
 
-    /**
-     * Đặt đơn mới: tổng = tạm tính − giảm giá + phí giao + thuế (phí giao/thuế do checkout-service báo giá),
-     * phát OrderPlaced.
-     */
-    public static Order place(String id, String orderCode, String customerId, List<OrderLine> lines,
+    public static Order place(Long id, String orderCode, String customerId, List<OrderLine> lines,
                               String promotionCode, Money discount, Money shippingFee, Money tax,
                               CheckoutDetails checkout, Address shippingAddress, Address billingAddress, String note,
                               String checkoutWorkflowId, Instant now) {
@@ -161,7 +150,6 @@ public final class Order {
         return promotionCode != null;
     }
 
-    /** Lấy và xoá các event chưa phát; adapter persistence gọi khi lưu. */
     public List<OrderEvent> pullEvents() {
         List<OrderEvent> out = List.copyOf(events);
         events.clear();
@@ -174,7 +162,7 @@ public final class Order {
         }
     }
 
-    public String id() { return id; }
+    public Long id() { return id; }
     public String orderCode() { return orderCode; }
     public String customerId() { return customerId; }
     public List<OrderLine> lines() { return lines; }
@@ -196,13 +184,13 @@ public final class Order {
     public String paymentId() { return paymentId; }
     public String cancelReason() { return cancelReason; }
 
-    /** Dựng lại từ storage (adapter persistence), không phát event. */
     public static Builder rehydrate() {
         return new Builder();
     }
 
     public static final class Builder {
-        private String id, orderCode, customerId, promotionCode, note, reservationId, paymentId, cancelReason;
+        private Long id;
+        private String orderCode, customerId, promotionCode, note, reservationId, paymentId, cancelReason;
         private List<OrderLine> lines = List.of();
         private Money subtotal, discount, shippingFee, tax, total;
         private CheckoutDetails checkout;
@@ -211,7 +199,7 @@ public final class Order {
         private OrderStatus status;
         private long version;
 
-        public Builder id(String v) { id = v; return this; }
+        public Builder id(Long v) { id = v; return this; }
         public Builder orderCode(String v) { orderCode = v; return this; }
         public Builder customerId(String v) { customerId = v; return this; }
         public Builder lines(List<OrderLine> v) { lines = v; return this; }

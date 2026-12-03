@@ -8,15 +8,13 @@ import java.util.Optional;
 
 public interface OrderRepository {
 
-    Optional<Order> findById(String id);
+    Optional<Order> findById(Long id);
 
     Optional<Order> findByCode(String orderCode);
 
     List<Order> findByCustomer(String customerId, int limit);
 
-    /** Đơn PENDING tạo trước {@code before}: ứng viên để khởi động lại saga nếu lần start đầu lỗi. */
     List<Order> findPendingPlacedBefore(Instant before, int limit);
 
-    /** Lưu đơn và ghi các event chưa phát vào outbox trong cùng transaction. */
     void save(Order order);
 }

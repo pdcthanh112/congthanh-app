@@ -1,10 +1,10 @@
 'use client';
 
+import { ImageCustom } from '@/components/custom';
 import DefaultImage from '@/assets/images/default-image.jpg';
 import { cn } from '@/lib/utils';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import Image from 'next/image';
 import React, { useRef, useState } from 'react';
 
 const THUMBS_PER_VIEW = 5;
@@ -49,14 +49,14 @@ export default function ProductGallery({ images, alt }: ProductGalleryProps) {
         onMouseLeave={() => imageRef.current?.removeAttribute('style')}
         onMouseMove={handleZoom}
       >
-        <Image
+        <ImageCustom
           src={current || DefaultImage}
           alt={alt}
           width={600}
           height={600}
           priority
           ref={imageRef}
-          className="absolute pointer-events-none top-0 left-0 h-full w-full bg-white object-cover"
+          className="absolute pointer-events-none top-0 start-0 h-full w-full bg-white object-cover"
         />
       </div>
       {images.length > 1 && (
@@ -65,7 +65,7 @@ export default function ProductGallery({ images, alt }: ProductGalleryProps) {
             type="button"
             onClick={() => setThumbStart((s) => Math.max(0, s - 1))}
             disabled={thumbStart === 0}
-            className="absolute left-0 top-1/2 z-10 h-9 w-5 -translate-y-1/2 bg-black/20 text-white disabled:opacity-30"
+            className="absolute start-0 top-1/2 z-10 h-9 w-5 -translate-y-1/2 bg-black/20 text-white disabled:opacity-30"
             aria-label={t('product.previous_images')}
           >
             <ChevronLeft className="w-5 h-5" aria-hidden />
@@ -74,7 +74,7 @@ export default function ProductGallery({ images, alt }: ProductGalleryProps) {
             type="button"
             onClick={() => setThumbStart((s) => Math.min(Math.max(0, images.length - THUMBS_PER_VIEW), s + 1))}
             disabled={thumbStart + THUMBS_PER_VIEW >= images.length}
-            className="absolute right-0 top-1/2 z-10 h-9 w-5 -translate-y-1/2 bg-black/20 text-white disabled:opacity-30"
+            className="absolute end-0 top-1/2 z-10 h-9 w-5 -translate-y-1/2 bg-black/20 text-white disabled:opacity-30"
             aria-label={t('product.next_images')}
           >
             <ChevronRight className="w-5 h-5" aria-hidden />
@@ -88,7 +88,7 @@ export default function ProductGallery({ images, alt }: ProductGalleryProps) {
               aria-label={t('product.view_image', { index: thumbStart + i + 1 })}
               aria-pressed={src === current}
             >
-              <Image src={src} alt="" fill sizes="80px" className="object-cover" />
+              <ImageCustom src={src} alt="" fill sizes="80px" className="object-cover" />
             </button>
           ))}
         </div>

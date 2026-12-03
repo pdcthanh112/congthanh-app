@@ -3,58 +3,58 @@
 import React, { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { getReviewByProduct } from '@/api/reviewApi';
-import PaginationComponent from '@/components/common/PaginationComponent';
+import { countReviewsWithMedia, getProductReviews } from '@/api/reviewApi';
+import { PaginationCustom, SelectCustom } from '@/components/custom';
+import QueryError from '@/components/common/QueryError';
 import { Skeleton } from '@/components/ui';
-import { ReviewStatistic } from '@/models/types/Review';
+import type { RatingSummary } from '@/graphql/types';
+import type { ReviewFilter } from '@/models/types';
+import { REVIEW_SORTS } from '@/utils/constants/enum';
+import { REVIEW_PAGE_SIZE } from '@/utils/constants/limits';
 import { REVIEW_KEY } from '@/utils/constants/queryKey';
 import ReviewComponent from './ReviewComponent';
 
-type PropsType = {
+interface ReviewProductProps {
   productId: string;
-  reviewStatictis: ReviewStatistic;
-};
+  ratingSummary: RatingSummary;
+}
 
-const PAGE_SIZE = 10;
+const STARS = [5, 4, 3, 2, 1] as const;
 
-export default function ReviewProduct({ productId, reviewStatictis }: PropsType) {
-  const t = useTranslations();
-  const [filter, setFilter] = useState({ rating: 0, hasMedia: false });
+const chip = (active: boolean) =>
+  `rounded border-2 px-3 py-1.5 ${active ? 'border-green-500' : 'border-gray-300 hover:border-gray-400'}`;
+
+export default function ReviewProduct({ productId, ratingSummary }: ReviewProductProps) {
+  const t = useTranslations('review');
+  const [filter, setFilter] = useState<Required<ReviewFilter>>({ rating: 0, withMedia: false, sort: 'HELPFUL' });
   const [page, setPage] = useState(1);
 
-  const { data, isPending } = useQuery({
+  const { data, isPending, isError, refetch } = useQuery({
     queryKey: [REVIEW_KEY, productId, filter, page],
-    queryFn: async () => (await getReviewByProduct(productId, filter, { page, limit: PAGE_SIZE })).data,
+    queryFn: () => getProductReviews(productId, filter, page, REVIEW_PAGE_SIZE),
     placeholderData: keepPreviousData,
   });
+  const { data: withMediaCount } = useQuery({
+    queryKey: [REVIEW_KEY, productId, 'with-media-count'],
+    queryFn: () => countReviewsWithMedia(productId),
+  });
 
-  const starCount: Record<number, number> = {
-    5: reviewStatictis.reviewRating5Star,
-    4: reviewStatictis.reviewRating4Star,
-    3: reviewStatictis.reviewRating3Star,
-    2: reviewStatictis.reviewRating2Star,
-    1: reviewStatictis.reviewRating1Star,
-  };
+  const totalPage = data ? Math.ceil(data.total / REVIEW_PAGE_SIZE) : 0;
 
-  const changeFilter = (next: Partial<typeof filter>) => {
+  const changeFilter = (next: Partial<ReviewFilter>) => {
     setFilter((f) => ({ ...f, ...next }));
     setPage(1);
   };
 
-  const chip = (active: boolean) =>
-    `rounded border-2 px-3 py-1.5 ${active ? 'border-green-500' : 'border-gray-300 hover:border-gray-400'}`;
-
   return (
     <React.Fragment>
       <div className="my-8 flex flex-col gap-4 md:flex-row">
-        <div className="md:w-1/5 text-lg font-medium">
-          {t('product.out_of_5', { value: reviewStatictis.averageRating })}
-        </div>
+        <div className="text-lg font-medium md:w-1/5">{t('out_of_5', { value: ratingSummary.average.toFixed(1) })}</div>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={chip(filter.rating === 0)} onClick={() => changeFilter({ rating: 0 })}>
-            {t('product.all')} ({reviewStatictis.totalReview})
+            {t('all')} ({ratingSummary.count})
           </button>
-          {[5, 4, 3, 2, 1].map((star) => (
+          {STARS.map((star) => (
             <button
               key={star}
               type="button"
@@ -62,35 +62,43 @@ export default function ReviewProduct({ productId, reviewStatictis }: PropsType)
               className={chip(filter.rating === star)}
               onClick={() => changeFilter({ rating: filter.rating === star ? 0 : star })}
             >
-              {t('product.star_count', { count: star })} ({starCount[star]})
+              {t('star_label', { count: star })} ({ratingSummary.stars[star - 1] ?? 0})
             </button>
           ))}
           <button
             type="button"
-            aria-pressed={filter.hasMedia}
-            className={chip(filter.hasMedia)}
-            onClick={() => changeFilter({ hasMedia: !filter.hasMedia })}
+            aria-pressed={filter.withMedia}
+            className={chip(filter.withMedia)}
+            onClick={() => changeFilter({ withMedia: !filter.withMedia })}
           >
-            {t('product.with_media')} ({reviewStatictis.reviewWithMedia})
+            {t('with_media')} ({withMediaCount ?? 0})
           </button>
         </div>
       </div>
 
-      {isPending ? (
-        <div className="space-y-4">
+      <SelectCustom
+        id="review-sort"
+        label={t('sort_by')}
+        wrapperClassName="mb-4 ms-auto w-56"
+        value={filter.sort}
+        onValueChange={(sort) => changeFilter({ sort })}
+        options={REVIEW_SORTS.map((s) => ({ value: s, label: t(`sort.${s}`) }))}
+      />
+
+      {isPending && (
+        <div className="space-y-4" aria-busy>
           {Array.from({ length: 3 }, (_, i) => (
             <Skeleton key={i} className="h-20 w-full" />
           ))}
         </div>
-      ) : !data?.responseList.length ? (
-        <p className="py-6 text-center text-muted-foreground">{t('product.no_review')}</p>
-      ) : (
-        data.responseList.map((review) => <ReviewComponent key={review.id} review={review} />)
       )}
+      {isError && <QueryError onRetry={() => refetch()} />}
+      {data && data.items.length === 0 && <p className="py-6 text-center text-muted-foreground">{t('empty')}</p>}
+      {data?.items.map((review) => (
+        <ReviewComponent key={review.id} review={review} />
+      ))}
 
-      {data && data.paginationInfo.totalPage > 1 && (
-        <PaginationComponent page={page} totalPage={data.paginationInfo.totalPage} onChange={setPage} />
-      )}
+      {totalPage > 1 && <PaginationCustom page={page} totalPage={totalPage} onChange={setPage} />}
     </React.Fragment>
   );
 }

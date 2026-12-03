@@ -1,4 +1,6 @@
+import type { RecommendationKind, StockStatus } from "@ecommerce/clients";
 import { Directive, Field, Float, GraphQLISODateTime, ID, InputType, Int, ObjectType, registerEnumType } from "@nestjs/graphql";
+import type { CartLineIssue, PaymentMethod } from "../../../application/storefront.service.js";
 
 @ObjectType("Money")
 @Directive("@shareable")
@@ -8,13 +10,9 @@ export class MoneyModel {
   @Field({ description: 'Đã định dạng theo en-US, ví dụ "$1,250.00"' }) formatted!: string;
 }
 
-export enum StockStatusGql {
-  IN_STOCK = "IN_STOCK",
-  LOW_STOCK = "LOW_STOCK",
-  OUT_OF_STOCK = "OUT_OF_STOCK",
-  BACKORDER = "BACKORDER",
-  DISCONTINUED = "DISCONTINUED",
-}
+/** Giá trị lấy đúng từ StockStatus: thêm/bớt giá trị ở nguồn mà quên sửa ở đây thì tsc báo lỗi. */
+export const StockStatusGql = { IN_STOCK: "IN_STOCK", LOW_STOCK: "LOW_STOCK", OUT_OF_STOCK: "OUT_OF_STOCK", BACKORDER: "BACKORDER", DISCONTINUED: "DISCONTINUED" } as const satisfies { [K in StockStatus]: K };
+export type StockStatusGql = StockStatus;
 registerEnumType(StockStatusGql, { name: "StockStatus" });
 
 @ObjectType("Stock")
@@ -124,11 +122,9 @@ export class ProductPageModel {
   @Field(() => Int) totalItems!: number;
 }
 
-export enum CartLineIssueGql {
-  UNAVAILABLE = "UNAVAILABLE",
-  OUT_OF_STOCK = "OUT_OF_STOCK",
-  INSUFFICIENT_STOCK = "INSUFFICIENT_STOCK",
-}
+/** Giá trị lấy đúng từ CartLineIssue: thêm/bớt giá trị ở nguồn mà quên sửa ở đây thì tsc báo lỗi. */
+export const CartLineIssueGql = { UNAVAILABLE: "UNAVAILABLE", OUT_OF_STOCK: "OUT_OF_STOCK", INSUFFICIENT_STOCK: "INSUFFICIENT_STOCK" } as const satisfies { [K in CartLineIssue]: K };
+export type CartLineIssueGql = CartLineIssue;
 registerEnumType(CartLineIssueGql, { name: "CartLineIssue" });
 
 @ObjectType("CartLine")
@@ -166,15 +162,9 @@ export class PromotionQuoteModel {
   @Field(() => MoneyModel) total!: MoneyModel;
 }
 
-export enum PaymentMethodGql {
-  CARD = "CARD",
-  APPLE_PAY = "APPLE_PAY",
-  GOOGLE_PAY = "GOOGLE_PAY",
-  PAYPAL = "PAYPAL",
-  AFFIRM = "AFFIRM",
-  KLARNA = "KLARNA",
-  AFTERPAY = "AFTERPAY",
-}
+/** Giá trị lấy đúng từ PaymentMethod: thêm/bớt giá trị ở nguồn mà quên sửa ở đây thì tsc báo lỗi. */
+export const PaymentMethodGql = { CARD: "CARD", APPLE_PAY: "APPLE_PAY", GOOGLE_PAY: "GOOGLE_PAY", PAYPAL: "PAYPAL", AFFIRM: "AFFIRM", KLARNA: "KLARNA", AFTERPAY: "AFTERPAY" } as const satisfies { [K in PaymentMethod]: K };
+export type PaymentMethodGql = PaymentMethod;
 registerEnumType(PaymentMethodGql, { name: "PaymentMethod" });
 
 @InputType()
@@ -221,10 +211,9 @@ export class CheckoutResultModel {
   checkoutUrl!: string | null;
 }
 
-export enum RecommendationKindGql {
-  BOUGHT_TOGETHER = "BOUGHT_TOGETHER",
-  SIMILAR = "SIMILAR",
-}
+/** Giá trị lấy đúng từ RecommendationKind: thêm/bớt giá trị ở nguồn mà quên sửa ở đây thì tsc báo lỗi. */
+export const RecommendationKindGql = { BOUGHT_TOGETHER: "BOUGHT_TOGETHER", SIMILAR: "SIMILAR" } as const satisfies { [K in RecommendationKind]: K };
+export type RecommendationKindGql = RecommendationKind;
 registerEnumType(RecommendationKindGql, { name: "RecommendationKind" });
 
 @ObjectType("Recommendation")

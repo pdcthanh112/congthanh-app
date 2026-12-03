@@ -1,28 +1,30 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import Image, { type StaticImageData } from 'next/image';
-import { useLocale, useTranslations } from 'next-intl';
-import { useMutation } from '@tanstack/react-query';
-import { toast } from 'react-toastify';
-import PaymentCOD from '@/assets/icons/payment-cod.png';
-import PaymentVISA from '@/assets/icons/payment-visa.png';
-import PaymentMasterCard from '@/assets/icons/payment-mastercard.png';
-import PaymentAmex from '@/assets/icons/payment-amex.png';
-import PaymentDiscover from '@/assets/icons/payment-discover.png';
-import PaymentJCB from '@/assets/icons/payment-jcb.png';
-import PaymentPaypal from '@/assets/icons/payment-paypal.png';
+import { formatAddress } from '@/api/addressApi';
 import { checkout } from '@/api/checkoutApi';
 import { quotePromotion } from '@/api/voucherApi';
-import { formatAddress } from '@/api/addressApi';
-import { Button, Input, Label, Separator, Skeleton } from '@/components/ui';
-import type { PaymentMethod, PromotionQuote, ShippingAddress } from '@/graphql/types';
-import { useRouter } from '@/i18n/routing';
-import { useMyAddresses } from '@/features/address/hooks';
+import PaymentAmex from '@/assets/icons/payment-amex.png';
+import PaymentCOD from '@/assets/icons/payment-cod.png';
+import PaymentDiscover from '@/assets/icons/payment-discover.png';
+import PaymentJCB from '@/assets/icons/payment-jcb.png';
+import PaymentMasterCard from '@/assets/icons/payment-mastercard.png';
+import PaymentPaypal from '@/assets/icons/payment-paypal.png';
+import PaymentVISA from '@/assets/icons/payment-visa.png';
+import QueryError from '@/components/common/QueryError';
+import { ButtonCustom, ImageCustom, InputCustom, TextareaCustom } from '@/components/custom';
+import { Separator, Skeleton } from '@/components/ui';
 import AddressPicker from '@/features/address/AddressPicker';
+import { useMyAddresses } from '@/features/address/hooks';
 import { useMyCart } from '@/features/cart/hooks';
+import type { PaymentMethod, PromotionQuote, ShippingAddress } from '@/graphql/types';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
+import { useRouter } from '@/i18n/routing';
 import { IMAGE } from '@/utils/constants/path';
+import { useMutation } from '@tanstack/react-query';
+import { useLocale, useTranslations } from 'next-intl';
+import type { StaticImageData } from 'next/image';
+import React, { useState } from 'react';
+import { toast } from 'react-toastify';
 
 type MethodOption = { value: PaymentMethod; label: string; icons: { src: StaticImageData; width: number }[] };
 
@@ -35,30 +37,30 @@ export default function CheckoutPage() {
   const locale = useLocale();
   const router = useRouter();
   const errorMessage = useErrorMessage();
-  const { data: cart, isLoading: cartLoading } = useMyCart();
+  const { data: cart, isLoading: cartLoading, isError: cartError, refetch: refetchCart } = useMyCart();
   const { data: addressData } = useMyAddresses();
 
-  const [address, setAddress] = useState<ShippingAddress | null>(null);
+  // Chưa chọn thì dùng địa chỉ mặc định (suy ra khi render, không chép vào state bằng effect).
+  const [pickedAddress, setAddress] = useState<ShippingAddress | null>(null);
+  const address = pickedAddress ?? addressData?.defaultAddress ?? null;
   const [pickerOpen, setPickerOpen] = useState(false);
   const [method, setMethod] = useState<PaymentMethod>('CASH_ON_DELIVERY');
   const [note, setNote] = useState('');
   const [voucherCode, setVoucherCode] = useState('');
   const [voucherError, setVoucherError] = useState<string | null>(null);
   const [quote, setQuote] = useState<(PromotionQuote & { code: string }) | null>(null);
-  // Một khoá cho một lần đặt hàng: bấm lại/retry dùng cùng khoá nên backend không tạo đơn trùng.
-  const [idempotencyKey, setIdempotencyKey] = useState(newKey);
 
-  // Mặc định chọn địa chỉ mặc định của khách.
-  useEffect(() => {
-    if (!address && addressData?.defaultAddress) setAddress(addressData.defaultAddress);
-  }, [address, addressData?.defaultAddress]);
+  const [idempotencyKey, setIdempotencyKey] = useState(newKey);
 
   const methods: MethodOption[] = [
     { value: 'CASH_ON_DELIVERY', label: t('cod'), icons: [{ src: PaymentCOD, width: 25 }] },
     {
       value: 'CREDIT_CARD',
       label: t('credit_card'),
-      icons: [PaymentVISA, PaymentMasterCard, PaymentAmex, PaymentDiscover, PaymentJCB].map((src) => ({ src, width: 25 })),
+      icons: [PaymentVISA, PaymentMasterCard, PaymentAmex, PaymentDiscover, PaymentJCB].map((src) => ({
+        src,
+        width: 25,
+      })),
     },
     { value: 'PAYPAL', label: t('paypal'), icons: [{ src: PaymentPaypal, width: 40 }] },
   ];
@@ -89,7 +91,6 @@ export default function CheckoutPage() {
     onSuccess: (result) => {
       setIdempotencyKey(newKey());
       if (result.checkoutUrl) {
-        // Thanh toán online: chuyển sang cổng thanh toán, cổng sẽ quay về returnUrl.
         window.location.assign(result.checkoutUrl);
         return;
       }
@@ -132,9 +133,9 @@ export default function CheckoutPage() {
                   <span className="text-red-600">{tAddressRequired}</span>
                 )}
               </p>
-              <Button type="button" variant="outline" onClick={() => setPickerOpen(true)}>
+              <ButtonCustom type="button" variant="outline" onClick={() => setPickerOpen(true)}>
                 {tc('change')}
-              </Button>
+              </ButtonCustom>
             </div>
           </section>
 
@@ -145,64 +146,37 @@ export default function CheckoutPage() {
             <div className="md:col-span-5 flex flex-col gap-2">
               {methods.map((m) => (
                 <label key={m.value} className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="payment-method"
-                    value={m.value}
-                    checked={method === m.value}
-                    onChange={() => setMethod(m.value)}
-                  />
+                  <input type="radio" name="payment-method" value={m.value} checked={method === m.value} onChange={() => setMethod(m.value)} />
                   <span>{m.label}</span>
                   <span className="hidden md:flex gap-2">
                     {m.icons.map((icon, i) => (
-                      <Image key={i} src={icon.src} alt="" width={icon.width} />
+                      <ImageCustom key={i} src={icon.src} alt="" width={icon.width} />
                     ))}
                   </span>
                 </label>
               ))}
             </div>
 
-            {method !== 'CASH_ON_DELIVERY' && (
-              <p className="md:col-span-7 text-sm text-muted-foreground">{t('gateway_redirect_notice')}</p>
-            )}
+            {method !== 'CASH_ON_DELIVERY' && <p className="md:col-span-7 text-sm text-muted-foreground">{t('gateway_redirect_notice')}</p>}
           </fieldset>
 
-          <div>
-            <Label htmlFor="checkout-note">{t('note')}</Label>
-            <textarea
-              id="checkout-note"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              maxLength={500}
-              rows={3}
-              className="mt-1 w-full rounded-md border border-input px-3 py-2 text-sm"
-            />
-          </div>
+          <TextareaCustom id="checkout-note" label={t('note')} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={3} showCount />
 
           <div className="flex justify-center">
-            <Button
-              type="submit"
-              className="bg-yellow-300 text-black hover:bg-yellow-400 rounded-xl w-full sm:w-2/5"
-              disabled={placeOrder.isPending || !cart?.checkoutReady}
-            >
+            <ButtonCustom type="submit" className="bg-yellow-300 text-black hover:bg-yellow-400 rounded-xl w-full sm:w-2/5" disabled={placeOrder.isPending || !cart?.checkoutReady}>
               {placeOrder.isPending ? t('placing') : t('place_order')}
-            </Button>
+            </ButtonCustom>
           </div>
         </form>
 
         <aside className="border border-gray-300 rounded-md w-full lg:w-80 px-3 pt-2 pb-5">
           <h2 className="font-medium text-lg mb-2">{t('order_detail')}</h2>
           {cartLoading && <Skeleton className="h-24 w-full" />}
+          {cartError && <QueryError onRetry={() => refetchCart()} />}
           <ul className="divide-y mb-3">
             {cart?.lines.map((line) => (
               <li key={line.id} className="flex items-center gap-2 py-2">
-                <Image
-                  src={line.product?.thumbnail || IMAGE.defaultImage}
-                  alt=""
-                  width={48}
-                  height={48}
-                  className="border border-gray-200 object-cover"
-                />
+                <ImageCustom src={line.product?.thumbnail || IMAGE.defaultImage} alt="" width={48} height={48} className="border border-gray-200 object-cover" />
                 <span className="flex-1 min-w-0 text-sm line-clamp-2">{line.product?.name}</span>
                 <span className="text-sm shrink-0">
                   {line.quantity} × {line.unitPrice?.formatted}
@@ -227,32 +201,26 @@ export default function CheckoutPage() {
             )}
           </dl>
           <form
-            className="flex gap-2 mt-3"
+            className="flex items-start gap-2 mt-3"
             onSubmit={(e) => {
               e.preventDefault();
               if (voucherCode.trim()) applyVoucher.mutate(voucherCode.trim());
             }}
           >
-            <Label htmlFor="voucher" className="sr-only">
-              {t('voucher')}
-            </Label>
-            <Input
+            <InputCustom
               id="voucher"
+              label={t('voucher')}
+              hideLabel
+              wrapperClassName="flex-1"
               value={voucherCode}
               onChange={(e) => setVoucherCode(e.target.value)}
               placeholder={t('voucher_placeholder')}
-              aria-invalid={voucherError ? true : undefined}
-              aria-describedby={voucherError ? 'voucher-error' : undefined}
+              error={voucherError}
             />
-            <Button type="submit" variant="outline" disabled={applyVoucher.isPending}>
+            <ButtonCustom type="submit" variant="outline" loading={applyVoucher.isPending}>
               {tc('apply')}
-            </Button>
+            </ButtonCustom>
           </form>
-          {voucherError && (
-            <p id="voucher-error" role="alert" className="text-sm text-red-600 mt-1">
-              {voucherError}
-            </p>
-          )}
           <Separator className="my-3" />
           <div className="flex justify-between font-medium text-lg">
             <span className="text-yellow-600">{t('order_total')}</span>

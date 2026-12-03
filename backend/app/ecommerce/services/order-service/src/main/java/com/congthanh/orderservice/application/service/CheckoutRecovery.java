@@ -12,14 +12,11 @@ import org.springframework.stereotype.Component;
 import java.time.Clock;
 import java.time.Duration;
 
-/**
- * Lưới an toàn cho khoảng hở "đã commit đơn nhưng start workflow lỗi" (Temporal tạm không với tới).
- * Start lại là an toàn: workflow id cố định theo order, Temporal trả về execution đang có.
- */
 @Component
 public class CheckoutRecovery {
-
     private static final Logger log = LoggerFactory.getLogger(CheckoutRecovery.class);
+    /** Số đơn kẹt xử lý mỗi lượt quét. */
+    private static final int RECOVERY_BATCH = 100;
 
     private final OrderRepository orders;
     private final CheckoutOrchestrator checkout;
@@ -36,7 +33,7 @@ public class CheckoutRecovery {
 
     @Scheduled(fixedDelayString = "${order.checkout.recovery-interval:PT1M}", initialDelayString = "PT30S")
     public void restartStuckCheckouts() {
-        for (Order order : orders.findPendingPlacedBefore(clock.instant().minus(grace), 100)) {
+        for (Order order : orders.findPendingPlacedBefore(clock.instant().minus(grace), RECOVERY_BATCH)) {
             try {
                 checkout.start(order);
             } catch (RuntimeException e) {

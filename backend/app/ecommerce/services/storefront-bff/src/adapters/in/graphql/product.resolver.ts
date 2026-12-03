@@ -1,9 +1,9 @@
-import type { ProductDetail, ProductOptionValue, ProductSummary, StockLevel } from "@ecommerce/clients";
-import { DomainError, Public } from "@ecommerce/platform";
-import { Args, Context, ID, Int, Parent, Query, ResolveField, ResolveReference, Resolver } from "@nestjs/graphql";
-import { StorefrontService } from "../../../application/storefront.service.js";
-import { type GqlCtx, loadersOf } from "./loaders.js";
-import { decimalMoney, discountPercent, money, stock } from "./mappers.js";
+import type { ProductDetail, ProductOptionValue, ProductSummary, StockLevel } from '@ecommerce/clients';
+import { DomainError, Public } from '@ecommerce/platform';
+import { Args, Context, ID, Int, Parent, Query, ResolveField, ResolveReference, Resolver } from '@nestjs/graphql';
+import { StorefrontService } from '../../../application/storefront.service.js';
+import { type GqlCtx, loadersOf } from './loaders.js';
+import { decimalMoney, discountPercent, money, stock } from './mappers.js';
 import {
   CategoryRef,
   type FacetFilterInput,
@@ -19,7 +19,7 @@ import {
   ProductVariantModel,
   StockModel,
   StockStatusGql,
-} from "./types.js";
+} from './types.js';
 
 const MAX_PAGE_SIZE = 100;
 
@@ -27,14 +27,14 @@ const MAX_PAGE_SIZE = 100;
 export class ProductResolver {
   constructor(private readonly svc: StorefrontService) {}
 
-  @Query(() => ProductModel, { nullable: true, description: "Tìm theo id hoặc slug (đúng một trong hai)" })
+  @Query(() => ProductModel, { nullable: true, description: 'Tìm theo id hoặc slug (đúng một trong hai)' })
   @Public()
   async product(
     @Context() ctx: GqlCtx,
-    @Args("id", { type: () => ID, nullable: true }) id?: string,
-    @Args("slug", { nullable: true }) slug?: string,
+    @Args('id', { type: () => ID, nullable: true }) id?: string,
+    @Args('slug', { nullable: true }) slug?: string,
   ): Promise<ProductSource | null> {
-    if (!!id === !!slug) throw DomainError.invalid("provide exactly one of id or slug");
+    if (!!id === !!slug) throw DomainError.invalid('provide exactly one of id or slug');
     const productId = id ?? (await this.idBySlug(slug as string));
     if (!productId) return null;
     // Sản phẩm nháp hoặc ngừng bán không hiện ở storefront (giỏ hàng vẫn thấy qua CartLine.product để báo lỗi).
@@ -42,13 +42,13 @@ export class ProductResolver {
     return summary?.active ? { id: productId } : null;
   }
 
-  @Query(() => ProductPageModel, { description: "Danh sách sản phẩm, lọc theo danh mục nếu có" })
+  @Query(() => ProductPageModel, { description: 'Danh sách sản phẩm, lọc theo danh mục nếu có' })
   @Public()
   async products(
     @Context() ctx: GqlCtx,
-    @Args("page", { type: () => Int, defaultValue: 1 }) page: number,
-    @Args("limit", { type: () => Int, defaultValue: 20 }) limit: number,
-    @Args("categoryId", { type: () => ID, nullable: true }) categoryId?: string,
+    @Args('page', { type: () => Int, defaultValue: 1 }) page: number,
+    @Args('limit', { type: () => Int, defaultValue: 20 }) limit: number,
+    @Args('categoryId', { type: () => ID, nullable: true }) categoryId?: string,
   ): Promise<ProductPageModel> {
     const size = Math.min(Math.max(limit, 1), MAX_PAGE_SIZE);
     const p = Math.max(page, 1);
@@ -62,9 +62,9 @@ export class ProductResolver {
     };
   }
 
-  @Query(() => [ProductModel], { description: "Tìm theo từ khoá (tên, SKU, thuộc tính tìm được) qua search-service" })
+  @Query(() => [ProductModel], { description: 'Tìm theo từ khoá (tên, SKU, thuộc tính tìm được) qua search-service' })
   @Public()
-  async searchProducts(@Args("keyword") keyword: string): Promise<ProductSource[]> {
+  async searchProducts(@Args('keyword') keyword: string): Promise<ProductSource[]> {
     const k = keyword.trim();
     if (k.length < 2) return [];
     const res = await this.svc.search.search({ text: k.slice(0, 100), size: MAX_PAGE_SIZE });
@@ -72,10 +72,10 @@ export class ProductResolver {
   }
 
   @Query(() => ProductSearchResultModel, {
-    description: "Tìm kiếm có lọc thuộc tính/option/thương hiệu và facet (ADR 0030)",
+    description: 'Tìm kiếm có lọc thuộc tính/option/thương hiệu và facet (ADR 0030)',
   })
   @Public()
-  async searchCatalog(@Args("input") input: ProductSearchInput): Promise<ProductSearchResultModel> {
+  async searchCatalog(@Args('input') input: ProductSearchInput): Promise<ProductSearchResultModel> {
     const limit = Math.min(Math.max(input.limit, 1), MAX_PAGE_SIZE);
     const page = Math.max(input.page, 1);
     const res = await this.svc.search.search({
@@ -166,7 +166,7 @@ export class ProductResolver {
   @ResolveField(() => StockModel, { nullable: true }) async stock(@Parent() p: ProductSource, @Context() ctx: GqlCtx) {
     try {
       const level = await loadersOf(ctx, this.svc).stock.load(p.id);
-      return level ? stock(level) : { status: "OUT_OF_STOCK", available: 0 };
+      return level ? stock(level) : { status: 'OUT_OF_STOCK', available: 0 };
     } catch {
       return null;
     }
@@ -185,12 +185,12 @@ export class ProductResolver {
     for (const a of (await this.detail(p, ctx)).attribute ?? []) {
       const value = attributeValue(a);
       if (!a.attribute || !value) continue;
-      const key = a.attributeId == null ? a.attribute : String(a.attributeId);
+      const key = a.attributeId ?? a.attribute;
       const row = byAttribute.get(key) ?? { group: a.groupName ?? null, name: a.attribute, values: [] };
       row.values.push(value);
       byAttribute.set(key, row);
     }
-    return [...byAttribute.values()].map((r) => ({ group: r.group, name: r.name, value: r.values.join(", ") }));
+    return [...byAttribute.values()].map((r) => ({ group: r.group, name: r.name, value: r.values.join(', ') }));
   }
 
   @ResolveField(() => [ProductSpecificationGroupModel]) async specifications(@Parent() p: ProductSource, @Context() ctx: GqlCtx): Promise<ProductSpecificationGroupModel[]> {
@@ -199,9 +199,9 @@ export class ProductResolver {
 
   @ResolveField(() => [ProductOptionModel]) async options(@Parent() p: ProductSource, @Context() ctx: GqlCtx): Promise<ProductOptionModel[]> {
     if (!(await this.detail(p, ctx)).hasVariant) return [];
-    const byOption = new Map<number, ProductOptionModel>();
+    const byOption = new Map<string, ProductOptionModel>();
     for (const v of await loadersOf(ctx, this.svc).optionValues.load(p.id)) {
-      const option = byOption.get(v.productOptionId) ?? { id: String(v.productOptionId), name: v.productOptionName, values: [] };
+      const option = byOption.get(v.productOptionId) ?? { id: v.productOptionId, name: v.productOptionName, values: [] };
       if (!option.values.includes(v.productOptionValue)) option.values.push(v.productOptionValue);
       byOption.set(v.productOptionId, option);
     }
@@ -229,7 +229,7 @@ export class ProductResolver {
         images,
         options: Object.entries(v.options ?? {}).map(([optionId, value]) => ({
           optionId,
-          name: optionNames.get(optionId) ?? "",
+          name: optionNames.get(optionId) ?? '',
           value,
         })),
         stock: level instanceof Error ? null : variantStock(level),
@@ -241,7 +241,7 @@ export class ProductResolver {
     try {
       return (await this.svc.products.bySlug(slug)).id;
     } catch (e) {
-      if (e instanceof DomainError && e.kind === "NOT_FOUND") return null;
+      if (e instanceof DomainError && e.kind === 'NOT_FOUND') return null;
       throw e;
     }
   }
@@ -277,7 +277,7 @@ function variantStock(level: StockLevel | null | undefined): StockModel {
 
 /** optionId (dạng chuỗi như key JSON của biến thể) → tên trục option. */
 function optionNamesById(values: readonly ProductOptionValue[]): Map<string, string> {
-  return new Map(values.map((v) => [String(v.productOptionId), v.productOptionName]));
+  return new Map(values.map((v) => [v.productOptionId, v.productOptionName]));
 }
 
 /** Gộp bộ lọc trùng key; bỏ bộ lọc rỗng. */

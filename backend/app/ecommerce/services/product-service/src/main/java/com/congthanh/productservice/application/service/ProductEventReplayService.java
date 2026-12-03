@@ -27,13 +27,13 @@ public class ProductEventReplayService implements ProductEventReplayUseCase {
     public Result replayAll() {
         int published = 0;
         int failed = 0;
-        String after = "0"; // id Snowflake luôn > 0
+        Long after = 0L; 
         while (true) {
-            List<String> ids = products.idsAfter(after, BATCH);
+            List<Long> ids = products.idsAfter(after, BATCH);
             if (ids.isEmpty()) {
                 break;
             }
-            for (String id : ids) {
+            for (Long id : ids) {
                 try {
                     // Outbox ghi trong transaction này nên event chỉ ra khi transaction commit.
                     tx.executeWithoutResult(s -> products.republish(id));

@@ -69,7 +69,9 @@
     "next_page": "الصفحة التالية",
     "banner": "العروض",
     "go_to_slide": "الانتقال إلى الشريحة {index}",
-    "wishlist": "قائمة الرغبات"
+    "wishlist": "قائمة الرغبات",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد"
   },
   "manage": {
     "profile": "الملف الشخصي",

@@ -8,5 +8,5 @@ import org.springframework.stereotype.Repository;
 interface ProductViewJpaRepository extends JpaRepository<ProductViewEntity, Long> {
 
     @Query("SELECT count(v) FROM ProductViewEntity v WHERE v.productId = ?1")
-    long countByProduct(String productId);
+    long countByProduct(Long productId);
 }

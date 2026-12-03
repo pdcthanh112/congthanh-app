@@ -1,4 +1,3 @@
-/** Tiền tố query key của React Query; dùng dạng [KEY, ...tham số] để invalidate theo tiền tố. */
 export const USER_KEY = 'user';
 export const CATEGORY_KEY = 'category';
 export const SUBCATEGORY_KEY = 'sub-category';
@@ -11,3 +10,9 @@ export const ADDRESS_KEY = 'address';
 export const ORDER_KEY = 'order';
 export const REVIEW_KEY = 'review';
 export const SEARCH_KEY = 'search';
+export const BRAND_KEY = 'brand';
+export const MESSAGE_KEY = 'message';
+export const SHIPMENT_KEY = 'shipment';
+export const RETURN_KEY = 'return';
+export const WALLET_KEY = 'wallet';
+export const SUBSCRIPTION_KEY = 'subscription';

@@ -18,7 +18,7 @@ public class ProductAccessService implements ProductAccessUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public void requireModifiable(String productId, Actor actor) {
+    public void requireModifiable(Long productId, Actor actor) {
         Product product = products.findById(productId)
                 .orElseThrow(() -> new NotFoundException("product not found: " + productId));
         if (actor.admin()) {

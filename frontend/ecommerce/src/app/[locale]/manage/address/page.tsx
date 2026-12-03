@@ -4,8 +4,10 @@ import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
 import { toast } from 'react-toastify';
-import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, Skeleton } from '@/components/ui';
+import { ButtonCustom, DialogCustom } from '@/components/custom';
+import { Skeleton } from '@/components/ui';
 import ConfirmDialog from '@/components/common/ConfirmDialog';
+import QueryError from '@/components/common/QueryError';
 import type { ShippingAddress } from '@/graphql/types';
 import AddressCard from '@/features/address/AddressCard';
 import AddressForm from '@/features/address/AddressForm';
@@ -23,7 +25,7 @@ type Editing = { kind: 'create' } | { kind: 'edit'; address: ShippingAddress } |
 export default function AddressPage() {
   const t = useTranslations('address');
   const errorMessage = useErrorMessage();
-  const { data, isLoading } = useMyAddresses();
+  const { data, isLoading, isError, refetch } = useMyAddresses();
   const [editing, setEditing] = useState<Editing>(null);
   const create = useCreateAddress();
   const update = useUpdateAddress();
@@ -40,10 +42,10 @@ export default function AddressPage() {
     <section>
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <h1 className="text-xl">{t('title')}</h1>
-        <Button onClick={() => setEditing({ kind: 'create' })}>
+        <ButtonCustom onClick={() => setEditing({ kind: 'create' })}>
           <Plus size={16} aria-hidden />
           {t('add')}
-        </Button>
+        </ButtonCustom>
       </div>
 
       {isLoading && (
@@ -54,7 +56,8 @@ export default function AddressPage() {
         </div>
       )}
 
-      {!isLoading && (data?.addresses.length ?? 0) === 0 && <p className="py-6">{t('empty')}</p>}
+      {isError && <QueryError onRetry={() => refetch()} />}
+      {!isLoading && !isError && (data?.addresses.length ?? 0) === 0 && <p className="py-6">{t('empty')}</p>}
 
       <ul className="divide-y">
         {data?.addresses.map((address) => (
@@ -63,28 +66,28 @@ export default function AddressPage() {
               address={address}
               actions={
                 <>
-                  <Button variant="link" size="sm" onClick={() => setEditing({ kind: 'edit', address })}>
+                  <ButtonCustom variant="link" size="sm" onClick={() => setEditing({ kind: 'edit', address })}>
                     {t('edit')}
-                  </Button>
+                  </ButtonCustom>
                   {!address.isDefault && (
                     <>
-                      <Button
+                      <ButtonCustom
                         variant="outline"
                         size="sm"
-                        disabled={setDefault.isPending}
+                        loading={setDefault.isPending}
                         onClick={() => setDefault.mutate(address.id, { onError })}
                       >
                         {t('set_default')}
-                      </Button>
+                      </ButtonCustom>
                       <ConfirmDialog
                         title={t('delete_confirm')}
                         onConfirm={() =>
                           remove.mutate(address.id, { onSuccess: () => toast.success(t('deleted')), onError })
                         }
                       >
-                        <Button variant="ghost" size="sm" className="text-red-600">
+                        <ButtonCustom variant="ghost" size="sm" className="text-red-600">
                           ✕<span className="sr-only">{t('delete_confirm')}</span>
-                        </Button>
+                        </ButtonCustom>
                       </ConfirmDialog>
                     </>
                   )}
@@ -95,11 +98,13 @@ export default function AddressPage() {
         ))}
       </ul>
 
-      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent className="w-[calc(100%-2rem)] max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{editing?.kind === 'edit' ? t('edit') : t('add')}</DialogTitle>
-          </DialogHeader>
+      <DialogCustom
+        title={editing?.kind === 'edit' ? t('edit') : t('add')}
+        open={editing !== null}
+        onOpenChange={(open) => !open && setEditing(null)}
+        size="lg"
+        className="max-h-[90vh] overflow-y-auto"
+      >
           {editing && (
             <AddressForm
               initial={editing.kind === 'edit' ? editing.address : undefined}
@@ -112,8 +117,7 @@ export default function AddressPage() {
               }
             />
           )}
-        </DialogContent>
-      </Dialog>
+      </DialogCustom>
     </section>
   );
 }

@@ -67,13 +67,13 @@ class ProductPersistenceAdapter implements ProductRepository {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Product> findById(String id) {
+    public Optional<Product> findById(Long id) {
         return products.findById(id).map(this::toDomain);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Product> findVariants(String parentId) {
+    public List<Product> findVariants(Long parentId) {
         return products.findVariants(parentId).stream().map(this::toDomain).toList();
     }
 
@@ -115,31 +115,31 @@ class ProductPersistenceAdapter implements ProductRepository {
     }
 
     @Override
-    public boolean existsSkuOnOther(String sku, String productId) {
+    public boolean existsSkuOnOther(String sku, Long productId) {
         return products.existsSkuOnOther(sku, idOrZero(productId));
     }
 
     @Override
-    public boolean existsSlugOnOther(String slug, String productId) {
+    public boolean existsSlugOnOther(String slug, Long productId) {
         return products.existsSlugOnOther(slug, idOrZero(productId));
     }
 
     @Override
-    public boolean existsGtinOnOther(String gtin, String productId) {
+    public boolean existsGtinOnOther(String gtin, Long productId) {
         return products.existsGtinOnOther(gtin, idOrZero(productId));
     }
 
     @Override
-    public boolean existsLiveVariantKey(String parentId, String variantKey) {
+    public boolean existsLiveVariantKey(Long parentId, String variantKey) {
         return products.existsLiveVariantKey(parentId, variantKey);
     }
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
-    public void republish(String productId) {
+    public void republish(Long productId) {
         products.findById(productId).ifPresent(p -> {
             if (p.getStatus() == ProductStatus.DELETED) {
-                outbox.write(AGGREGATE, productId, ProductDeleted.newBuilder().setProductId(productId).build());
+                outbox.write(AGGREGATE, String.valueOf(productId), ProductDeleted.newBuilder().setProductId(String.valueOf(productId)).build());
             } else {
                 writeSnapshot(productId);
             }
@@ -147,25 +147,25 @@ class ProductPersistenceAdapter implements ProductRepository {
     }
 
     @Override
-    public List<String> idsAfter(String after, int limit) {
+    public List<Long> idsAfter(Long after, int limit) {
         return products.findIdsAfter(after, Limit.of(limit));
     }
 
     // ------------------------------------------------------------------ event -> outbox
 
-    private void publish(ProductEvent event, String parentId) {
+    private void publish(ProductEvent event, Long parentId) {
         switch (event) {
             case ProductEvent.ProductChanged c -> writeSnapshot(c.productId());
             case ProductEvent.ProductDeleted d ->
-                    outbox.write(AGGREGATE, d.productId(), ProductDeleted.newBuilder().setProductId(d.productId()).build());
+                    outbox.write(AGGREGATE, String.valueOf(d.productId()), ProductDeleted.newBuilder().setProductId(String.valueOf(d.productId())).build());
         }
         if (parentId != null) {
             writeSnapshot(parentId);
         }
     }
 
-    private void writeSnapshot(String productId) {
-        snapshots.byId(productId).ifPresent(s -> outbox.write(AGGREGATE, productId, ProductEventMapper.toProto(s)));
+    private void writeSnapshot(Long productId) {
+        snapshots.byId(productId).ifPresent(s -> outbox.write(AGGREGATE, String.valueOf(productId), ProductEventMapper.toProto(s)));
     }
 
     // ------------------------------------------------------------------ entity -> domain
@@ -393,7 +393,7 @@ class ProductPersistenceAdapter implements ProductRepository {
     }
 
     /** Id giả cho kiểm trùng khi sản phẩm chưa có id (tạo mới): không trùng id Snowflake nào. */
-    private static String idOrZero(String productId) {
-        return productId == null ? "0" : productId;
+    private static Long idOrZero(Long productId) {
+        return productId == null ? 0L : productId;
     }
 }

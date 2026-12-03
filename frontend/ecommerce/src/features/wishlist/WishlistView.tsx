@@ -1,12 +1,13 @@
 'use client';
 
-import Image from 'next/image';
 import { Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'react-toastify';
 import EmptyWishlistImage from '@/assets/images/empty_wishlist.png';
 import ConfirmDialog from '@/components/common/ConfirmDialog';
-import { Button, Card, Skeleton } from '@/components/ui';
+import QueryError from '@/components/common/QueryError';
+import { ButtonCustom, CardCustom, ImageCustom } from '@/components/custom';
+import { Skeleton } from '@/components/ui';
 import { useAddProductToCart } from '@/features/cart/hooks';
 import { Link } from '@/i18n/routing';
 import { Product } from '@/models/types';
@@ -23,7 +24,7 @@ function WishlistRow({ item }: { item: Product }) {
   return (
     <li className="flex flex-col gap-3 border-b py-4 sm:flex-row sm:items-center">
       <Link href={href} className="relative h-24 w-24 shrink-0 overflow-hidden rounded">
-        <Image
+        <ImageCustom
           src={item.thumbnail?.imagePath || IMAGE.defaultImage}
           alt={item.name}
           fill
@@ -47,7 +48,7 @@ function WishlistRow({ item }: { item: Product }) {
         </span>
       </div>
       <div className="flex items-center gap-2">
-        <Button
+        <ButtonCustom
           type="button"
           className="bg-yellow-400 text-black hover:bg-yellow-500"
           disabled={outOfStock || addToCart.isPending}
@@ -59,7 +60,7 @@ function WishlistRow({ item }: { item: Product }) {
           }
         >
           {t('common.add_to_cart')}
-        </Button>
+        </ButtonCustom>
         <ConfirmDialog
           title={t('wishlist.confirm_remove')}
           onConfirm={() =>
@@ -68,9 +69,9 @@ function WishlistRow({ item }: { item: Product }) {
             })
           }
         >
-          <Button type="button" variant="ghost" size="icon" aria-label={t('common.remove_this_item')}>
+          <ButtonCustom type="button" variant="ghost" size="icon" aria-label={t('common.remove_this_item')}>
             <Trash2 className="h-5 w-5" />
-          </Button>
+          </ButtonCustom>
         </ConfirmDialog>
       </div>
     </li>
@@ -79,10 +80,10 @@ function WishlistRow({ item }: { item: Product }) {
 
 export default function WishlistView() {
   const t = useTranslations();
-  const { data, isPending } = useWishlist();
+  const { data, isPending, isError, refetch } = useWishlist();
 
   return (
-    <Card className="mx-auto my-6 w-full max-w-5xl p-4 sm:p-6">
+    <CardCustom className="mx-auto my-6 w-full max-w-5xl p-4 sm:p-6" contentClassName="p-0">
       <h1 className="mb-2 text-xl font-semibold">{t('common.wishlist')}</h1>
       {isPending ? (
         <div className="space-y-4">
@@ -90,9 +91,11 @@ export default function WishlistView() {
             <Skeleton key={i} className="h-24 w-full" />
           ))}
         </div>
+      ) : isError ? (
+        <QueryError onRetry={() => refetch()} />
       ) : !data?.product.length ? (
         <div className="flex flex-col items-center gap-4 py-10">
-          <Image src={EmptyWishlistImage} alt="" width={240} height={240} />
+          <ImageCustom src={EmptyWishlistImage} alt="" width={240} height={240} />
           <p>{t('wishlist.empty')}</p>
           <Link href={PATH.HOME} className="hover:underline">
             {t('common.back_to_home')}
@@ -105,6 +108,6 @@ export default function WishlistView() {
           ))}
         </ul>
       )}
-    </Card>
+    </CardCustom>
   );
 }

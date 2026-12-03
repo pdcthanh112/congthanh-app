@@ -18,14 +18,14 @@ final class ProductEventMapper {
 
     static ProductUpserted toProto(ProductSnapshot s) {
         var b = ProductUpserted.newBuilder()
-                .setProductId(s.id())
+                .setProductId(String.valueOf(s.id()))
                 .setSku(nz(s.sku()))
                 .setName(nz(s.name()))
                 .setSlug(nz(s.slug()))
                 .setCategoryId(s.categoryIds().isEmpty() ? "" : s.categoryIds().getFirst())
                 .addAllCategoryIds(s.categoryIds())
                 .setStatus(s.status() == null ? "" : s.status().name())
-                .setParentId(nz(s.parentId()))
+                .setParentId(s.parentId() == null ? "" : String.valueOf(s.parentId()))
                 .setHasVariant(s.hasVariant())
                 .setFeatured(s.featured())
                 .setBrandId(s.brandId() == null ? 0 : s.brandId());
@@ -51,7 +51,7 @@ final class ProductEventMapper {
         }
         for (ProductSnapshot v : s.variants()) {
             var vb = VariantSummary.newBuilder()
-                    .setProductId(v.id())
+                    .setProductId(String.valueOf(v.id()))
                     .setSku(nz(v.sku()))
                     .setStatus(v.status() == null ? "" : v.status().name());
             Money vp = money(v.id(), v.price(), v.currency());
@@ -76,7 +76,7 @@ final class ProductEventMapper {
     }
 
     /** Có giá mà thiếu currency là lỗi dữ liệu (DB đã chặn); không đoán currency (ADR 0029). */
-    static Money money(String productId, BigDecimal amount, String currency) {
+    static Money money(Long productId, BigDecimal amount, String currency) {
         if (amount == null) {
             return null;
         }

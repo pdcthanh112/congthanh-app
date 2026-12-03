@@ -76,7 +76,9 @@
     "subcategory": "子类别",
     "Subcategory": "子类别",
     "enter_your_field": "${label} 请输入您的 ${field}",
-    "field_is_require": "${feild} 是必需的"
+    "field_is_require": "${feild} 是必需的",
+    "cancel": "取消",
+    "confirm": "确认"
   },
   "manage": {
     "profile": "个人资料",

@@ -3,7 +3,7 @@
 import React, { useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Globe } from 'lucide-react';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { DialogCustom } from '@/components/custom';
 import { usePathname, useRouter } from '@/i18n/routing';
 import { cn } from '@/lib/utils';
 import { localeNames, locales, type Locale } from '@/lib/locales';
@@ -26,18 +26,19 @@ export default function LanguageSwitcher() {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
+    <DialogCustom
+      title={t('choose')}
+      description={t('description')}
+      open={open}
+      onOpenChange={setOpen}
+      size="lg"
+      trigger={
         <button type="button" className="flex items-center gap-1 font-semibold" aria-label={t('current', { name: localeNames[locale] })} disabled={pending}>
           <Globe size={18} aria-hidden />
           <span className="uppercase">{locale}</span>
         </button>
-      </DialogTrigger>
-      <DialogContent className="w-[calc(100%-2rem)] max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t('choose')}</DialogTitle>
-          <DialogDescription>{t('description')}</DialogDescription>
-        </DialogHeader>
+      }
+    >
         <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2 py-2">
           {locales.map((code) => (
             <li key={code}>
@@ -53,7 +54,6 @@ export default function LanguageSwitcher() {
             </li>
           ))}
         </ul>
-      </DialogContent>
-    </Dialog>
+    </DialogCustom>
   );
 }

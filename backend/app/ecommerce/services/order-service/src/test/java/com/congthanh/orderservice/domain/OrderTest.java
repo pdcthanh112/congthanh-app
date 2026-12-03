@@ -19,7 +19,7 @@ class OrderTest {
     private static final CheckoutDetails CARD = new CheckoutDetails(PaymentMethod.CARD, null, null, null);
 
     private static Order place(Money discount) {
-        return Order.place("o-1", "CT-261109-AAAA0001", "c-1",
+        return Order.place(1L, "CT-261109-AAAA0001", "c-1",
                 List.of(new OrderLine("p-1", "SKU1", "T-Shirt", 2, Money.of("100", "USD")),
                         new OrderLine("p-2", "SKU2", "Jeans", 1, Money.of("50", "USD"))),
                 discount == null ? null : "SALE10", discount, CARD, ADDRESS, null, null, "checkout-o-1", NOW);
@@ -39,7 +39,7 @@ class OrderTest {
 
     @Test
     void totalIncludesShippingFeeAndTaxAndEventCarriesAddress() {
-        Order order = Order.place("o-2", "CT-261109-AAAA0002", "c-1",
+        Order order = Order.place(2L, "CT-261109-AAAA0002", "c-1",
                 List.of(new OrderLine("p-1", "SKU1", "T-Shirt", 2, Money.of("100", "USD"))),
                 "SALE10", Money.of("20", "USD"), Money.of("30", "USD"), Money.of("16", "USD"),
                 CARD, ADDRESS, null, null, "checkout-o-2", NOW);
@@ -61,7 +61,7 @@ class OrderTest {
 
     @Test
     void mixedCurrenciesAreRejected() {
-        assertThatThrownBy(() -> Order.place("o-1", "c", "c-1",
+        assertThatThrownBy(() -> Order.place(1L, "c", "c-1",
                 List.of(new OrderLine("p-1", null, "A", 1, Money.of("1", "EUR")),
                         new OrderLine("p-2", null, "B", 1, Money.of("1", "USD"))),
                 null, null, CARD, ADDRESS, null, null, "w", NOW))
@@ -101,7 +101,7 @@ class OrderTest {
         assertThat(cancelled.status()).isEqualTo(OrderStatus.CANCELLED);
         assertThat(cancelled.cancelReason()).isEqualTo("payment declined");
         assertThat(cancelled.pullEvents()).singleElement()
-                .isEqualTo(new OrderEvent.OrderCancelled("o-1", "payment declined", "r-1"));
+                .isEqualTo(new OrderEvent.OrderCancelled(1L, "payment declined", "r-1"));
 
         Order confirmed = place(null);
         confirmed.markReserved("r-1", NOW);

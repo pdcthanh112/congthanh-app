@@ -36,12 +36,11 @@ class PromotionsGrpcAdapter implements Promotions {
         }
     }
 
-    /** Gọi từ activity Temporal: retry do Temporal lo, không bọc Resilience4j để tránh retry chồng retry. */
     @Override
-    public DiscountQuote redeem(String code, String customerId, String orderId, Money subtotal) {
+    public DiscountQuote redeem(String code, String customerId, Long orderId, Money subtotal) {
         try {
             var res = stub.withDeadlineAfter(5, TimeUnit.SECONDS).redeemPromotion(RedeemPromotionRequest.newBuilder()
-                    .setCode(code).setCustomerId(customerId).setOrderId(orderId)
+                    .setCode(code).setCustomerId(customerId).setOrderId(String.valueOf(orderId))
                     .setSubtotal(Protos.toProto(subtotal)).build());
             return new DiscountQuote(res.getRedeemed(), Protos.fromProto(res.getDiscount(), subtotal.currency()), res.getReason());
         } catch (StatusRuntimeException e) {
@@ -50,10 +49,10 @@ class PromotionsGrpcAdapter implements Promotions {
     }
 
     @Override
-    public void cancelRedemption(String orderId, String reason) {
+    public void cancelRedemption(Long orderId, String reason) {
         try {
             stub.withDeadlineAfter(5, TimeUnit.SECONDS).cancelRedemption(CancelRedemptionRequest.newBuilder()
-                    .setOrderId(orderId).setReason(reason == null ? "" : reason).build());
+                    .setOrderId(String.valueOf(orderId)).setReason(reason == null ? "" : reason).build());
         } catch (StatusRuntimeException e) {
             throw Protos.translate("promotion-service", e);
         }

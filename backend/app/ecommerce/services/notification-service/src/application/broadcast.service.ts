@@ -13,6 +13,9 @@ import {
   type UnitOfWork,
 } from './ports.js';
 
+/** Số chiến dịch tối đa mỗi trang. */
+const MAX_PAGE_SIZE = 50;
+
 const MAX_IDEMPOTENCY_KEY_LENGTH = 100;
 
 /** Use case của admin cho chiến dịch gửi hàng loạt (ADR 0034); việc chia trang và gửi do worker làm. */
@@ -58,7 +61,7 @@ export class BroadcastService {
   }
 
   list(page: number, size: number) {
-    const limit = Math.min(Math.max(size, 1), 50);
+    const limit = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
     return this.read.broadcasts.list(limit, (Math.max(page, 1) - 1) * limit);
   }
 

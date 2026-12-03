@@ -2,7 +2,6 @@ package com.congthanh.productservice.application.dto.request;
 
 import com.congthanh.commonservice.exception.BadRequestException;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,8 +16,8 @@ import java.util.List;
 @Builder
 public class ProductAttributeValueRequest {
 
-    @NotNull
-    private Long attribute;
+    @NotBlank
+    private String attribute;
 
     @NotBlank
     private String product;

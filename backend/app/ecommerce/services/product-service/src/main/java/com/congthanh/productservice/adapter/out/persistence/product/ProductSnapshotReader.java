@@ -36,7 +36,7 @@ class ProductSnapshotReader implements ProductSnapshots {
     }
 
     @Override
-    public Optional<ProductSnapshot> byId(String id) {
+    public Optional<ProductSnapshot> byId(Long id) {
         return products.findById(id).map(this::snapshot);
     }
 
@@ -48,7 +48,7 @@ class ProductSnapshotReader implements ProductSnapshots {
     private ProductSnapshot snapshot(ProductEntity p) {
         List<ProductSnapshot> variants = List.of();
         if (p.getParent() == null && p.isHasVariant()) {
-            Map<String, List<ProductSnapshot.Option>> optionsByVariant = combinations.findByParent(p.getId()).stream()
+            Map<Long, List<ProductSnapshot.Option>> optionsByVariant = combinations.findByParent(p.getId()).stream()
                     .collect(Collectors.groupingBy(c -> c.getVariant().getId(),
                             Collectors.mapping(ProductSnapshotReader::option, Collectors.toList())));
             variants = products.findVariants(p.getId()).stream()

@@ -1,7 +1,7 @@
 package com.congthanh.productservice.application.dto.viewmodel;
 
-public record ProductOptionValueGetVm(Long id,
-                                      Long productOptionId,
+public record ProductOptionValueGetVm(String id,
+                                      String productOptionId,
                                       String productOptionValue,
                                       String productOptionName,
                                       int displayOrder) {

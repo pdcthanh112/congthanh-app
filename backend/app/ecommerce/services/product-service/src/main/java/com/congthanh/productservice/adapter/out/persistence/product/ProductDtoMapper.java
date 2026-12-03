@@ -1,6 +1,7 @@
 package com.congthanh.productservice.adapter.out.persistence.product;
 
 import com.congthanh.productservice.adapter.out.persistence.attribute.ProductAttributeEntity;
+import com.congthanh.productservice.application.dto.IdText;
 import com.congthanh.productservice.application.dto.ProductAttributeValueDTO;
 import com.congthanh.productservice.application.dto.ProductCategoryDTO;
 import com.congthanh.productservice.application.dto.ProductDTO;
@@ -21,7 +22,7 @@ final class ProductDtoMapper {
                 .map(ProductDtoMapper::image)
                 .toList();
         String thumbnail = images.stream()
-                .filter(i -> Objects.equals(i.getId(), p.getThumbnail()))
+                .filter(i -> Objects.equals(i.getId(), IdText.of(p.getThumbnail())))
                 .findFirst()
                 .or(() -> images.stream().findFirst())
                 .map(ProductImageDTO::getImagePath)
@@ -32,11 +33,11 @@ final class ProductDtoMapper {
                 .toList();
         List<ProductCategoryDTO> categories = p.getCategory().stream()
                 .sorted(Comparator.comparingInt(ProductCategoryEntity::getDisplayOrder))
-                .map(c -> new ProductCategoryDTO(c.getId(), p.getId(), c.getCategoryId(), c.getDisplayOrder()))
+                .map(c -> new ProductCategoryDTO(IdText.of(c.getId()), IdText.of(p.getId()), c.getCategoryId(), c.getDisplayOrder()))
                 .toList();
         return ProductDTO.builder()
-                .id(p.getId())
-                .parentId(p.getParent() == null ? null : p.getParent().getId())
+                .id(IdText.of(p.getId()))
+                .parentId(IdText.of(p.getParent() == null ? null : p.getParent().getId()))
                 .name(p.getName())
                 .slug(p.getSlug())
                 .sku(p.getSku())
@@ -59,8 +60,8 @@ final class ProductDtoMapper {
 
     static ProductImageDTO image(ProductImageEntity i) {
         return ProductImageDTO.builder()
-                .id(i.getId())
-                .product(i.getProduct() == null ? null : i.getProduct().getId())
+                .id(IdText.of(i.getId()))
+                .product(IdText.of(i.getProduct() == null ? null : i.getProduct().getId()))
                 .imagePath(i.getImagePath())
                 .displayOrder(i.getDisplayOrder())
                 .isDefault(i.isDefault())
@@ -86,15 +87,15 @@ final class ProductDtoMapper {
         ProductAttributeEntity a = v.getProductAttribute();
         return ProductAttributeValueDTO.builder()
                 .attributeOrder(a.getDisplayOrder())
-                .groupId(a.getGroupId())
+                .groupId(IdText.of(a.getGroupId()))
                 .groupName(groupName(a))
                 .groupOrder(groupOrder(a))
-                .id(v.getId())
+                .id(IdText.of(v.getId()))
                 .attribute(a.getName())
-                .attributeId(a.getId())
+                .attributeId(IdText.of(a.getId()))
                 .attributeCode(a.getCode())
                 .unit(a.getUnit())
-                .product(v.getProduct() == null ? null : v.getProduct().getId())
+                .product(IdText.of(v.getProduct() == null ? null : v.getProduct().getId()))
                 .value(v.getValue())
                 .valueNumber(v.getValueNumber())
                 .build();

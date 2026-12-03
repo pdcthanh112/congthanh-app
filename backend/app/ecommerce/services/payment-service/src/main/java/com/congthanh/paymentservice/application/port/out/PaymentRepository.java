@@ -16,7 +16,7 @@ public interface PaymentRepository {
 
     void saveRefund(Payment payment, RecordedRefund refund);
 
-    record RecordedRefund(String refundId, String paymentId, String orderId, java.math.BigDecimal amount,
+    record RecordedRefund(String refundId, Long paymentId, String orderId, java.math.BigDecimal amount,
                           String currency, String reason, java.time.Instant createdAt) {
     }
 }

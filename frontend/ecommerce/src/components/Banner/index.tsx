@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
+import { ImageCustom } from '@/components/custom';
 import Banner1 from '@/assets/images/banner1.jpg';
 import Banner2 from '@/assets/images/banner2.jpg';
 import Banner3 from '@/assets/images/banner3.jpg';
@@ -50,7 +50,7 @@ export default function Banner() {
       >
         {SLIDES.map((src, i) => (
           <div key={i} className="relative aspect-[16/5] w-full shrink-0 snap-start">
-            <Image src={src} alt="" fill priority={i === 0} sizes="100vw" className="object-cover" />
+            <ImageCustom src={src} alt="" fill priority={i === 0} sizes="100vw" className="object-cover" />
           </div>
         ))}
       </div>

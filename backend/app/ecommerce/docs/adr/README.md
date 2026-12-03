@@ -39,3 +39,4 @@ Không sửa ADR đã "Accepted"; muốn đổi thì viết ADR mới và đánh
 | 0033 | [Thông số sản phẩm: nhiều giá trị, giá trị cho phép, nhóm hiển thị, mẫu theo danh mục](0033-product-specifications.md) | Proposed |
 | 0034 | [Gửi thông báo và email hàng loạt (broadcast) trong notification-service](0034-bulk-notification-broadcast.md) | Proposed |
 | 0036 | [Mỗi service một migration gốc khi chưa có dữ liệu thật](0036-single-baseline-migration.md) | Proposed |
+| 0037 | [Id product, order, payment là Long trong service sở hữu, chuỗi số ở biên](0037-product-id-long-in-java.md) | Proposed |

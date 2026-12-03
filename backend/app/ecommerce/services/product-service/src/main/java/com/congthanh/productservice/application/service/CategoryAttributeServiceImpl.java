@@ -2,6 +2,7 @@ package com.congthanh.productservice.application.service;
 
 import com.congthanh.commonservice.exception.BadRequestException;
 import com.congthanh.productservice.application.dto.CategoryAttributeDto;
+import com.congthanh.productservice.application.dto.IdText;
 import com.congthanh.productservice.application.dto.request.CategoryAttributeRequest;
 import com.congthanh.productservice.application.port.in.CategoryAttributeService;
 import com.congthanh.productservice.application.port.out.AttributeGroupRepository;
@@ -40,7 +41,6 @@ public class CategoryAttributeServiceImpl implements CategoryAttributeService {
 
     @Override
     public List<CategoryAttributeDto> replace(String categoryId, CategoryAttributeRequest request) {
-        // Gọi catalog-service (gRPC) trước, ngoài transaction: không giữ transaction DB trong lúc gọi mạng.
         try {
             categoryCatalog.validate(List.of(categoryId));
         } catch (IllegalArgumentException e) {
@@ -50,7 +50,7 @@ public class CategoryAttributeServiceImpl implements CategoryAttributeService {
         for (int i = 0; i < request.attributes().size(); i++) {
             CategoryAttributeRequest.Item r = request.attributes().get(i);
             int order = r.displayOrder() == null ? i : r.displayOrder();
-            items.add(new CategoryAttributeTemplate.Item(r.attributeId(), r.required(), order));
+            items.add(new CategoryAttributeTemplate.Item(IdText.require("attributeId", r.attributeId()), r.required(), order));
         }
         CategoryAttributeTemplate template = new CategoryAttributeTemplate(categoryId, items);
         return tx.execute(status -> save(template));
@@ -81,8 +81,8 @@ public class CategoryAttributeServiceImpl implements CategoryAttributeService {
                 continue;
             }
             AttributeGroup g = a.groupId() == null ? null : groupsById.get(a.groupId());
-            out.add(new CategoryAttributeDto(a.id(), a.code(), a.name(), a.dataType(), a.unit(), a.options(),
-                    a.groupId(), g == null ? null : g.name(), i.required(), i.displayOrder()));
+            out.add(new CategoryAttributeDto(IdText.of(a.id()), a.code(), a.name(), a.dataType(), a.unit(), a.options(),
+                    IdText.of(a.groupId()), g == null ? null : g.name(), i.required(), i.displayOrder()));
         }
         return List.copyOf(out);
     }

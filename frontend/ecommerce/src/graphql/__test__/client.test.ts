@@ -1,18 +1,15 @@
 // @vitest-environment node
-import { afterEach, describe, expect, test, vi } from 'vitest';
 import { getMyCart } from '@/api/cartApi';
 import { getAllProduct } from '@/api/productApi';
 import { gql, gqlWith, GraphQLRequestError, registerServerTokenProvider } from '@/graphql/client';
 import { MyCartQuery, ProductsQuery } from '@/graphql/documents';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 const money = (amount: number) => ({ amount, currency: 'VND', formatted: `${amount} ₫` });
 const emptyCart = { id: 'c1', itemCount: 0, checkoutReady: true, subtotal: money(0), lines: [] };
 
 function mockFetch(body: unknown, status = 200) {
-  const fn = vi.fn(
-    async (_url: string, _init?: RequestInit) =>
-      new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
-  );
+  const fn = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }));
   vi.stubGlobal('fetch', fn);
   return fn;
 }
@@ -105,6 +102,36 @@ describe('api', () => {
     const res = await getAllProduct({ page: 1, limit: 10 }, { rating: 4 });
 
     expect(res.data.responseList.map((p) => p.id)).toEqual(['a']);
+  });
+
+  test('getAllProduct dùng searchCatalog khi lọc thương hiệu, gửi kèm currency của khoảng giá', async () => {
+    const fetchMock = mockFetch({
+      data: { searchCatalog: { page: 1, limit: 20, total: 0, items: [], brands: [], categories: [] } },
+    });
+
+    await getAllProduct({ page: 1, limit: 20 }, { brand: ['5'], sort: 'PRICE_ASC', startPrice: 10, endPrice: 50, currency: 'USD' });
+
+    const body = JSON.parse(fetchMock.mock.calls[0][1]!.body as string);
+    expect(body.query).toContain('searchCatalog');
+    expect(body.variables.input).toMatchObject({
+      brandIds: ['5'],
+      sort: 'PRICE_ASC',
+      currency: 'USD',
+      minPrice: 10,
+      maxPrice: 50,
+    });
+  });
+
+  test('getAllProduct không gửi khoảng giá khi thiếu currency', async () => {
+    const fetchMock = mockFetch({
+      data: { searchCatalog: { page: 1, limit: 20, total: 0, items: [], brands: [], categories: [] } },
+    });
+
+    await getAllProduct({ page: 1, limit: 20 }, { sort: 'NEWEST', startPrice: 10 });
+
+    const { input } = JSON.parse(fetchMock.mock.calls[0][1]!.body as string).variables;
+    expect(input.minPrice).toBeUndefined();
+    expect(input.currency).toBeUndefined();
   });
 
   test('getMyCart trả giỏ hàng của người dùng', async () => {

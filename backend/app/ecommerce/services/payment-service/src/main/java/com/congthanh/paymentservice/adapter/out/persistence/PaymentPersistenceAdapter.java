@@ -105,17 +105,17 @@ class PaymentPersistenceAdapter implements PaymentRepository {
     static Message toProto(PaymentEvent event) {
         return switch (event) {
             case PaymentEvent.PaymentAuthorized a -> PaymentAuthorized.newBuilder()
-                    .setPaymentId(a.paymentId()).setOrderId(a.orderId())
+                    .setPaymentId(String.valueOf(a.paymentId())).setOrderId(a.orderId())
                     .setAmount(money(a.amount())).setProvider(a.provider() == null ? "" : a.provider())
                     .setMethod(a.method() == null ? "" : a.method()).build();
             case PaymentEvent.PaymentFailed f -> PaymentFailed.newBuilder()
                     .setOrderId(f.orderId()).setReason(f.reason() == null ? "" : f.reason()).build();
             case PaymentEvent.PaymentCaptured c -> PaymentCaptured.newBuilder()
-                    .setPaymentId(c.paymentId()).setOrderId(c.orderId()).setAmount(money(c.amount()))
+                    .setPaymentId(String.valueOf(c.paymentId())).setOrderId(c.orderId()).setAmount(money(c.amount()))
                     .setProvider(nullToEmpty(c.provider())).setMethod(nullToEmpty(c.method()))
                     .setCustomerId(nullToEmpty(c.customerId())).setProviderRef(nullToEmpty(c.providerRef())).build();
             case PaymentEvent.PaymentRefunded r -> PaymentRefunded.newBuilder()
-                    .setPaymentId(r.paymentId()).setOrderId(r.orderId()).setAmount(money(r.amount()))
+                    .setPaymentId(String.valueOf(r.paymentId())).setOrderId(r.orderId()).setAmount(money(r.amount()))
                     .setRefundId(nullToEmpty(r.refundId())).setReason(nullToEmpty(r.reason()))
                     .setProvider(nullToEmpty(r.provider())).setFullyRefunded(r.fullyRefunded())
                     .setProviderRef(nullToEmpty(r.providerRef())).build();

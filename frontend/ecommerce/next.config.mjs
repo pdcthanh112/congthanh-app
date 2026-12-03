@@ -1,4 +1,4 @@
-import { withSentryConfig } from '@sentry/nextjs';
+import { withSentryConfig } from '@sentry/nextjs/config';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 const withNextIntl = createNextIntlPlugin();
@@ -6,8 +6,11 @@ const withNextIntl = createNextIntlPlugin();
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
+  // Thư mục cha frontend/ có package-lock.json riêng: chỉ rõ gốc để Turbopack và standalone không lấy nhầm.
+  turbopack: { root: import.meta.dirname },
+  outputFileTracingRoot: import.meta.dirname,
   reactStrictMode: true,
-  // "/" do middleware next-intl chuyển sang "/<locale>", rồi app/[locale]/page.tsx chuyển tiếp tới /home
+  // "/" do proxy next-intl chuyển sang "/<locale>", rồi app/[locale]/page.tsx chuyển tiếp tới /home
   // (redirect tạm thời, không cache vĩnh viễn trong trình duyệt như redirect permanent cũ).
   logging: {
     fetches: {
@@ -32,8 +35,9 @@ export default withSentryConfig(withNextIntl(nextConfig), {
   // Chỉ in log upload source map trên CI.
   silent: !process.env.CI,
   widenClientFileUpload: true,
-  // Gửi sự kiện Sentry qua /monitoring (cùng origin) để tránh bị ad-blocker chặn; middleware đã loại trừ route này.
+  // Gửi sự kiện Sentry qua /monitoring (cùng origin) để tránh bị ad-blocker chặn; proxy đã loại trừ route này.
   tunnelRoute: '/monitoring',
-  disableLogger: true,
-  automaticVercelMonitors: true,
+  // Bỏ log debug của SDK khỏi bundle (chạy cho cả Turbopack lẫn webpack).
+  bundleSizeOptimizations: { excludeDebugStatements: true },
+  webpack: { automaticVercelMonitors: true },
 });

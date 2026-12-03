@@ -3,17 +3,14 @@ import type { ReadRepositories } from "../../../application/ports.js";
 import type { BrandProps } from "../../../domain/brand.js";
 import type { Category } from "../../../domain/category.js";
 import type { TagProps } from "../../../domain/tag.js";
-import { type BrandModel, type CategoryModel, CategoryStatusGql, type TagModel, TagStatusGql } from "./types.js";
+import type { BrandModel, CategoryModel, TagModel } from "./types.js";
 
-export const toCategoryModel = (c: Category): CategoryModel => {
-  const s = c.snapshot();
-  return { ...s, status: s.status === "ACTIVE" ? CategoryStatusGql.ACTIVE : CategoryStatusGql.INACTIVE };
-};
+export const toCategoryModel = (c: Category): CategoryModel => ({ ...c.snapshot() });
 export const toBrandModel = (b: BrandProps): BrandModel => ({ ...b });
 export const toTagModel = (t: TagProps): TagModel => ({
   id: t.id,
   name: t.name,
-  status: t.status === "ACTIVE" ? TagStatusGql.ACTIVE : TagStatusGql.INACTIVE,
+  status: t.status,
 });
 
 export interface Loaders {

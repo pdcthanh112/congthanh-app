@@ -1,5 +1,5 @@
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
+import { ImageCustom } from '@/components/custom';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui';
 import { Supplier } from '@/models/types';
 
@@ -10,7 +10,7 @@ export default function SupplierInfo({ supplier }: { supplier: Supplier }) {
     <section className="mx-auto my-6 w-full max-w-6xl px-4">
       <div className="relative h-40 w-full overflow-hidden rounded-lg bg-muted sm:h-56">
         {supplier.background && (
-          <Image src={supplier.background} alt="" fill priority sizes="100vw" className="object-cover opacity-90" />
+          <ImageCustom src={supplier.background} alt="" fill priority sizes="100vw" className="object-cover opacity-90" />
         )}
         <div className="absolute inset-0 flex items-end gap-3 bg-gradient-to-t from-black/60 to-transparent p-4 text-white">
           <Avatar className="h-16 w-16 sm:h-20 sm:w-20">

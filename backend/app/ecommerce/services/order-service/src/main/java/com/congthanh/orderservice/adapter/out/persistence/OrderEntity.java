@@ -1,7 +1,5 @@
 package com.congthanh.orderservice.adapter.out.persistence;
 
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.CascadeType;
@@ -19,14 +17,12 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Bản ghi JPA, chỉ adapter persistence biết tới; domain {@code Order} không có annotation nào. */
 @Entity
 @Table(name = "orders")
 public class OrderEntity {
 
-    @JdbcTypeCode(SqlTypes.BIGINT) // Snowflake: cột BIGINT, code giữ String
     @Id
-    String id;
+    Long id;
 
     @Column(nullable = false, unique = true)
     String orderCode;
@@ -63,7 +59,7 @@ public class OrderEntity {
     String paymentToken;
     String returnUrl;
     String clientIp;
-    java.math.BigDecimal storeCredit;
+    BigDecimal storeCredit;
     long loyaltyPoints;
     String reservationId;
     String paymentId;

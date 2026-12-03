@@ -27,7 +27,7 @@ class ProductTest {
         assertThat(p.status()).isEqualTo(ProductStatus.INACTIVE);
         assertThat(p.thumbnailId()).isEqualTo(1L);
         assertThat(p.categories()).extracting(CategoryAssignment::categoryId).containsExactly("c1", "c2");
-        assertThat(p.pullEvents()).containsExactly(new ProductEvent.ProductChanged("p1"));
+        assertThat(p.pullEvents()).containsExactly(new ProductEvent.ProductChanged(1L));
         assertThat(p.pullEvents()).isEmpty();
     }
 
@@ -42,7 +42,7 @@ class ProductTest {
 
     @Test
     void activationNeedsPriceOrSellableVariant() {
-        Product noPrice = Product.create(new Product.Draft("p2", "Free", "free", null, null, null, null, null, null, false,
+        Product noPrice = Product.create(new Product.Draft(2L, "Free", "free", null, null, null, null, null, null, false,
                 List.of("c1"), List.of(), null, null));
         assertThatThrownBy(() -> noPrice.activate(false)).isInstanceOf(BadRequestException.class);
 
@@ -60,22 +60,22 @@ class ProductTest {
         assertThat(parent.declareOptionValue(5L, "black", ids::incrementAndGet)).isEqualTo(black);
         parent.pullEvents();
 
-        Product v = parent.createVariant(variant("v1", "SKU-1"), List.of(black, m), Set.of());
+        Product v = parent.createVariant(variant(101L, "SKU-1"), List.of(black, m), Set.of());
 
-        assertThat(v.parentId()).isEqualTo("p1");
+        assertThat(v.parentId()).isEqualTo(1L);
         assertThat(v.name()).isEqualTo("Shirt Black M");
         assertThat(v.variantKey()).isEqualTo(Product.variantKey(List.of(m, black)));
         assertThat(v.selections()).extracting(OptionSelection::optionId).containsExactly(5L, 6L);
         assertThat(parent.hasVariant()).isTrue();
-        assertThat(parent.pullEvents()).containsExactly(new ProductEvent.ProductChanged("p1"));
+        assertThat(parent.pullEvents()).containsExactly(new ProductEvent.ProductChanged(1L));
 
-        assertThatThrownBy(() -> parent.createVariant(variant("v2", "SKU-2"), List.of(black), Set.of(5L, 6L)))
+        assertThatThrownBy(() -> parent.createVariant(variant(102L, "SKU-2"), List.of(black), Set.of(5L, 6L)))
                 .isInstanceOf(BadRequestException.class).hasMessageContaining("same options");
-        assertThatThrownBy(() -> parent.createVariant(variant("v3", "SKU-3"), List.of(black, black), Set.of()))
+        assertThatThrownBy(() -> parent.createVariant(variant(103L, "SKU-3"), List.of(black, black), Set.of()))
                 .isInstanceOf(BadRequestException.class).hasMessageContaining("only once");
-        assertThatThrownBy(() -> v.createVariant(variant("v4", "SKU-4"), List.of(black), Set.of()))
+        assertThatThrownBy(() -> v.createVariant(variant(104L, "SKU-4"), List.of(black), Set.of()))
                 .isInstanceOf(BadRequestException.class);
-        assertThatThrownBy(() -> parent.createVariant(variant("v5", "SKU-5"),
+        assertThatThrownBy(() -> parent.createVariant(variant(105L, "SKU-5"),
                 List.of(new OptionValue(999L, 5L, "Pink", 9)), Set.of()))
                 .isInstanceOf(BadRequestException.class).hasMessageContaining("not declared");
     }
@@ -108,7 +108,7 @@ class ProductTest {
 
         p.delete();
 
-        assertThat(p.pullEvents()).containsExactly(new ProductEvent.ProductDeleted("p1"));
+        assertThat(p.pullEvents()).containsExactly(new ProductEvent.ProductDeleted(1L));
         assertThatThrownBy(() -> p.rename("Again")).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(p::delete).isInstanceOf(NotFoundException.class);
     }
@@ -204,7 +204,7 @@ class ProductTest {
     void onlyParentProductsCarrySpecifications() {
         Product parent = shirt();
         OptionValue black = parent.declareOptionValue(5L, "Black", ids::incrementAndGet);
-        Product variant = parent.createVariant(variant("v1", "SKU-1"), List.of(black), Set.of());
+        Product variant = parent.createVariant(variant(101L, "SKU-1"), List.of(black), Set.of());
         Specifications specs = Specifications.of(List.of(new Specifications.Group(null,
                 List.of(new Specifications.Item("Xuất xứ", "Việt Nam")))));
 
@@ -225,7 +225,7 @@ class ProductTest {
         Product parent = shirt();
         OptionValue black = parent.declareOptionValue(5L, "Black", ids::incrementAndGet);
 
-        Product v = parent.createVariant(variant("v1", "SKU-1"), List.of(black), Set.of());
+        Product v = parent.createVariant(variant(101L, "SKU-1"), List.of(black), Set.of());
 
         assertThat(parent.isOwnedBy("seller-1")).isTrue();
         assertThat(parent.isOwnedBy("seller-2")).isFalse();
@@ -236,16 +236,16 @@ class ProductTest {
     }
 
     private Product shirt() {
-        return Product.create(new Product.Draft("p1", "Shirt", "shirt", "SKU-P1", null, new Money(new BigDecimal("10"), "USD"),
+        return Product.create(new Product.Draft(1L, "Shirt", "shirt", "SKU-P1", null, new Money(new BigDecimal("10"), "USD"),
                 null, null, null, false, List.of("c1", "c2", "c1"),
                 List.of(new ProductImage(1L, "a.jpg", 1), new ProductImage(2L, "b.jpg", 2)), null, "seller-1"));
     }
 
     private static Product.Draft draft(String slug, List<String> categories) {
-        return new Product.Draft("p9", "X", slug, null, null, null, null, null, null, false, categories, List.of(), null, null);
+        return new Product.Draft(9L, "X", slug, null, null, null, null, null, null, false, categories, List.of(), null, null);
     }
 
-    private static Product.VariantDraft variant(String id, String sku) {
+    private static Product.VariantDraft variant(Long id, String sku) {
         return new Product.VariantDraft(id, null, sku, null, new Money(BigDecimal.TEN, "USD"), null);
     }
 }

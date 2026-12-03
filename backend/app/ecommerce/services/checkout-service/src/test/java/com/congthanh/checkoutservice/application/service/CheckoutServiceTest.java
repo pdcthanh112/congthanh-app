@@ -6,6 +6,7 @@ import com.congthanh.checkoutservice.application.port.in.CheckoutUseCase.OpenCom
 import com.congthanh.checkoutservice.application.port.in.CheckoutUseCase.Outcome;
 import com.congthanh.checkoutservice.application.port.in.CheckoutUseCase.PlaceCommand;
 import com.congthanh.checkoutservice.application.port.in.CheckoutUseCase.UpdateCommand;
+import com.congthanh.checkoutservice.application.port.in.SubscriptionOrders;
 import com.congthanh.checkoutservice.application.port.out.Catalog;
 import com.congthanh.checkoutservice.application.port.out.CheckoutWorkflows;
 import com.congthanh.checkoutservice.application.port.out.FraudCheck;
@@ -141,6 +142,21 @@ class CheckoutServiceTest {
         assertThat(t.tax()).isEqualTo(Money.of("32.5", "USD"));      
         assertThat(t.total()).isEqualTo(Money.of("387.5", "USD"));
         assertThat(s.shippingAddress().country()).isEqualTo("US");
+    }
+
+    @Test
+    void subscriptionOrderUsesGeneratedIdAndIsIdempotentPerKey() {
+        service.setCustomers((customerId, addressId) -> NYC);
+        var cmd = new SubscriptionOrders.Command("renew-1", "sub-1", "c-1", List.of(new Item("p-1", 1)), "addr-1",
+                "pm_1", "USD", null);
+
+        var first = service.place(cmd);
+        var again = service.place(cmd);
+
+        // Id đơn lấy từ port Ids (Snowflake), không suy ra UUID từ khoá: orders.id là BIGINT.
+        assertThat(first.orderId()).startsWith("id-");
+        assertThat(again.orderId()).isEqualTo(first.orderId());
+        assertThat(placed).containsExactly(first.orderId());
     }
 
     @Test

@@ -76,7 +76,9 @@
     "subcategory": "subcategoría",
     "Subcategory": "Subcategoría",
     "enter_your_field": "${label} Ingresa tu ${field}",
-    "field_is_require": "${feild} es obligatorio"
+    "field_is_require": "${feild} es obligatorio",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar"
   },
   "manage": {
     "profile": "Perfil",

@@ -19,7 +19,7 @@ class PaymentTest {
     private static final Instant NOW = Instant.parse("2026-11-09T00:00:00Z");
 
     private static Payment payment() {
-        return Payment.initiate("pay-1", "o-1", "c-1", new Money(new BigDecimal("89.99"), "USD"),
+        return Payment.initiate(1L, "o-1", "c-1", new Money(new BigDecimal("89.99"), "USD"),
                 PaymentMethod.CARD, "stripe", NOW);
     }
 
@@ -44,14 +44,14 @@ class PaymentTest {
 
     @Test
     void installmentAuthorizationKeepsCaptureDeadlineAndMethodInEvent() {
-        Payment p = Payment.initiate("pay-2", "o-2", "c-1", new Money(new BigDecimal("250.00"), "USD"),
+        Payment p = Payment.initiate(2L, "o-2", "c-1", new Money(new BigDecimal("250.00"), "USD"),
                 PaymentMethod.AFFIRM, "stripe", NOW);
         p.actionRequired("pi_2", "https://affirm/checkout", NOW);
         p.authorized("pi_2", NOW, NOW.plusSeconds(30 * 86400));
 
         assertThat(p.authorizationExpiresAt()).isEqualTo(NOW.plusSeconds(30 * 86400));
         assertThat(p.pullEvents()).singleElement().isEqualTo(new PaymentEvent.PaymentAuthorized(
-                "pay-2", "o-2", new Money(new BigDecimal("250.00"), "USD"), "stripe", "AFFIRM"));
+                2L, "o-2", new Money(new BigDecimal("250.00"), "USD"), "stripe", "AFFIRM"));
     }
 
     @Test
@@ -104,7 +104,7 @@ class PaymentTest {
 
         p.partiallyRefunded("ret-2", new Money(new BigDecimal("59.99"), "USD"), "return", NOW);
         assertThat(p.status()).isEqualTo(PaymentStatus.REFUNDED);
-        assertThat(p.pullEvents()).hasSize(2).last().isEqualTo(new PaymentEvent.PaymentRefunded("pay-1", "o-1",
+        assertThat(p.pullEvents()).hasSize(2).last().isEqualTo(new PaymentEvent.PaymentRefunded(1L, "o-1",
                 new Money(new BigDecimal("59.99"), "USD"), "ret-2", "return", "stripe", true, "pi_1"));
     }
 

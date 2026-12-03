@@ -6,20 +6,15 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serial;
-import java.io.Serializable;
 import java.util.List;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ProductAttributeDTO implements Serializable {
+public class ProductAttributeDTO {
 
-    @Serial
-    private static final long serialVersionUID = 2L;
-
-    private Long id;
+    private String id;
 
     private String code;
 
@@ -35,7 +30,7 @@ public class ProductAttributeDTO implements Serializable {
 
     private int displayOrder;
 
-    private Long groupId;
+    private String groupId;
 
     private List<String> options;
 }

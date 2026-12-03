@@ -1,12 +1,13 @@
 'use client';
 
+import { ButtonCustom, InputCustom, SelectCustom } from '@/components/custom';
+import { Checkbox, Form, FormControl, FormField, FormItem, FormLabel } from '@/components/ui';
+import type { AddressInput, AddressLabel, ShippingAddress } from '@/graphql/types';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import React from 'react';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useTranslations } from 'next-intl';
-import { Button, Checkbox, Form, FormControl, FormField, FormItem, FormLabel, FormMessage, Input } from '@/components/ui';
-import type { AddressInput, AddressLabel, ShippingAddress } from '@/graphql/types';
 
 const LABELS: AddressLabel[] = ['HOME', 'OFFICE', 'OTHER'];
 
@@ -41,7 +42,6 @@ type Props = {
 
 const blankToNull = (v: string) => (v ? v : null);
 
-/** Form thêm/sửa địa chỉ giao hàng, ánh xạ thẳng sang AddressInput của GraphQL. */
 export default function AddressForm({ initial, submitting, onSubmit, onCancel }: Props) {
   const t = useTranslations('address');
   const form = useForm<Values>({
@@ -76,19 +76,19 @@ export default function AddressForm({ initial, submitting, onSubmit, onCancel }:
       v.makeDefault
     );
 
-  const text = (name: Exclude<keyof Values, 'label' | 'makeDefault'>, label: string, className = 'sm:col-span-6', inputProps: React.ComponentProps<'input'> = {}) => (
-    <FormField
-      control={form.control}
-      name={name}
-      render={({ field }) => (
-        <FormItem className={className}>
-          <FormLabel>{label}</FormLabel>
-          <FormControl>
-            <Input {...field} {...inputProps} />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
-      )}
+  const { errors } = form.formState;
+  const text = (
+    name: Exclude<keyof Values, 'label' | 'makeDefault'>,
+    label: string,
+    className = 'sm:col-span-6',
+    inputProps: React.ComponentProps<'input'> = {}
+  ) => (
+    <InputCustom
+      label={label}
+      wrapperClassName={className}
+      error={errors[name]?.message}
+      {...inputProps}
+      {...form.register(name)}
     />
   );
 
@@ -103,26 +103,11 @@ export default function AddressForm({ initial, submitting, onSubmit, onCancel }:
         {text('provinceCode', t('province'), 'sm:col-span-4')}
         {text('postalCode', t('postal_code'), 'sm:col-span-6', { autoComplete: 'postal-code' })}
         {text('countryCode', t('country'), 'sm:col-span-6', { autoComplete: 'country', maxLength: 2 })}
-        <FormField
-          control={form.control}
-          name="label"
-          render={({ field }) => (
-            <FormItem className="sm:col-span-6">
-              <FormLabel>{t('label')}</FormLabel>
-              <FormControl>
-                <select
-                  {...field}
-                  className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm"
-                >
-                  {LABELS.map((l) => (
-                    <option key={l} value={l}>
-                      {t(`label_${l.toLowerCase()}`)}
-                    </option>
-                  ))}
-                </select>
-              </FormControl>
-            </FormItem>
-          )}
+        <SelectCustom
+          label={t('label')}
+          wrapperClassName="sm:col-span-6"
+          options={LABELS.map((l) => ({ value: l, label: t(`label_${l.toLowerCase()}`) }))}
+          {...form.register('label')}
         />
         <FormField
           control={form.control}
@@ -137,12 +122,12 @@ export default function AddressForm({ initial, submitting, onSubmit, onCancel }:
           )}
         />
         <div className="sm:col-span-12 flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={onCancel}>
+          <ButtonCustom variant="outline" onClick={onCancel}>
             {t('cancel')}
-          </Button>
-          <Button type="submit" disabled={submitting}>
+          </ButtonCustom>
+          <ButtonCustom type="submit" loading={submitting}>
             {t('confirm')}
-          </Button>
+          </ButtonCustom>
         </div>
       </form>
     </Form>

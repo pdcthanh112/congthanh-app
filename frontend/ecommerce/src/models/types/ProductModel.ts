@@ -1,3 +1,5 @@
+import type { ProductSort } from '@/graphql/types';
+
 export type Product = {
   id: string;
   name: string;
@@ -18,7 +20,6 @@ export type Product = {
     keywords: string;
     description: string;
   };
-  // Có khi lấy qua GraphQL (supergraph storefront): giá, đánh giá, tồn kho đã ghép sẵn.
   price?: Money;
   originalPrice?: Money;
   discountPercent?: number;
@@ -76,7 +77,7 @@ export type ProductVariantAttribute = {
     {
       id: number;
       value: string;
-    }
+    },
   ];
 };
 
@@ -115,4 +116,6 @@ export type ProductFilter = {
   rating?: number;
   startPrice?: number;
   endPrice?: number;
+  currency?: string;
+  sort?: ProductSort;
 };

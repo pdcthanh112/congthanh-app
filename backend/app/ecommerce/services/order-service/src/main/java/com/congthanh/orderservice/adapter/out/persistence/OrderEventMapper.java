@@ -12,7 +12,6 @@ import com.google.protobuf.Message;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/** Event miền → protobuf trong api/proto/ecommerce/order/v1/order_events.proto (hợp đồng công khai). */
 final class OrderEventMapper {
 
     private OrderEventMapper() {
@@ -21,7 +20,7 @@ final class OrderEventMapper {
     static Message toProto(OrderEvent event) {
         return switch (event) {
             case OrderEvent.OrderPlaced e -> OrderPlaced.newBuilder()
-                    .setOrderId(e.orderId())
+                    .setOrderId(String.valueOf(e.orderId()))
                     .setCustomerId(e.customerId())
                     .addAllLines(e.lines().stream().map(l -> OrderLine.newBuilder()
                             .setProductId(l.productId())
@@ -34,7 +33,7 @@ final class OrderEventMapper {
                     .build();
             case OrderEvent.OrderConfirmed e -> {
                 OrderConfirmed.Builder b = OrderConfirmed.newBuilder()
-                        .setOrderId(e.orderId())
+                        .setOrderId(String.valueOf(e.orderId()))
                         .setPaymentId(nullToEmpty(e.paymentId()))
                         .setCustomerId(nullToEmpty(e.customerId()));
                 if (e.total() != null) {
@@ -43,14 +42,13 @@ final class OrderEventMapper {
                 yield b.build();
             }
             case OrderEvent.OrderCancelled e -> OrderCancelled.newBuilder()
-                    .setOrderId(e.orderId())
+                    .setOrderId(String.valueOf(e.orderId()))
                     .setReason(nullToEmpty(e.reason()))
                     .setReservationId(nullToEmpty(e.reservationId()))
                     .build();
         };
     }
 
-    /** google.type.Money style: units + nanos cùng dấu. */
     static Money money(com.congthanh.orderservice.domain.model.Money m) {
         BigDecimal amount = m.amount().setScale(9, RoundingMode.HALF_EVEN);
         BigDecimal units = amount.setScale(0, RoundingMode.DOWN);
@@ -58,7 +56,6 @@ final class OrderEventMapper {
         return Money.newBuilder().setCurrencyCode(m.currency()).setUnits(units.longValueExact()).setNanos(nanos).build();
     }
 
-    /** shipping-service tạo vận đơn và fraud-service nhận diện địa chỉ từ đây; country là mã ISO 3166-1 alpha-2. */
     static ShippingAddress address(com.congthanh.orderservice.domain.model.Address a) {
         if (a == null) {
             return ShippingAddress.getDefaultInstance();

@@ -39,17 +39,17 @@ class ProductReadModelServiceTest {
 
     @Test
     void refreshReadsOneRepeatableReadSnapshotAndBuildsFullDocument() {
-        var red = snapshot("p1-red", null, "p1", ProductStatus.ACTIVE, List.of(),
+        var red = snapshot(11L, null, 1L, ProductStatus.ACTIVE, List.of(),
                 List.of(new ProductSnapshot.Option(5L, "Màu", 7L, "Đỏ", 1, 1)), List.of());
-        var gone = snapshot("p1-old", null, "p1", ProductStatus.INACTIVE, List.of(),
+        var gone = snapshot(12L, null, 1L, ProductStatus.INACTIVE, List.of(),
                 List.of(new ProductSnapshot.Option(5L, "Màu", 8L, "Xanh", 2, 1)), List.of());
-        snapshots.put(snapshot("p1", "shirt", null, ProductStatus.ACTIVE,
+        snapshots.put(snapshot(1L, "shirt", null, ProductStatus.ACTIVE,
                 List.of(new ProductSnapshot.Image(11L, "b.jpg", 2), new ProductSnapshot.Image(10L, "a.jpg", 1)),
                 List.of(), List.of(red, gone)), 11L, List.of("c1", "c2"));
         catalog.categories.put("c1", new CategoryCatalog.CategoryRef("c1", "Nam", "nam"));
         catalog.categories.put("c2", new CategoryCatalog.CategoryRef("c2", "Áo", "ao"));
 
-        service.refresh("p1");
+        service.refresh(1L);
 
         assertThat(tx.definitions).singleElement().satisfies(d -> {
             assertThat(d.getIsolationLevel()).isEqualTo(TransactionDefinition.ISOLATION_REPEATABLE_READ);
@@ -63,7 +63,7 @@ class ProductReadModelServiceTest {
                 new ProductDocument.Category("c2", "Áo", "ao"));
         // Chỉ variant đang bán; bộ chọn option chỉ gồm giá trị của variant đang bán.
         assertThat(d.getVariants()).singleElement().satisfies(v -> {
-            assertThat(v.id()).isEqualTo("p1-red");
+            assertThat(v.id()).isEqualTo("11");
             assertThat(v.options()).containsExactly(new ProductDocument.VariantOption(5L, "Màu", 7L, "Đỏ"));
         });
         assertThat(d.getOptionGroups()).containsExactly(new ProductDocument.OptionGroup(5L, "Màu",
@@ -73,29 +73,29 @@ class ProductReadModelServiceTest {
 
     @Test
     void refreshingAVariantAlsoRefreshesItsParent() {
-        snapshots.put(snapshot("p1", "shirt", null, ProductStatus.ACTIVE, List.of(), List.of(), List.of()));
-        snapshots.put(snapshot("p1-red", null, "p1", ProductStatus.ACTIVE, List.of(), List.of(), List.of()));
+        snapshots.put(snapshot(1L, "shirt", null, ProductStatus.ACTIVE, List.of(), List.of(), List.of()));
+        snapshots.put(snapshot(11L, null, 1L, ProductStatus.ACTIVE, List.of(), List.of(), List.of()));
 
-        service.refresh("p1-red");
+        service.refresh(11L);
 
-        assertThat(store.upserts).extracting(ProductDocument::getId).containsExactly("p1-red", "p1");
+        assertThat(store.upserts).extracting(ProductDocument::getId).containsExactly("11", "1");
     }
 
     @Test
     void productGoneFromPostgresIsRemovedFromReadModel() {
-        service.refresh("p9");
+        service.refresh(9L);
 
-        assertThat(store.deleted).containsExactly("p9");
+        assertThat(store.deleted).containsExactly("9");
         assertThat(store.upserts).isEmpty();
     }
 
     @Test
     void readFallsBackToPostgresWithoutWritingWhenDocumentMissing() {
-        snapshots.put(snapshot("p1", "shirt", null, ProductStatus.ACTIVE, List.of(), List.of(), List.of()));
+        snapshots.put(snapshot(1L, "shirt", null, ProductStatus.ACTIVE, List.of(), List.of(), List.of()));
 
         ProductDocument d = service.getBySlug("shirt");
 
-        assertThat(d.getId()).isEqualTo("p1");
+        assertThat(d.getId()).isEqualTo("1");
         assertThat(store.upserts).isEmpty();
     }
 
@@ -111,8 +111,8 @@ class ProductReadModelServiceTest {
 
     @Test
     void rebuildPagesThroughIdsAndCountsFailures() {
-        snapshots.put(snapshot("a", "a", null, ProductStatus.ACTIVE, List.of(), List.of(), List.of()));
-        snapshots.failing.add("b");
+        snapshots.put(snapshot(21L, "a", null, ProductStatus.ACTIVE, List.of(), List.of(), List.of()));
+        snapshots.failing.add(22L);
 
         var result = service.rebuildAll();
 
@@ -121,18 +121,18 @@ class ProductReadModelServiceTest {
         assertThat(catalog.calls).isZero();
     }
 
-    private static ProductSnapshot snapshot(String id, String slug, String parentId, ProductStatus status,
+    private static ProductSnapshot snapshot(Long id, String slug, Long parentId, ProductStatus status,
                                             List<ProductSnapshot.Image> images, List<ProductSnapshot.Option> options,
                                             List<ProductSnapshot> variants) {
-        return new ProductSnapshot(id, parentId, id, slug, null, null, null, status, false, !variants.isEmpty(), null, null,
+        return new ProductSnapshot(id, parentId, String.valueOf(id), slug, null, null, null, status, false, !variants.isEmpty(), null, null,
                 new BigDecimal("10.00"), "USD", null, images, List.of(), List.of(), options, variants, null);
     }
 
     /** Bản chụp đọc từ "Postgres" giả; id được ghi theo thứ tự thêm để rebuild quét theo lô. */
     static final class FakeSnapshots implements ProductSnapshots {
-        final Map<String, ProductSnapshot> byId = new HashMap<>();
-        final List<String> ids = new ArrayList<>();
-        final List<String> failing = new ArrayList<>();
+        final Map<Long, ProductSnapshot> byId = new HashMap<>();
+        final List<Long> ids = new ArrayList<>();
+        final List<Long> failing = new ArrayList<>();
         private long clock = 0;
 
         void put(ProductSnapshot s) {
@@ -153,7 +153,7 @@ class ProductReadModelServiceTest {
         }
 
         @Override
-        public Optional<ProductSnapshot> byId(String id) {
+        public Optional<ProductSnapshot> byId(Long id) {
             if (failing.contains(id)) {
                 throw new IllegalStateException("boom");
             }
@@ -175,20 +175,20 @@ class ProductReadModelServiceTest {
         }
 
         @Override
-        public List<String> idsAfter(String after, int limit) {
-            List<String> all = new ArrayList<>(snapshots.ids);
+        public List<Long> idsAfter(Long after, int limit) {
+            List<Long> all = new ArrayList<>(snapshots.ids);
             all.addAll(snapshots.failing);
-            int from = "0".equals(after) ? 0 : all.indexOf(after) + 1;
+            int from = after == 0L ? 0 : all.indexOf(after) + 1;
             return all.subList(from, Math.min(all.size(), from + limit));
         }
 
         @Override
-        public Optional<Product> findById(String id) {
+        public Optional<Product> findById(Long id) {
             throw new UnsupportedOperationException();
         }
 
         @Override
-        public List<Product> findVariants(String parentId) {
+        public List<Product> findVariants(Long parentId) {
             throw new UnsupportedOperationException();
         }
 
@@ -198,27 +198,27 @@ class ProductReadModelServiceTest {
         }
 
         @Override
-        public boolean existsSkuOnOther(String sku, String productId) {
+        public boolean existsSkuOnOther(String sku, Long productId) {
             throw new UnsupportedOperationException();
         }
 
         @Override
-        public boolean existsSlugOnOther(String slug, String productId) {
+        public boolean existsSlugOnOther(String slug, Long productId) {
             throw new UnsupportedOperationException();
         }
 
         @Override
-        public boolean existsGtinOnOther(String gtin, String productId) {
+        public boolean existsGtinOnOther(String gtin, Long productId) {
             throw new UnsupportedOperationException();
         }
 
         @Override
-        public boolean existsLiveVariantKey(String parentId, String variantKey) {
+        public boolean existsLiveVariantKey(Long parentId, String variantKey) {
             throw new UnsupportedOperationException();
         }
 
         @Override
-        public void republish(String productId) {
+        public void republish(Long productId) {
             throw new UnsupportedOperationException();
         }
     }

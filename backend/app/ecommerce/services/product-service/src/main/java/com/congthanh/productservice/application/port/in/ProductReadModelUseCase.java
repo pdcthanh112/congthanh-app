@@ -8,11 +8,11 @@ import java.util.List;
 
 public interface ProductReadModelUseCase {
 
-    ProductDocument getById(String id);
+    ProductDocument getById(Long id);
 
     ProductDocument getBySlug(String slug);
 
-    void refresh(String productId);
+    void refresh(Long productId);
 
     void onPriceChanged(String productId, String priceList, BigDecimal amount, String currency, Instant at);
 

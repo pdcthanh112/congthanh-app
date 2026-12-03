@@ -19,37 +19,37 @@ public class CheckoutActivitiesImpl implements CheckoutActivities {
 
     @Override
     public void redeemPromotion(String orderId) {
-        run(() -> { steps.redeemPromotion(orderId); return null; });
+        run(() -> { steps.redeemPromotion(Long.parseLong(orderId)); return null; });
     }
 
     @Override
     public void cancelPromotionRedemption(String orderId, String reason) {
-        run(() -> { steps.cancelPromotionRedemption(orderId, reason); return null; });
+        run(() -> { steps.cancelPromotionRedemption(Long.parseLong(orderId), reason); return null; });
     }
 
     @Override
     public String reserveInventory(String orderId) {
-        return run(() -> steps.reserveInventory(orderId));
+        return run(() -> steps.reserveInventory(Long.parseLong(orderId)));
     }
 
     @Override
     public void releaseInventory(String orderId, String reason) {
-        run(() -> { steps.releaseInventory(orderId, reason); return null; });
+        run(() -> { steps.releaseInventory(Long.parseLong(orderId), reason); return null; });
     }
 
     @Override
     public void commitInventory(String orderId) {
-        run(() -> { steps.commitInventory(orderId); return null; });
+        run(() -> { steps.commitInventory(Long.parseLong(orderId)); return null; });
     }
 
     @Override
     public void confirmOrder(String orderId, String paymentId) {
-        run(() -> { steps.confirm(orderId, paymentId); return null; });
+        run(() -> { steps.confirm(Long.parseLong(orderId), paymentId); return null; });
     }
 
     @Override
     public void cancelOrder(String orderId, String reason) {
-        run(() -> { steps.cancel(orderId, reason); return null; });
+        run(() -> { steps.cancel(Long.parseLong(orderId), reason); return null; });
     }
 
     private static <T> T run(Supplier<T> step) {

@@ -1,27 +1,6 @@
-/**
- * LỚP CHUYỂN TIẾP, SẼ BỎ. Kế hoạch:
- *  1. Code mới dùng thẳng kiểu ở ./types qua src/api (đã làm: cart, address, notification, order, checkout).
- *  2. Còn dùng lớp này: productApi/categoryApi/wishlistApi/reviewApi (toProduct, toCategory, toReview...)
- *     và envelope ok()/paged() mà các trang danh sách đang đọc (`.data.responseList`, `.paginationInfo`).
- *  3. Khi chuyển nốt các trang đó sang kiểu GraphQL (ProductCard, Category, Review), xoá file này và models/types cũ.
- *
- * Chuyển kết quả GraphQL sang model cũ của UI (models/types) và envelope {data, message, statusCode},
- * để component hiện có chạy tiếp trong lúc chuyển dần sang dùng thẳng kiểu ở ./types.
- *
- * Lưu ý: model cũ khai báo id dạng number, còn GraphQL trả ID dạng chuỗi (UUID). legacyId() giữ nguyên giá trị
- * chuỗi lúc chạy (chỉ dùng làm key/tham số truyền lại cho API), các hàm ở src/api nhận cả string | number.
- */
-import type {
-  Cart,
-  Category,
-  Product,
-  Response,
-  ResponseWithPagination,
-} from '@/models/types';
-import type { Review, ReviewStatistic } from '@/models/types/Review';
+import type { Cart, Category, Product, Response, ResponseWithPagination } from '@/models/types';
 import type * as G from './types';
 
-/** ID chuỗi của GraphQL đặt vào trường id: number của model cũ (xem ghi chú đầu file). */
 const legacyId = (id: string) => id as unknown as number;
 
 export const ok = <T>(data: T, message = 'Success'): Response<T> => ({ data, message, statusCode: 200 });
@@ -100,26 +79,3 @@ export const toCategory = (c: G.Category): Category => ({
   description: c.description ?? '',
   children: c.children.map((x) => ({ ...x, description: '', children: [] })),
 });
-
-export const toReview = (r: G.Review, productId: string): Review => ({
-  id: legacyId(r.id),
-  content: r.content ?? '',
-  rating: r.rating,
-  customerId: r.authorName,
-  product: productId,
-  reviewMedia: r.mediaUrls.map((url, i) => ({ id: i, url })),
-  createdAt: new Date(r.createdAt),
-});
-
-export const toReviewStatistic = (s: G.RatingSummary, withMedia = 0): ReviewStatistic => ({
-  totalReview: s.count,
-  averageRating: s.average,
-  // stars[i] = số đánh giá (i+1) sao
-  reviewRating1Star: s.stars[0] ?? 0,
-  reviewRating2Star: s.stars[1] ?? 0,
-  reviewRating3Star: s.stars[2] ?? 0,
-  reviewRating4Star: s.stars[3] ?? 0,
-  reviewRating5Star: s.stars[4] ?? 0,
-  reviewWithMedia: withMedia,
-});
-

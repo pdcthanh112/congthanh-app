@@ -17,4 +17,12 @@ class ArchitectureTest {
                 .importPackages(BASE);
         HexagonalArchitecture.strict(BASE).forEach(rule -> rule.check(classes));
     }
+
+    @Test
+    void dtoIdsAreText() {
+        JavaClasses classes = new ClassFileImporter()
+                .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                .importPackages(BASE);
+        HexagonalArchitecture.idsAreTextIn(BASE + ".adapter.in.web..").check(classes);
+    }
 }

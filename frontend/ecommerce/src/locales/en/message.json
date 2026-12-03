@@ -69,7 +69,14 @@
     "next_page": "Next page",
     "banner": "Promotions",
     "go_to_slide": "Go to slide {index}",
-    "wishlist": "Wishlist"
+    "wishlist": "Wishlist",
+    "load_error": "We couldn't load this content.",
+    "retry": "Try again",
+    "page_error": "Something went wrong while loading this page.",
+    "not_found_title": "Page not found",
+    "not_found_description": "The page you are looking for doesn't exist or has been moved.",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
   },
   "manage": {
     "profile": "Profile",
@@ -84,7 +91,13 @@
     "profile_subtitle": "Manage your profile information to keep your account secure",
     "name": "Name",
     "phone": "Phone",
-    "dob": "Date of birth"
+    "dob": "Date of birth",
+    "notification_settings": "Notification settings",
+    "wallet": "Points & balance",
+    "return": "Returns",
+    "review": "My reviews",
+    "subscription": "Subscriptions",
+    "messages": "Messages"
   },
   "header": {
     "your_shopping": "Your shopping",
@@ -210,7 +223,15 @@
     "related_products": "Similar products",
     "choose_options": "Please select all product options",
     "stock_left": "{count} left in stock",
-    "sku": "SKU"
+    "sku": "SKU",
+    "sort_by": "Sort by",
+    "sort": {
+      "DEFAULT": "Default",
+      "RELEVANCE": "Relevance",
+      "NEWEST": "Newest",
+      "PRICE_ASC": "Price: low to high",
+      "PRICE_DESC": "Price: high to low"
+    }
   },
   "cart": {
     "your_cart": "Your cart",
@@ -358,10 +379,48 @@
     "mark_all_read": "Mark all as read",
     "unread_count": "{count} unread",
     "need_signin": "Sign in to see your notifications.",
-    "actions": "Notification actions"
+    "actions": "Notification actions",
+    "settings": {
+      "title": "Notification settings",
+      "table_caption": "Choose which notifications you receive on each channel",
+      "category": "Type",
+      "channel": {
+        "EMAIL": "Email",
+        "FCM": "Mobile app",
+        "IN_APP": "In app",
+        "SMS": "SMS",
+        "WEB_PUSH": "Browser"
+      },
+      "category_name": {
+        "INVENTORY": "Back in stock",
+        "MESSAGE": "Messages",
+        "ORDER": "Orders",
+        "PAYMENT": "Payments",
+        "PROMOTION": "Promotions",
+        "REVIEW": "Reviews",
+        "SYSTEM": "System",
+        "WISHLIST": "Wishlist"
+      },
+      "locked_hint": "Order and payment notifications in the app and by email can't be turned off.",
+      "quiet_hours": "Quiet hours",
+      "quiet_hours_enable": "Don't send notifications during quiet hours",
+      "from": "From",
+      "to": "to",
+      "save": "Save settings",
+      "saved": "Your notification settings have been saved.",
+      "push_title": "Browser notifications",
+      "push_description": "Get notified on this device even when the shop isn't open.",
+      "push_enable": "Turn on",
+      "push_disable": "Turn off",
+      "push_enabled": "Browser notifications are on.",
+      "push_denied": "Notifications are blocked in your browser settings."
+    }
   },
   "home": {
-    "recent_products": "Products for you"
+    "recent_products": "Products for you",
+    "categories": "Shop by category",
+    "trending": "Trending now",
+    "for_you": "Recommended for you"
   },
   "order": {
     "my_orders": "My orders",
@@ -404,6 +463,25 @@
         "delivery_too_long": "Delivery takes too long",
         "other": "Other"
       }
+    },
+    "write_review": "Write reviews",
+    "shipment": {
+      "title": "Shipment",
+      "load_error": "We couldn't load the shipment tracking.",
+      "carrier": "Carrier",
+      "tracking_number": "Tracking number",
+      "status_label": "Status",
+      "status": {
+        "PENDING": "Preparing shipment",
+        "LABEL_CREATED": "Label created",
+        "PICKED_UP": "Picked up",
+        "IN_TRANSIT": "In transit",
+        "OUT_FOR_DELIVERY": "Out for delivery",
+        "DELIVERED": "Delivered",
+        "FAILED": "Delivery failed",
+        "RETURNED": "Returned to sender",
+        "CANCELLED": "Cancelled"
+      }
     }
   },
   "supplier": {
@@ -427,5 +505,173 @@
     "tool_cart": "Updating your cart...",
     "tool_orders": "Checking your orders...",
     "disclaimer": "The AI assistant can make mistakes. Check prices and stock on the product page."
+  },
+  "review": {
+    "page_title": "My reviews",
+    "tab_pending": "To review",
+    "tab_mine": "My reviews",
+    "star_label": "{count, plural, one {# star} other {# stars}}",
+    "write": "Write a review",
+    "edit": "Edit",
+    "delete": "Delete",
+    "write_title": "Write a review",
+    "edit_title": "Edit your review",
+    "rating": "Your rating",
+    "title_label": "Title (optional)",
+    "content_label": "Your review",
+    "content_placeholder": "What did you like or dislike? How did you use the product?",
+    "cancel": "Cancel",
+    "submit": "Submit review",
+    "save": "Save",
+    "submitted": "Thanks! Your review has been submitted.",
+    "updated": "Your review has been updated.",
+    "deleted": "Your review has been deleted.",
+    "delete_confirm": "Delete this review?",
+    "validation": {
+      "rating": "Please choose a rating.",
+      "title_too_long": "The title is too long.",
+      "content_too_long": "The review is too long."
+    },
+    "verified_purchase": "Verified purchase",
+    "media_alt": "Review photo {index}",
+    "seller_reply": "Seller reply",
+    "helpful": "Helpful ({count})",
+    "out_of_5": "{value} out of 5",
+    "all": "All",
+    "with_media": "With photos/videos",
+    "sort_by": "Sort by",
+    "sort": {
+      "HELPFUL": "Most helpful",
+      "NEWEST": "Newest",
+      "RATING_HIGH": "Highest rating",
+      "RATING_LOW": "Lowest rating"
+    },
+    "empty": "No reviews yet.",
+    "pending_empty": "You have no products waiting for a review.",
+    "mine_empty": "You haven't written any reviews yet.",
+    "purchased_at": "Purchased on {date}",
+    "hidden": "This review is hidden from other shoppers. Reason: {reason}"
+  },
+  "message": {
+    "title": "Messages",
+    "conversations": "Conversations",
+    "select_conversation": "Select a conversation to start chatting.",
+    "support": "Customer support",
+    "seller": "Seller",
+    "empty": "No conversations yet",
+    "empty_hint": "Ask a seller about a product from its page, or contact support.",
+    "unread": "{count} unread",
+    "view_product": "View product",
+    "load_older": "Load older messages",
+    "compose": "Type a message",
+    "send": "Send",
+    "cancel": "Cancel",
+    "contact_seller": "Chat with seller",
+    "contact_support": "Contact support",
+    "first_message_hint": "Write your question; you can continue the conversation in Messages."
+  },
+  "return": {
+    "title": "Returns & refunds",
+    "request": "Request a return",
+    "request_title": "Request a return",
+    "request_description": "Choose the items you want to return and tell us why.",
+    "quantity": "Quantity",
+    "reason": "Reason",
+    "reasons": {
+      "DAMAGED": "Damaged or defective",
+      "WRONG_ITEM": "Wrong item received",
+      "NOT_AS_DESCRIBED": "Not as described",
+      "NO_LONGER_NEEDED": "No longer needed",
+      "OTHER": "Other"
+    },
+    "refund_method": "Refund to",
+    "refund_methods": {
+      "ORIGINAL_PAYMENT": "Original payment method",
+      "STORE_CREDIT": "Store credit"
+    },
+    "cancel": "Cancel",
+    "submit": "Submit request",
+    "submitted": "Your return request has been submitted.",
+    "cancelled": "Your return request has been cancelled.",
+    "cancel_request": "Cancel request",
+    "cancel_confirm": "Cancel this return request?",
+    "empty": "No return requests",
+    "empty_hint": "You can request a return from a delivered order.",
+    "created_at": "Requested {date}",
+    "item_count": "{count, plural, one {# item} other {# items}}",
+    "refund_amount": "Refund",
+    "status": {
+      "REQUESTED": "Awaiting review",
+      "APPROVED": "Approved, please send the items back",
+      "REJECTED": "Rejected",
+      "RECEIVED": "Items received",
+      "REFUND_PENDING": "Refund in progress",
+      "REFUNDED": "Refunded",
+      "REFUND_FAILED": "Refund failed",
+      "CANCELLED": "Cancelled"
+    }
+  },
+  "wallet": {
+    "title": "Points & balance",
+    "loyalty": "Reward points",
+    "tier": "Tier",
+    "tiers": {
+      "MEMBER": "Member",
+      "SILVER": "Silver",
+      "GOLD": "Gold"
+    },
+    "available_points": "Available points",
+    "pending_points": "Pending points",
+    "points_value": "Worth",
+    "expiring": "Expiring soon",
+    "expiring_line": "{points} points expire on {date}",
+    "balance": "Store credit & gift cards",
+    "no_balance": "You have no store credit or gift cards.",
+    "available": "Available",
+    "kind": {
+      "STORE_CREDIT": "Store credit",
+      "GIFT_CARD": "Gift card"
+    },
+    "account_status": {
+      "ACTIVE": "Active",
+      "FROZEN": "Frozen"
+    },
+    "show_history": "History",
+    "hide_history": "Hide history",
+    "no_history": "No transactions yet.",
+    "movement": {
+      "CREDIT": "Added",
+      "HOLD": "Held for an order",
+      "DEBIT": "Used",
+      "RELEASE": "Released"
+    }
+  },
+  "subscription": {
+    "title": "Subscriptions",
+    "empty": "No subscriptions",
+    "empty_hint": "Subscribe to products you buy regularly to have them delivered automatically.",
+    "every_days": "{count, plural, one {Every day} other {Every # days}}",
+    "next_delivery": "Next delivery: {date}",
+    "paused_until": "Paused until {date}",
+    "cancel_reason": "Cancelled: {reason}",
+    "cancel_confirm": "Cancel this subscription?",
+    "status": {
+      "ACTIVE": "Active",
+      "PAUSED": "Paused",
+      "PAST_DUE": "Payment overdue",
+      "CANCELLED": "Cancelled"
+    },
+    "actions": {
+      "skip": "Skip next delivery",
+      "pause": "Pause",
+      "resume": "Resume",
+      "cancel": "Cancel subscription"
+    },
+    "done": {
+      "skip": "The next delivery has been skipped.",
+      "pause": "Your subscription is paused.",
+      "resume": "Your subscription has resumed.",
+      "cancel": "Your subscription has been cancelled."
+    }
   }
 }

@@ -35,8 +35,8 @@ class ProductReadModelConsumer {
         EventEnvelope env = EventEnvelopes.parse(record.value());
         Instant at = instant(env.getOccurredAt());
 
-        EventEnvelopes.unpack(env, ProductUpserted.class).ifPresent(e -> readModel.refresh(e.getProductId()));
-        EventEnvelopes.unpack(env, ProductDeleted.class).ifPresent(e -> readModel.refresh(e.getProductId()));
+        EventEnvelopes.unpack(env, ProductUpserted.class).ifPresent(e -> readModel.refresh(Long.parseLong(e.getProductId())));
+        EventEnvelopes.unpack(env, ProductDeleted.class).ifPresent(e -> readModel.refresh(Long.parseLong(e.getProductId())));
 
         EventEnvelopes.unpack(env, PriceChanged.class).ifPresent(e -> readModel.onPriceChanged(e.getProductId(),
                 e.getPriceList(), amount(e.getNewPrice()), e.getNewPrice().getCurrencyCode(),

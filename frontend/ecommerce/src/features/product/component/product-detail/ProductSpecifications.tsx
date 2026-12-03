@@ -3,15 +3,7 @@ import { useTranslations } from 'next-intl';
 
 type Row = { name: string; value: string };
 
-/**
- * Ghép bảng thông số: trước là thuộc tính có cấu trúc (BFF đã sắp theo nhóm rồi thứ tự), gom các dòng liền nhau cùng
- * nhóm; sau là thông số tự do. Dòng tự do trùng tên một thuộc tính (không phân biệt hoa thường) bị bỏ vì thuộc tính
- * có cấu trúc là nguồn chính.
- */
-export function groupSpecifications(
-  attributes: readonly ProductAttribute[],
-  specifications: readonly ProductSpecificationGroup[] = []
-) {
+export function groupSpecifications(attributes: readonly ProductAttribute[], specifications: readonly ProductSpecificationGroup[] = []) {
   const groups: { group: string | null; rows: Row[] }[] = [];
   for (const a of attributes) {
     const last = groups.at(-1);
@@ -44,14 +36,14 @@ export default function ProductSpecifications({ attributes, specifications }: Pr
           <tbody key={`${group ?? ''}-${index}`} className="divide-y">
             {group && (
               <tr>
-                <th colSpan={2} scope="colgroup" className="pt-4 pb-2 text-left font-medium">
+                <th colSpan={2} scope="colgroup" className="pt-4 pb-2 text-start font-medium">
                   {group}
                 </th>
               </tr>
             )}
             {rows.map((item) => (
               <tr key={item.name}>
-                <th scope="row" className="text-left font-normal py-2 pr-4 w-1/3 text-gray-500">
+                <th scope="row" className="text-start font-normal py-2 pe-4 w-1/3 text-gray-500">
                   {item.name}
                 </th>
                 <td className="py-2">{item.value}</td>

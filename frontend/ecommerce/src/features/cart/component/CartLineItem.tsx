@@ -1,20 +1,19 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
-import { useTranslations } from 'next-intl';
-import { Trash2 } from 'lucide-react';
-import { toast } from 'react-toastify';
-import QuantitySelector from '@/components/quantity-selector';
 import ConfirmDialog from '@/components/common/ConfirmDialog';
-import { Link } from '@/i18n/routing';
-import type { CartLine } from '@/graphql/types';
+import { ImageCustom } from '@/components/custom';
+import QuantitySelector from '@/components/quantity-selector';
 import { useDeleteCartItem, useUpdateCartItem } from '@/features/cart/hooks';
+import type { CartLine } from '@/graphql/types';
 import useDebounce from '@/hooks/useDebounce';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
+import { Link } from '@/i18n/routing';
 import { IMAGE, PATH } from '@/utils/constants/path';
+import { Trash2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
 
-/** Một dòng trong trang giỏ hàng: ảnh, tên, đơn giá, số lượng (debounce 500ms), thành tiền, nút xoá. */
 export default function CartLineItem({ line }: { line: CartLine }) {
   const t = useTranslations();
   const errorMessage = useErrorMessage();
@@ -26,10 +25,7 @@ export default function CartLineItem({ line }: { line: CartLine }) {
 
   useEffect(() => {
     if (debouncedQuantity !== line.quantity) {
-      updateItem(
-        { itemId: line.id, quantity: debouncedQuantity },
-        { onError: (e) => toast.error(errorMessage(e)) }
-      );
+      updateItem({ itemId: line.id, quantity: debouncedQuantity }, { onError: (e) => toast.error(errorMessage(e)) });
     }
   }, [debouncedQuantity, line.quantity, line.id, updateItem, errorMessage]);
 
@@ -42,7 +38,13 @@ export default function CartLineItem({ line }: { line: CartLine }) {
   return (
     <div className="grid grid-cols-[4rem_1fr_auto] sm:grid-cols-[6rem_1fr_auto_auto_auto] gap-3 items-center py-3">
       <span className="relative w-16 h-16 sm:w-24 sm:h-24 border border-gray-200 rounded">
-        <Image src={line.product?.thumbnail || IMAGE.defaultImage} alt="" fill sizes="96px" className="object-cover rounded" />
+        <ImageCustom
+          src={line.product?.thumbnail || IMAGE.defaultImage}
+          alt=""
+          fill
+          sizes="96px"
+          className="object-cover rounded"
+        />
       </span>
       <div className="min-w-0">
         {line.product?.slug ? (
@@ -66,7 +68,7 @@ export default function CartLineItem({ line }: { line: CartLine }) {
       <div className="col-start-2 sm:col-start-auto">
         <QuantitySelector initialValue={quantity} min={1} onChange={setQuantity} />
       </div>
-      <span className="font-medium text-right hidden sm:block">{line.lineTotal?.formatted}</span>
+      <span className="font-medium text-end hidden sm:block">{line.lineTotal?.formatted}</span>
       <ConfirmDialog title={t('cart.remove_item_confirm')} onConfirm={handleDelete}>
         <button
           type="button"

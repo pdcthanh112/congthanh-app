@@ -7,7 +7,6 @@ import BreadcrumbComponent from '@/components/Breadcrumb';
 import ProductDetail from '@/features/product/component/product-detail';
 import ReviewProduct from '@/features/product/component/product-detail/ReviewProduct';
 import RelatedProduct from '@/features/product/component/RelatedProduct';
-import { toReviewStatistic } from '@/graphql/legacy';
 import { redirect } from '@/i18n/routing';
 import type { Locale } from '@/lib/locales';
 import { sanitizeRichText } from '@/lib/sanitize';
@@ -93,7 +92,7 @@ export default async function ProductDetailPage({
       <section className="w-full max-w-6xl mx-auto px-4 my-3">
         <div className="bg-white p-5">
           <h2 className="bg-yellow-100 px-2 py-1 rounded-sm uppercase">{t('product.product_review')}</h2>
-          <ReviewProduct productId={product.id} reviewStatictis={toReviewStatistic(product.ratingSummary)} />
+          <ReviewProduct productId={product.id} ratingSummary={product.ratingSummary} />
         </div>
       </section>
       <RelatedProduct productId={product.id} />

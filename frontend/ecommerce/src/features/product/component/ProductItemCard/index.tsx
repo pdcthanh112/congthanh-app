@@ -2,7 +2,7 @@
 
 import DefaultImage from '@/assets/images/default-image.jpg';
 import StarRating from '@/components/common/StarRating';
-import { Button, Card } from '@/components/ui';
+import { ButtonCustom, CardCustom, ImageCustom } from '@/components/custom';
 import { useAddProductToCart } from '@/features/cart/hooks';
 import { useAddProductToWishlist, useRemoveProductFromWishlist, useWishlistIds } from '@/features/wishlist/hooks';
 import { Link } from '@/i18n/routing';
@@ -14,7 +14,6 @@ import { formatMoney, formatNumber } from '@/utils/helper';
 import { Heart } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useLocale, useTranslations } from 'next-intl';
-import Image from 'next/image';
 import { toast } from 'react-toastify';
 
 type ProductItemProps = {
@@ -60,9 +59,9 @@ const ProductItemCard = ({ product, priority = false }: ProductItemProps) => {
   const href = PATH.PRODUCT_PATH_URL.PRODUCT_DETAIL + product.slug;
 
   return (
-    <Card className="flex flex-col p-3 text-sm">
+    <CardCustom className="flex flex-col p-3 text-sm" contentClassName="flex flex-1 flex-col p-0">
       <Link href={href} className="relative block aspect-square w-full overflow-hidden rounded">
-        <Image
+        <ImageCustom
           src={product.thumbnail?.imagePath || DefaultImage}
           alt={product.name}
           fill
@@ -89,7 +88,7 @@ const ProductItemCard = ({ product, priority = false }: ProductItemProps) => {
         <div className="mb-3 flex items-center justify-between gap-2">
           <span className="flex items-center">
             <StarRating value={rating.average} size={14} />
-            <span className="ml-1">{rating.average.toFixed(1)}</span>
+            <span className="ms-1">{rating.average.toFixed(1)}</span>
           </span>
           <span className="text-muted-foreground">
             {formatNumber(rating.count)} {t('product.rating')}
@@ -97,15 +96,15 @@ const ProductItemCard = ({ product, priority = false }: ProductItemProps) => {
         </div>
 
         <div className="mt-auto flex items-center gap-2">
-          <Button
+          <ButtonCustom
             type="button"
             className="flex-1 bg-yellow-400 text-black hover:bg-yellow-500"
             onClick={handleAddToCart}
-            disabled={addToCart.isPending}
+            loading={addToCart.isPending}
           >
             {t('common.add_to_cart')}
-          </Button>
-          <Button
+          </ButtonCustom>
+          <ButtonCustom
             type="button"
             variant="ghost"
             size="icon"
@@ -115,10 +114,10 @@ const ProductItemCard = ({ product, priority = false }: ProductItemProps) => {
             disabled={addToWishlist.isPending || removeFromWishlist.isPending}
           >
             <Heart className={cn('h-6 w-6 text-red-600', inWishlist && 'fill-red-600')} />
-          </Button>
+          </ButtonCustom>
         </div>
       </div>
-    </Card>
+    </CardCustom>
   );
 };
 

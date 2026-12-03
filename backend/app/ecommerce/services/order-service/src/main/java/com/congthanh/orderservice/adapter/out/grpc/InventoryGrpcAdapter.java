@@ -17,13 +17,11 @@ import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-/** inventory-service (Go). Chỉ được gọi từ activity Temporal, nên retry/timeout do Temporal quyết định. */
 @Component
 class InventoryGrpcAdapter implements Inventory {
 
     private final InventoryServiceGrpc.InventoryServiceBlockingStub stub;
     private final Clock clock;
-    /** Giữ hàng lâu hơn thời gian chờ thanh toán: hàng không được tự nhả trong lúc saga còn chờ khách trả tiền. */
     private final Duration hold;
 
     InventoryGrpcAdapter(GrpcChannelFactory channels, Clock clock,
@@ -71,10 +69,10 @@ class InventoryGrpcAdapter implements Inventory {
     }
 
     @Override
-    public void commit(String reservationId, String orderId, List<OrderLine> lines) {
+    public void commit(String reservationId, Long orderId, List<OrderLine> lines) {
         try {
             var res = stub.withDeadlineAfter(5, TimeUnit.SECONDS).commitReservation(CommitReservationRequest.newBuilder()
-                    .setReservationId(reservationId).setOrderId(orderId).addAllItems(items(lines)).build());
+                    .setReservationId(reservationId).setOrderId(String.valueOf(orderId)).addAllItems(items(lines)).build());
             if (!res.getSuccess()) {
                 throw com.congthanh.orderservice.domain.exception.OrderException.conflict(
                         "inventory-service refused commit: " + res.getMessage());

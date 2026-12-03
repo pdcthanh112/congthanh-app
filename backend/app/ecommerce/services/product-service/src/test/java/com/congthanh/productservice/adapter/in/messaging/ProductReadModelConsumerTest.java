@@ -33,11 +33,11 @@ class ProductReadModelConsumerTest {
 
     @Test
     void productEventsTriggerARefreshFromPostgres() {
-        consumer.on(record("ecommerce.product.events", ProductUpserted.newBuilder().setProductId("p1").build()));
-        consumer.on(record("ecommerce.product.events", ProductDeleted.newBuilder().setProductId("p2").build()));
+        consumer.on(record("ecommerce.product.events", ProductUpserted.newBuilder().setProductId("1").build()));
+        consumer.on(record("ecommerce.product.events", ProductDeleted.newBuilder().setProductId("2").build()));
 
-        verify(readModel).refresh("p1");
-        verify(readModel).refresh("p2");
+        verify(readModel).refresh(1L);
+        verify(readModel).refresh(2L);
     }
 
     @Test

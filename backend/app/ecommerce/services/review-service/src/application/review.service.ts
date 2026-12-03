@@ -21,6 +21,9 @@ import {
   type UnitOfWork,
 } from './ports.js';
 
+/** Số bản ghi tối đa mỗi trang. */
+const MAX_PAGE_SIZE = 50;
+
 export interface Author {
   id: string;
   name: string;
@@ -77,7 +80,7 @@ export class ReviewService {
   }
 
   search(q: ReviewQuery) {
-    return this.read.reviews.search({ ...q, limit: Math.min(Math.max(q.limit, 1), 50), offset: Math.max(q.offset, 0) });
+    return this.read.reviews.search({ ...q, limit: Math.min(Math.max(q.limit, 1), MAX_PAGE_SIZE), offset: Math.max(q.offset, 0) });
   }
 
   submit(author: Author, orderId: string, productId: string, draft: ReviewDraft): Promise<Review> {
@@ -154,7 +157,7 @@ export class ReviewService {
   }
 
   pendingReviews(customerId: string, limit: number) {
-    return this.read.purchases.pendingReviews(customerId, Math.min(Math.max(limit, 1), 50));
+    return this.read.purchases.pendingReviews(customerId, Math.min(Math.max(limit, 1), MAX_PAGE_SIZE));
   }
 
   private mutate(

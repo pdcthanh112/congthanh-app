@@ -1,15 +1,15 @@
 import { Directive, Field, GraphQLISODateTime, ID, InputType, Int, ObjectType, registerEnumType } from "@nestjs/graphql";
+import type { CategoryStatus } from "../../../domain/category.js";
+import type { TagStatus } from "../../../domain/tag.js";
 
-export enum CategoryStatusGql {
-  ACTIVE = "ACTIVE",
-  INACTIVE = "INACTIVE",
-}
+/** Giá trị lấy đúng từ CategoryStatus của domain: thêm/bớt giá trị ở domain mà quên sửa ở đây thì tsc báo lỗi. */
+export const CategoryStatusGql = { ACTIVE: "ACTIVE", INACTIVE: "INACTIVE" } as const satisfies { [K in CategoryStatus]: K };
+export type CategoryStatusGql = CategoryStatus;
 registerEnumType(CategoryStatusGql, { name: "CategoryStatus" });
 
-export enum TagStatusGql {
-  ACTIVE = "ACTIVE",
-  INACTIVE = "INACTIVE",
-}
+/** Giá trị lấy đúng từ TagStatus của domain: thêm/bớt giá trị ở domain mà quên sửa ở đây thì tsc báo lỗi. */
+export const TagStatusGql = { ACTIVE: "ACTIVE", INACTIVE: "INACTIVE" } as const satisfies { [K in TagStatus]: K };
+export type TagStatusGql = TagStatus;
 registerEnumType(TagStatusGql, { name: "TagStatus" });
 
 @ObjectType("Category", { description: "Danh mục sản phẩm (cây tối đa 5 cấp)" })

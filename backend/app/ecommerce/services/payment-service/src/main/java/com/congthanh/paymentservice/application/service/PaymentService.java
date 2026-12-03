@@ -207,7 +207,7 @@ public class PaymentService implements PaymentUseCases {
     }
 
     private Payment create(AuthorizeCommand cmd, PaymentProvider provider) {
-        Payment p = Payment.initiate(Snowflake.nextString(), cmd.orderId(), cmd.customerId(),
+        Payment p = Payment.initiate(Snowflake.nextId(), cmd.orderId(), cmd.customerId(),
                 new Money(cmd.amount(), cmd.currency()), cmd.method(), provider.name(), clock.instant());
         try {
             tx.executeWithoutResult(s -> payments.save(p));

@@ -58,10 +58,10 @@ export function fakeBackends() {
           hasVariant: id === 'p-var',
           parentId: id.startsWith('p-var-') ? 'p-var' : null,
           attribute: [
-            { attribute: 'Chất liệu', attributeId: 1, value: 'Cotton', groupName: 'Chất liệu & kiểu dáng' },
-            { attribute: 'Phong cách', attributeId: 2, value: 'Thể thao', groupName: 'Chất liệu & kiểu dáng' },
-            { attribute: 'Phong cách', attributeId: 2, value: 'Hàn Quốc', groupName: 'Chất liệu & kiểu dáng' },
-            { attribute: 'Khối lượng', attributeId: 3, value: '0.3', valueNumber: 0.3, unit: 'kg' },
+            { attribute: 'Chất liệu', attributeId: '1', value: 'Cotton', groupName: 'Chất liệu & kiểu dáng' },
+            { attribute: 'Phong cách', attributeId: '2', value: 'Thể thao', groupName: 'Chất liệu & kiểu dáng' },
+            { attribute: 'Phong cách', attributeId: '2', value: 'Hàn Quốc', groupName: 'Chất liệu & kiểu dáng' },
+            { attribute: 'Khối lượng', attributeId: '3', value: '0.3', valueNumber: 0.3, unit: 'kg' },
           ],
           specifications: id === 'p-var' ? [{ name: 'Bảo quản', items: [{ name: 'Giặt', value: 'Nước lạnh' }] }] : [],
         };
@@ -96,10 +96,10 @@ export function fakeBackends() {
       async optionValues(productId) {
         if (productId !== 'p-var') return [];
         return [
-          { id: 11, productOptionId: 1, productOptionName: 'Màu', productOptionValue: 'Đỏ' },
-          { id: 12, productOptionId: 1, productOptionName: 'Màu', productOptionValue: 'Xanh' },
-          { id: 21, productOptionId: 2, productOptionName: 'Size', productOptionValue: 'M' },
-          { id: 22, productOptionId: 2, productOptionName: 'Size', productOptionValue: 'L' },
+          { id: '11', productOptionId: '1', productOptionName: 'Màu', productOptionValue: 'Đỏ' },
+          { id: '12', productOptionId: '1', productOptionName: 'Màu', productOptionValue: 'Xanh' },
+          { id: '21', productOptionId: '2', productOptionName: 'Size', productOptionValue: 'M' },
+          { id: '22', productOptionId: '2', productOptionName: 'Size', productOptionValue: 'L' },
         ];
       },
       async bySlug(slug) {

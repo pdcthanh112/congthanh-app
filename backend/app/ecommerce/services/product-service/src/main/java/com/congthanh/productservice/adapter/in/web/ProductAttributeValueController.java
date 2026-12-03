@@ -1,6 +1,7 @@
 package com.congthanh.productservice.adapter.in.web;
 
 import com.congthanh.commonservice.model.response.Response;
+import com.congthanh.productservice.application.dto.IdText;
 import com.congthanh.productservice.application.dto.ProductAttributeValueDTO;
 import com.congthanh.productservice.application.dto.request.ProductAttributeValueRequest;
 import com.congthanh.productservice.application.port.in.ProductAccessUseCase;
@@ -25,14 +26,14 @@ public class ProductAttributeValueController {
     private final ProductAccessUseCase access;
 
     @GetMapping("/getByProduct")
-    public ResponseEntity<Response<List<ProductAttributeValueDTO>>> getAttributeByProduct(@RequestParam("product") String productId) {
+    public ResponseEntity<Response<List<ProductAttributeValueDTO>>> getAttributeByProduct(@RequestParam("product") Long productId) {
         return ResponseEntity.ok(ok(productAttributeValueService.getAttributeByProduct(productId), "get successfully"));
     }
 
     @PostMapping("/create")
     public ResponseEntity<Response<List<ProductAttributeValueDTO>>> createAttributeValue(@RequestBody @Valid ProductAttributeValueRequest request,
                                                                                    Authentication auth) {
-        access.requireModifiable(request.getProduct(), Actors.of(auth));
+        access.requireModifiable(IdText.require("product", request.getProduct()), Actors.of(auth));
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ok(productAttributeValueService.createAttributeValue(request), "Created successfully"));
     }
@@ -40,12 +41,12 @@ public class ProductAttributeValueController {
     @PutMapping("/update")
     public ResponseEntity<Response<List<ProductAttributeValueDTO>>> updateAttributeValue(@RequestBody @Valid ProductAttributeValueRequest request,
                                                                                    Authentication auth) {
-        access.requireModifiable(request.getProduct(), Actors.of(auth));
+        access.requireModifiable(IdText.require("product", request.getProduct()), Actors.of(auth));
         return ResponseEntity.ok(ok(productAttributeValueService.updateAttributeValue(request), "updated successfully"));
     }
 
     @DeleteMapping("/{productId}/{attributeId}")
-    public ResponseEntity<Void> deleteAttributeValue(@PathVariable("productId") String productId,
+    public ResponseEntity<Void> deleteAttributeValue(@PathVariable("productId") Long productId,
                                                      @PathVariable("attributeId") Long attributeId,
                                                      Authentication auth) {
         access.requireModifiable(productId, Actors.of(auth));

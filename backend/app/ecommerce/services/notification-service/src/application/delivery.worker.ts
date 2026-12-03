@@ -1,11 +1,5 @@
-import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnApplicationShutdown } from '@nestjs/common';
-import {
-  CHANNELS,
-  type Channel,
-  MAX_DELIVERY_ATTEMPTS,
-  nextAttemptDelayMs,
-  TRANSACTIONAL,
-} from '../domain/notification.js';
+import { Inject, Injectable, Logger, type OnApplicationBootstrap, type OnApplicationShutdown } from "@nestjs/common";
+import { type Channel, CHANNELS, MAX_DELIVERY_ATTEMPTS, nextAttemptDelayMs, TRANSACTIONAL } from "../domain/notification.js";
 import {
   CHANNEL_SENDERS,
   type ChannelSender,
@@ -14,14 +8,19 @@ import {
   NoAddressError,
   PermanentDeliveryError,
   READ_REPOSITORIES,
-  RECIPIENT_DIRECTORY,
   type ReadRepositories,
+  RECIPIENT_DIRECTORY,
   type RecipientDirectory,
   SEND_RATE_LIMITER,
   type SendRateLimiter,
-} from './ports.js';
+} from "./ports.js";
 
-export const WORKER_OPTIONS = Symbol('WORKER_OPTIONS');
+/** Rate limit mỗi kênh tính theo giây: bị chặn thì chờ tới đầu giây kế tiếp. */
+const RATE_WINDOW_MS = 1_000;
+/** Cắt bớt lỗi của provider trước khi lưu. */
+const MAX_ERROR_LENGTH = 500;
+
+export const WORKER_OPTIONS = Symbol("WORKER_OPTIONS");
 export interface WorkerOptions {
   enabled: boolean;
   intervalMs: number;
@@ -30,7 +29,7 @@ export interface WorkerOptions {
 }
 
 /** Kênh ngoài đi qua hàng đợi; IN_APP lưu thẳng khi tạo thông báo. */
-const QUEUED_CHANNELS: readonly Channel[] = CHANNELS.filter((c) => c !== 'IN_APP');
+const QUEUED_CHANNELS: readonly Channel[] = CHANNELS.filter((c) => c !== "IN_APP");
 /** Giữ lượt đã claim tới lúc này; quá hạn mà chưa đánh dấu thì pod khác lấy lại. */
 const LEASE_MS = 5 * 60_000;
 
@@ -89,7 +88,7 @@ export class DeliveryWorker implements OnApplicationBootstrap, OnApplicationShut
     while (!this.stopping) {
       const r = await this.tickChannels();
       if (r.processed === 0) return;
-      if (r.throttled) await sleep(1_000 - (this.clock.now().getTime() % 1_000));
+      if (r.throttled) await sleep(RATE_WINDOW_MS - (this.clock.now().getTime() % RATE_WINDOW_MS));
     }
   }
 
@@ -120,7 +119,7 @@ export class DeliveryWorker implements OnApplicationBootstrap, OnApplicationShut
     try {
       const n = await this.repos.notifications.get(notificationId);
       const recipient = n && (await this.directory.find(n.userId));
-      if (!n || !recipient?.enabled) return this.repos.deliveries.markSkipped(id, 'recipient not found or disabled');
+      if (!n || !recipient?.enabled) return this.repos.deliveries.markSkipped(id, "recipient not found or disabled");
       const marketing = !TRANSACTIONAL.has(n.category);
       await sender.send(recipient, { title: n.title, body: n.body, link: n.link, marketing }, this.repos.devices);
       await this.repos.deliveries.markSent(id);
@@ -131,7 +130,7 @@ export class DeliveryWorker implements OnApplicationBootstrap, OnApplicationShut
       const retryAt = retry ? new Date(this.clock.now().getTime() + nextAttemptDelayMs(attempts + 1)) : null;
       if (err instanceof NoAddressError) return this.repos.deliveries.markSkipped(id, err.message);
       this.log.warn(`${channel} delivery ${id} failed (attempt ${attempts + 1}): ${err.message}`);
-      await this.repos.deliveries.markFailed(id, err.message.slice(0, 500), retryAt);
+      await this.repos.deliveries.markFailed(id, err.message.slice(0, MAX_ERROR_LENGTH), retryAt);
     }
   }
 }

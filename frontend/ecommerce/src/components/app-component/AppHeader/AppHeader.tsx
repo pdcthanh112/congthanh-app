@@ -2,9 +2,9 @@
 
 import React from 'react';
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, LayoutGrid, LogOut, Settings } from 'lucide-react';
+import { ImageCustom } from '@/components/custom';
 import AppLogo from '@/assets/images/app-logo-removebg.png';
 import {
   Avatar,
@@ -25,6 +25,7 @@ import LanguageSwitcher from '@/components/language-switcher';
 import SearchComponent from '@/components/Search/SearchComponent';
 import { ThemeToggle } from '@/components/Theme/ThemeToggle';
 import CartPopover from '@/features/cart/component/CartPopover';
+import MessageLink from '@/features/message/MessageLink';
 import NotificationPopover from '@/features/notification/NotificationPopover';
 import { useAuthenticated } from '@/hooks/auth/useAuthenticated';
 import { Link } from '@/i18n/routing';
@@ -49,7 +50,7 @@ export default function AppHeader() {
     <header className="bg-slate-400 text-white px-2 sm:px-4 py-2">
       <div className="flex items-center gap-2 sm:gap-4 min-h-16">
         <Link href={PATH.HOME} className="shrink-0">
-          <Image src={AppLogo} alt="CongThanhApp" width={100} className="w-16 sm:w-24 h-auto" priority />
+          <ImageCustom src={AppLogo} alt="CongThanhApp" width={100} className="w-16 sm:w-24 h-auto" priority />
         </Link>
 
         <Popover>
@@ -65,11 +66,12 @@ export default function AppHeader() {
 
         <SearchComponent className="hidden md:flex" />
 
-        <div className="ml-auto flex items-center text-xs gap-4 sm:gap-6 whitespace-nowrap">
+        <div className="ms-auto flex items-center text-xs gap-4 sm:gap-6 whitespace-nowrap">
           <LanguageSwitcher />
           <CartPopover />
           <ThemeToggle />
           <NotificationPopover />
+          <MessageLink />
 
           {isAuthenticated && user ? (
             <DropdownMenu>

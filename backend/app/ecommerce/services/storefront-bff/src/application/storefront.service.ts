@@ -24,6 +24,11 @@ import {
 } from "./ports.js";
 
 export const MAX_QUANTITY = 999;
+/** Ghi chú đơn hàng bị cắt bớt nếu dài hơn. */
+const MAX_NOTE_LENGTH = 500;
+
+/** Lý do một dòng giỏ không mua được. */
+export type CartLineIssue = "UNAVAILABLE" | "OUT_OF_STOCK" | "INSUFFICIENT_STOCK";
 
 export interface CartLineView {
   id: number;
@@ -33,7 +38,7 @@ export interface CartLineView {
   unitPrice: Money | null;
   lineTotal: Money | null;
   purchasable: boolean;
-  issue: "UNAVAILABLE" | "OUT_OF_STOCK" | "INSUFFICIENT_STOCK" | null;
+  issue: CartLineIssue | null;
   addedAt: Date | null;
 }
 
@@ -181,7 +186,7 @@ export class StorefrontService {
         currency,
         promotionCode,
         shippingAddress: address,
-        note: cmd.note?.slice(0, 500) ?? null,
+        note: cmd.note?.slice(0, MAX_NOTE_LENGTH) ?? null,
       },
       `${cmd.idempotencyKey}-open`,
     );

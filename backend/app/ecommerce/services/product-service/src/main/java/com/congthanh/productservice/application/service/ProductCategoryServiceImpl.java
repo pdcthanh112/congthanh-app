@@ -24,7 +24,7 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
 
     @Override
     @Transactional
-    public List<ProductCategoryDTO> addCategoryToProduct(String productId, String categoryId) {
+    public List<ProductCategoryDTO> addCategoryToProduct(Long productId, String categoryId) {
         Product product = requireProduct(productId);
         try {
             categoryCatalog.validate(List.of(categoryId));
@@ -38,18 +38,18 @@ public class ProductCategoryServiceImpl implements ProductCategoryService {
 
     @Override
     @Transactional
-    public List<ProductCategoryDTO> removeCategoryFromProduct(String productId, String categoryId) {
+    public List<ProductCategoryDTO> removeCategoryFromProduct(Long productId, String categoryId) {
         Product product = requireProduct(productId);
         product.removeCategory(categoryId);
         products.save(product);
         return categories(productId);
     }
 
-    private List<ProductCategoryDTO> categories(String productId) {
+    private List<ProductCategoryDTO> categories(Long productId) {
         return queries.detail(productId).map(d -> d.getCategory()).orElse(List.of());
     }
 
-    private Product requireProduct(String id) {
+    private Product requireProduct(Long id) {
         return products.findById(id).orElseThrow(() -> new NotFoundException("product not found: " + id));
     }
 }

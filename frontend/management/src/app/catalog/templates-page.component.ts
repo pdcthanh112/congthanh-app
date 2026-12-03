@@ -1,28 +1,30 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { forkJoin } from 'rxjs';
-import { errorMessage } from '../core/errors';
-import { CatalogApiService } from './catalog-api.service';
-import { CategoryOption, ProductAttributeDef } from './catalog.models';
-import { NoticeService } from './notice.service';
+import { Component, OnInit, computed, inject, signal } from "@angular/core";
+import { FormsModule } from "@angular/forms";
+import { forkJoin } from "rxjs";
+import { errorMessage } from "../core/errors";
+import { CatalogApiService } from "./catalog-api.service";
+import { CategoryOption, ProductAttributeDef } from "./catalog.models";
+import { NoticeService } from "./notice.service";
 
 interface TemplateRow {
-  attributeId: number;
+  attributeId: string;
   name: string;
   required: boolean;
 }
 
-/** Mẫu thông số theo danh mục: thuộc tính nào áp dụng, bắt buộc không, thứ tự trong form seller (ADR 0033). */
 @Component({
-  selector: 'app-templates-page',
+  selector: "app-templates-page",
   standalone: true,
   imports: [FormsModule],
   template: `
     <div class="card">
-      <label>Danh mục
+      <label
+        >Danh mục
         <select name="category" [ngModel]="categoryId()" (ngModelChange)="selectCategory($event)">
           <option value="">Chọn danh mục</option>
-          @for (c of categories(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }
+          @for (c of categories(); track c.id) {
+            <option [value]="c.id">{{ c.name }}</option>
+          }
         </select>
       </label>
     </div>
@@ -31,9 +33,7 @@ interface TemplateRow {
         @for (r of rows(); track r.attributeId; let i = $index; let last = $last) {
           <li class="card row">
             <span class="grow">{{ r.name }}</span>
-            <label class="inline">
-              <input type="checkbox" [name]="'required-' + r.attributeId" [(ngModel)]="r.required" /> Bắt buộc
-            </label>
+            <label class="inline"> <input type="checkbox" [name]="'required-' + r.attributeId" [(ngModel)]="r.required" /> Bắt buộc </label>
             <button type="button" class="secondary" [disabled]="i === 0" (click)="move(i, -1)">Lên</button>
             <button type="button" class="secondary" [disabled]="last" (click)="move(i, 1)">Xuống</button>
             <button type="button" class="danger" (click)="removeRow(r.attributeId)">Bỏ</button>
@@ -43,10 +43,13 @@ interface TemplateRow {
         }
       </ol>
       <div class="card row">
-        <label>Thêm thuộc tính vào mẫu
+        <label
+          >Thêm thuộc tính vào mẫu
           <select name="adding" [(ngModel)]="adding">
             <option value="">—</option>
-            @for (a of available(); track a.id) { <option [value]="a.id">{{ a.name }}</option> }
+            @for (a of available(); track a.id) {
+              <option [value]="a.id">{{ a.name }}</option>
+            }
           </select>
         </label>
         <button type="button" class="secondary" [disabled]="!adding" (click)="addRow()">Thêm</button>
@@ -60,12 +63,10 @@ export class TemplatesPageComponent implements OnInit {
   private readonly notices = inject(NoticeService);
   readonly categories = signal<CategoryOption[]>([]);
   readonly attributes = signal<ProductAttributeDef[]>([]);
-  readonly categoryId = signal('');
+  readonly categoryId = signal("");
   readonly rows = signal<TemplateRow[]>([]);
-  readonly available = computed(() =>
-    this.attributes().filter((a) => a.id !== null && !this.rows().some((r) => r.attributeId === a.id))
-  );
-  adding = '';
+  readonly available = computed(() => this.attributes().filter((a) => a.id !== null && !this.rows().some((r) => r.attributeId === a.id)));
+  adding = "";
 
   ngOnInit(): void {
     forkJoin([this.api.categories(), this.api.attributes()]).subscribe({
@@ -99,17 +100,17 @@ export class TemplatesPageComponent implements OnInit {
     const attribute = this.attributes().find((a) => String(a.id) === this.adding);
     if (!attribute || attribute.id === null) return;
     this.rows.set([...this.rows(), { attributeId: attribute.id, name: attribute.name, required: false }]);
-    this.adding = '';
+    this.adding = "";
   }
 
-  removeRow(attributeId: number): void {
+  removeRow(attributeId: string): void {
     this.rows.set(this.rows().filter((r) => r.attributeId !== attributeId));
   }
 
   save(): void {
     const rows = this.rows().map((r) => ({ attributeId: r.attributeId, required: r.required }));
     this.api.saveTemplate(this.categoryId(), rows).subscribe({
-      next: () => this.notices.success('Đã lưu mẫu'),
+      next: () => this.notices.success("Đã lưu mẫu"),
       error: (e: unknown) => this.notices.error(errorMessage(e)),
     });
   }

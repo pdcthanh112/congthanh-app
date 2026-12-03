@@ -38,7 +38,7 @@ public class SandboxProvider implements PaymentProvider {
 
     @Override
     public ProviderResult authorize(Payment payment, String paymentToken, String returnUrl, String clientIp) {
-        String ref = "sbx_" + payment.id().replace("-", "");
+        String ref = "sbx_" + payment.id();
         if ("tok_decline".equals(paymentToken)) {
             return new ProviderResult.Declined("card_declined (sandbox)");
         }

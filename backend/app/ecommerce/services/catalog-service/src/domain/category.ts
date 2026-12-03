@@ -3,6 +3,9 @@ import { slugify } from "./slug.js";
 
 export type CategoryStatus = "ACTIVE" | "INACTIVE";
 
+/** Độ dài tối đa của tên danh mục. */
+export const MAX_CATEGORY_NAME = 120;
+
 export interface CategoryProps {
   id: string;
   name: string;
@@ -111,7 +114,7 @@ export function checkDepth(ancestorsOfParent: readonly string[]): void {
 function requireName(name: string): string {
   const n = name?.trim();
   if (!n) throw DomainError.invalid("name is required");
-  if (n.length > 120) throw DomainError.invalid("name is at most 120 characters");
+  if (n.length > MAX_CATEGORY_NAME) throw DomainError.invalid(`name is at most ${MAX_CATEGORY_NAME} characters`);
   return n;
 }
 

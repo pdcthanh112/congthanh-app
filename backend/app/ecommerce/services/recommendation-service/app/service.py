@@ -12,6 +12,12 @@ from .ports import Embedder, Store, VectorIndex
 log = logging.getLogger(__name__)
 
 MAX_LIMIT = 50
+# Gợi ý cá nhân chỉ xét tương tác trong 90 ngày, tối đa 50 tương tác, lấy 20 sản phẩm "mạnh" làm hạt giống.
+HISTORY_WINDOW = timedelta(days=90)
+HISTORY_LIMIT = 50
+SEED_PRODUCTS = 20
+# Tương tác cũ hơn 180 ngày bị dọn khỏi kho.
+INTERACTION_RETENTION = timedelta(days=180)
 
 
 class Invalid(Exception):
@@ -69,11 +75,11 @@ class RecommendationService:
         trending = await self.store.trending(limit * 3, None, now)
         if not subject:
             return trending[:limit]
-        history = await self.store.recent_interactions(subject, now - timedelta(days=90), 50)
+        history = await self.store.recent_interactions(subject, now - HISTORY_WINDOW, HISTORY_LIMIT)
         if not history:
             return trending[:limit]
         interacted = [pid for pid, _, _ in history]
-        strong = [pid for pid, kind, _ in history if kind != Kind.VIEW][:20] or interacted[:20]
+        strong = [pid for pid, kind, _ in history if kind != Kind.VIEW][:SEED_PRODUCTS] or interacted[:SEED_PRODUCTS]
         co = await self.store.bought_with_any(strong, limit * 3, self.min_support)
         near: list[Scored] = []
         if self.index.enabled:
@@ -132,7 +138,7 @@ class RecommendationService:
                 done += len(todo)
                 if len(todo) < batch:
                     break
-        pruned = await self.store.prune(self.now() - timedelta(days=180))
+        pruned = await self.store.prune(self.now() - INTERACTION_RETENTION)
         partitions = await self.store.maintain_partitions()
         log.info(
             "recommendation rebuild done",

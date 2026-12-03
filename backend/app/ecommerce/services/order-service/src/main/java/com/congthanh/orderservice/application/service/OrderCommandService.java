@@ -94,13 +94,13 @@ public class OrderCommandService implements PlaceOrderUseCase, CheckoutStepsUseC
             discount = quote.discount();
         }
 
-        String orderId = priced != null && priced.orderId() != null ? priced.orderId() : identity.newOrderId();
+        Long orderId = priced != null && priced.orderId() != null ? priced.orderId() : identity.newOrderId();
         Order order = Order.place(orderId, identity.newOrderCode(), cmd.customerId(), lines, promotionCode, discount,
                 priced == null ? null : priced.shippingFee(), priced == null ? null : priced.tax(),
                 new CheckoutDetails(cmd.paymentMethod(), cmd.paymentToken(), cmd.returnUrl(), cmd.clientIp(),
                         cmd.storeCredit(), cmd.loyaltyPoints()),
                 cmd.shippingAddress(), cmd.billingAddress(), cmd.note(),
-                CheckoutContract.workflowId(orderId), clock.instant());
+                CheckoutContract.workflowId(String.valueOf(orderId)), clock.instant());
         if (cmd.storeCredit() != null && cmd.storeCredit().compareTo(order.total().amount()) > 0) {
             throw OrderException.invalid("store credit " + cmd.storeCredit() + " exceeds the order total " + order.total().amount());
         }
@@ -115,7 +115,7 @@ public class OrderCommandService implements PlaceOrderUseCase, CheckoutStepsUseC
     }
 
     @Override
-    public void redeemPromotion(String orderId) {
+    public void redeemPromotion(Long orderId) {
         Order order = load(orderId);
         if (!order.hasPromotion()) {
             return;
@@ -131,7 +131,7 @@ public class OrderCommandService implements PlaceOrderUseCase, CheckoutStepsUseC
     }
 
     @Override
-    public void cancelPromotionRedemption(String orderId, String reason) {
+    public void cancelPromotionRedemption(Long orderId, String reason) {
         Order order = load(orderId);
         if (order.hasPromotion()) {
             promotions.cancelRedemption(orderId, reason);
@@ -139,9 +139,9 @@ public class OrderCommandService implements PlaceOrderUseCase, CheckoutStepsUseC
     }
 
     @Override
-    public String reserveInventory(String orderId) {
+    public String reserveInventory(Long orderId) {
         Order order = load(orderId);
-        String reservationId = CheckoutContract.reservationId(orderId);
+        String reservationId = CheckoutContract.reservationId(String.valueOf(orderId));
         Inventory.Reservation r = inventory.reserve(reservationId, order.customerId(), order.lines());
         if (!r.success()) {
             throw OrderException.rejected("OUT_OF_STOCK", r.message() == null ? "insufficient stock" : r.message());
@@ -155,18 +155,18 @@ public class OrderCommandService implements PlaceOrderUseCase, CheckoutStepsUseC
     }
 
     @Override
-    public void releaseInventory(String orderId, String reason) {
-        inventory.release(CheckoutContract.reservationId(orderId), reason);
+    public void releaseInventory(Long orderId, String reason) {
+        inventory.release(CheckoutContract.reservationId(String.valueOf(orderId)), reason);
     }
 
     @Override
-    public void commitInventory(String orderId) {
+    public void commitInventory(Long orderId) {
         Order order = load(orderId);
-        inventory.commit(CheckoutContract.reservationId(orderId), orderId, order.lines());
+        inventory.commit(CheckoutContract.reservationId(String.valueOf(orderId)), orderId, order.lines());
     }
 
     @Override
-    public void confirm(String orderId, String paymentId) {
+    public void confirm(Long orderId, String paymentId) {
         tx.executeWithoutResult(s -> {
             Order order = load(orderId);
             order.confirm(paymentId, clock.instant());
@@ -175,7 +175,7 @@ public class OrderCommandService implements PlaceOrderUseCase, CheckoutStepsUseC
     }
 
     @Override
-    public void cancel(String orderId, String reason) {
+    public void cancel(Long orderId, String reason) {
         tx.executeWithoutResult(s -> {
             Order order = load(orderId);
             order.cancel(reason, clock.instant());
@@ -198,7 +198,7 @@ public class OrderCommandService implements PlaceOrderUseCase, CheckoutStepsUseC
         checkout.requestCancel(order.id(), reason == null || reason.isBlank() ? "cancelled by customer" : reason);
     }
 
-    private Order load(String orderId) {
+    private Order load(Long orderId) {
         return orders.findById(orderId).orElseThrow(() -> OrderException.notFound("order " + orderId + " not found"));
     }
 

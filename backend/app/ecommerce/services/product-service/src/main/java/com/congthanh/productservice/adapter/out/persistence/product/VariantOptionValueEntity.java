@@ -4,7 +4,6 @@ import com.congthanh.productservice.adapter.out.persistence.variantoption.Varian
 import jakarta.persistence.*;
 import lombok.*;
 
-/** Giá trị được phép của một trục variant trên một sản phẩm gốc (Black, 128 GB). */
 @Entity
 @Getter
 @Setter
@@ -17,7 +16,6 @@ class VariantOptionValueEntity {
     @Id
     private Long id;
 
-    /** Sản phẩm gốc. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id", nullable = false)
     @ToString.Exclude

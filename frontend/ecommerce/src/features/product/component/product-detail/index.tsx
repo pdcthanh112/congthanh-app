@@ -3,8 +3,9 @@
 import { trackProductView } from '@/api/productApi';
 import { AddToCartIcon, HeartEmpty, HeartFull } from '@/assets/icons';
 import QuantitySelector from '@/components/quantity-selector/QuantitySelector';
-import { Button } from '@/components/ui';
+import { ButtonCustom } from '@/components/custom';
 import { useAddProductToCart } from '@/features/cart/hooks';
+import StartConversationDialog from '@/features/message/StartConversationDialog';
 import { useAddProductToWishlist, useRemoveProductFromWishlist, useWishlistIds } from '@/features/wishlist/hooks';
 import type { ProductDetail as ProductDetailData } from '@/graphql/types';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
@@ -157,21 +158,22 @@ export default function ProductDetail({ product, pvid }: ProductDetailProps) {
             )}
           </div>
           <div className="flex flex-wrap gap-3 mt-8">
-            <Button
+            <ButtonCustom
               className="bg-yellow-50 border-yellow-300 border-2 text-yellow-600 hover:bg-yellow-100"
               onClick={handleAddToCart}
               disabled={adding || soldOut}
             >
               <AddToCartIcon width={28} height={28} aria-hidden />
               {t('common.add_to_cart')}
-            </Button>
-            <Button
+            </ButtonCustom>
+            <ButtonCustom
               className="bg-yellow-400 text-white hover:bg-yellow-500"
               onClick={handleBuyNow}
               disabled={adding || soldOut}
             >
               {t('product.buy_now')}
-            </Button>
+            </ButtonCustom>
+            <StartConversationDialog target="seller" productId={product.id} />
           </div>
         </div>
       </div>

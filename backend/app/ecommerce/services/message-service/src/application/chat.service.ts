@@ -31,6 +31,13 @@ import {
   type UnitOfWork,
 } from './ports.js';
 
+/** Cửa sổ đếm của rate limit (giây). */
+const RATE_WINDOW_SECONDS = 60;
+/** Số lần báo "đang gõ" tối đa mỗi cửa sổ, tránh spam realtime. */
+const TYPING_PER_WINDOW = 30;
+const MAX_MESSAGES_PAGE = 100;
+const MAX_CONVERSATIONS_PAGE = 50;
+
 export interface SendInput {
   body: string;
   attachments: readonly string[];
@@ -76,7 +83,7 @@ export class ChatService {
 
   async typing(viewer: Viewer, conversationId: string): Promise<void> {
     const c = assertAccess(await this.read.conversations.find(conversationId), viewer);
-    if (!(await this.limiter.allow(`typing:${viewer.id}`, 30, 60))) return;
+    if (!(await this.limiter.allow(`typing:${viewer.id}`, TYPING_PER_WINDOW, RATE_WINDOW_SECONDS))) return;
     await this.realtime.publish(recipientsOf(c, viewer.id), c.kind === 'SUPPORT' && viewer.id === c.customerId, {
       kind: 'typing',
       conversationId,
@@ -86,7 +93,7 @@ export class ChatService {
 
   async history(viewer: Viewer, conversationId: string, beforeSeq: number | null, limit: number) {
     assertAccess(await this.read.conversations.find(conversationId), viewer);
-    return this.read.messages.page(conversationId, beforeSeq, Math.min(Math.max(limit, 1), 100));
+    return this.read.messages.page(conversationId, beforeSeq, Math.min(Math.max(limit, 1), MAX_MESSAGES_PAGE));
   }
 
   async conversation(viewer: Viewer, id: string) {
@@ -94,7 +101,7 @@ export class ChatService {
   }
 
   list(viewer: Viewer, page: number, size: number) {
-    const limit = Math.min(Math.max(size, 1), 50);
+    const limit = Math.min(Math.max(size, 1), MAX_CONVERSATIONS_PAGE);
     return this.read.conversations.listFor(viewer.id, viewer.isSupport, limit, (Math.max(page, 1) - 1) * limit);
   }
 
@@ -139,7 +146,7 @@ export class ChatService {
       const dup = await tx.messages.findByClientId(c.id, sender.id, input.clientMessageId);
       if (dup) return { message: dup, created: false };
     }
-    if (!(await this.limiter.allow(`send:${sender.id}`, MESSAGES_PER_MINUTE, 60))) {
+    if (!(await this.limiter.allow(`send:${sender.id}`, MESSAGES_PER_MINUTE, RATE_WINDOW_SECONDS))) {
       throw DomainError.invalid('you are sending messages too fast', 'RATE_LIMITED');
     }
     const content = normalizeBody(input.body, input.attachments, this.mediaPrefix);

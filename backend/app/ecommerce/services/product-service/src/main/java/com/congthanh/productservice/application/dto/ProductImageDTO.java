@@ -6,19 +6,13 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serial;
-import java.io.Serializable;
-
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ProductImageDTO implements Serializable {
+public class ProductImageDTO {
 
-    @Serial
-    private static final long serialVersionUID = 2L;
-
-    private Long id;
+    private String id;
 
     private String product;
 

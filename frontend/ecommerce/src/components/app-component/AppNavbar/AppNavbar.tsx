@@ -5,6 +5,7 @@ import { Menu } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui';
 import AppSidebar from '@/components/app-component/AppSidebar';
 import { Link } from '@/i18n/routing';
+import { PATH } from '@/utils/constants/path';
 
 const AppNavbar = () => {
   const t = useTranslations();
@@ -13,12 +14,12 @@ const AppNavbar = () => {
   const navbarItems = [
     { name: t('navbar.today_deals'), path: '/home' },
     { name: t('navbar.flash_sale'), path: '/home' },
-    { name: t('navbar.gift_card'), path: '/home' },
+    { name: t('navbar.gift_card'), path: PATH.MANAGE_PATH_URL.WALLET },
     { name: t('navbar.sale'), path: '/home' },
   ];
 
   return (
-    <nav aria-label={t('header.main_navigation')} className="flex items-center bg-blue-300 text-white gap-4 sm:gap-6 p-2 pl-4 overflow-x-auto whitespace-nowrap">
+    <nav aria-label={t('header.main_navigation')} className="flex items-center bg-blue-300 text-white gap-4 sm:gap-6 p-2 ps-4 overflow-x-auto whitespace-nowrap">
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <button type="button" className="flex items-center gap-1 font-medium" aria-label={t('common.open_menu')}>

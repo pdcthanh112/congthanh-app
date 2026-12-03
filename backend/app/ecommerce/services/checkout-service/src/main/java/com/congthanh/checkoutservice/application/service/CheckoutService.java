@@ -75,16 +75,15 @@ public class CheckoutService implements CheckoutUseCase, com.congthanh.checkouts
             CheckoutSession s = existing.get();
             return new Result(s.orderId(), s.orderCode(), s.totals().total().amount(), s.currency());
         }
-        String orderId = java.util.UUID.nameUUIDFromBytes(("subscription-order:" + cmd.idempotencyKey())
-                .getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
         String currency = requireCurrency(cmd.currency());
-        CheckoutSession s = existing.orElseGet(() -> CheckoutSession.open(sessionId, orderId, cmd.customerId(), List.of(),
-                currency, cmd.items(), clock.instant(), settings.sessionTtl()));
+
+        CheckoutSession s = existing.orElseGet(() -> sessions.save(CheckoutSession.open(sessionId, ids.newId(),
+                cmd.customerId(), List.of(), currency, cmd.items(), clock.instant(), settings.sessionTtl())));
         s.changeAddresses(customers.shippingAddress(cmd.customerId(), cmd.addressId()), null);
         s.changeNote("subscription " + cmd.subscriptionId());
         s.changePromotion(cmd.promotionCode() == null || cmd.promotionCode().isBlank() ? null : cmd.promotionCode());
         requote(s);
-        // Không có ai chọn: lấy cách giao rẻ nhất (cùng giá thì nhanh hơn).
+
         s.shippingOptions().stream()
                 .min(java.util.Comparator.comparing((CheckoutSession.ShippingOption o) -> o.fee().amount())
                         .thenComparingInt(CheckoutSession.ShippingOption::daysMax))
@@ -120,7 +119,6 @@ public class CheckoutService implements CheckoutUseCase, com.congthanh.checkouts
         this.settings = settings;
     }
 
-    /** Mọi phiên checkout phải nêu rõ đơn vị tiền; không có giá trị mặc định. */
     private static String requireCurrency(String currency) {
         if (currency == null || currency.isBlank()) {
             throw CheckoutException.invalid("currency is required");
@@ -191,7 +189,7 @@ public class CheckoutService implements CheckoutUseCase, com.congthanh.checkouts
     public Placement place(Customer customer, String sessionId, PlaceCommand cmd) {
         CheckoutSession s = load(customer, sessionId);
         if (s.status() == SessionStatus.PLACED) {
-            return new Placement(s, Outcome.PLACED); // gọi lại (retry) sau khi đã đặt: trả kết quả cũ
+            return new Placement(s, Outcome.PLACED); 
         }
         if (s.status() == SessionStatus.PENDING_REVIEW) {
             return new Placement(s, Outcome.PENDING_REVIEW);
@@ -200,7 +198,7 @@ public class CheckoutService implements CheckoutUseCase, com.congthanh.checkouts
         if (cmd.paymentMethod() == null || cmd.paymentMethod().isBlank()) {
             throw CheckoutException.invalid("paymentMethod is required");
         }
-        // Báo giá lại ngay trước khi đặt: giá, voucher, phí giao có thể đã đổi từ lúc khách xem.
+
         requote(s);
         s.requireReadyToPlace();
         if (cmd.expectedTotal() != null && !sameAmount(cmd.expectedTotal(), s.totals().total())) {

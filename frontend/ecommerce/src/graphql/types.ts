@@ -155,8 +155,7 @@ export type ReviewPage = {
   items: Review[];
 };
 
-export type NotificationCategory =
-  'INVENTORY' | 'MESSAGE' | 'ORDER' | 'PAYMENT' | 'PROMOTION' | 'REVIEW' | 'SYSTEM' | 'WISHLIST';
+export type NotificationCategory = 'INVENTORY' | 'MESSAGE' | 'ORDER' | 'PAYMENT' | 'PROMOTION' | 'REVIEW' | 'SYSTEM' | 'WISHLIST';
 
 export type Notification = {
   id: ID;
@@ -243,3 +242,96 @@ export type PromotionQuote = {
 };
 
 export type SearchEntry = { keyword: string; searchedAt: DateTime };
+
+export type ProductSort = 'RELEVANCE' | 'NEWEST' | 'PRICE_ASC' | 'PRICE_DESC';
+export type FacetBucket = { value: string; count: number };
+
+export type ProductSearchInput = {
+  text?: string | null;
+  categoryId?: ID | null;
+  brandIds?: ID[] | null;
+  currency?: string | null;
+  minPrice?: number | null;
+  maxPrice?: number | null;
+  sort?: ProductSort | null;
+  page?: number;
+  limit?: number;
+};
+
+export type ProductSearchResult = {
+  items: ProductCard[];
+  page: number;
+  limit: number;
+  total: number;
+  /** value = id thương hiệu */
+  brands: FacetBucket[];
+  /** value = id danh mục */
+  categories: FacetBucket[];
+};
+
+export type Brand = { id: number; name: string; slug: string; image: string | null };
+
+export type ProductRef = Pick<ProductCard, 'id' | 'name' | 'slug' | 'thumbnail'>;
+
+export type ReviewStatus = 'PUBLISHED' | 'HIDDEN';
+
+export type MyReview = Review & {
+  version: number;
+  status: ReviewStatus;
+  moderationReason: string | null;
+  product: ProductRef;
+};
+
+export type PendingReview = { orderId: ID; purchasedAt: DateTime | null; product: ProductRef };
+
+export type EditReviewInput = { rating: number; title?: string | null; content?: string | null; mediaUrls?: string[] };
+export type SubmitReviewInput = EditReviewInput & { orderId: ID; productId: ID };
+
+export type NotificationChannel = 'EMAIL' | 'FCM' | 'IN_APP' | 'SMS' | 'WEB_PUSH';
+
+export type NotificationSetting = {
+  category: NotificationCategory;
+  channel: NotificationChannel;
+  enabled: boolean;
+  editable: boolean;
+};
+
+export type QuietHours = { start: string; end: string; timezone: string };
+
+export type NotificationPreferences = { settings: NotificationSetting[]; quietHours: QuietHours | null };
+
+export type SettingInput = Pick<NotificationSetting, 'category' | 'channel' | 'enabled'>;
+
+export type WebPushInput = { endpoint: string; p256dh: string; auth: string };
+
+export type ConversationKind = 'SELLER' | 'SUPPORT';
+
+export type Conversation = {
+  id: ID;
+  kind: ConversationKind;
+  customerId: ID;
+  counterpartId: ID;
+  orderId: ID | null;
+  lastMessageAt: DateTime | null;
+  lastMessagePreview: string | null;
+  lastSeq: number;
+  unread: number;
+  product: ProductRef | null;
+};
+
+export type ConversationPage = { total: number; items: Conversation[] };
+
+export type ChatMessage = {
+  id: ID;
+  conversationId: ID;
+  senderId: ID;
+  body: string;
+  attachments: string[];
+  createdAt: DateTime;
+  seq: number;
+  clientMessageId: string | null;
+};
+
+export type MessageInput = { body: string; attachments?: string[]; clientMessageId?: string | null };
+
+export type StartConversationResult = { conversation: Conversation; message: ChatMessage };

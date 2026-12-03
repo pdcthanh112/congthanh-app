@@ -15,12 +15,12 @@ class ProductViewPersistenceAdapter implements ProductViews {
     }
 
     @Override
-    public Long record(String productId, String customerId, Instant viewedAt) {
+    public Long record(Long productId, String customerId, Instant viewedAt) {
         return jpa.save(ProductViewEntity.builder().productId(productId).viewBy(customerId).viewedAt(viewedAt).build()).getId();
     }
 
     @Override
-    public long count(String productId) {
+    public long count(Long productId) {
         return jpa.countByProduct(productId);
     }
 }

@@ -15,6 +15,11 @@ log = logging.getLogger(__name__)
 BLOCK_KINDS = ("EMAIL", "PHONE", "IP", "DEVICE", "CARD", "CUSTOMER")
 # Feature stream cũ hơn mức này coi như không có (job dừng lâu hoặc khách không hoạt động).
 STREAM_MAX_AGE = timedelta(hours=1)
+# Giới hạn trang khi liệt kê và độ dài ghi chú/lý do trước khi lưu.
+MAX_REVIEWS_PAGE = 200
+MAX_BLOCKS_PAGE = 500
+MAX_NOTE_LENGTH = 1000
+MAX_REASON_LENGTH = 500
 
 
 class NotFound(Exception):
@@ -111,13 +116,13 @@ class FraudService:
         status = status.upper()
         if status not in ("PENDING", "APPROVED", "REJECTED"):
             raise Invalid("status must be PENDING, APPROVED or REJECTED")
-        return await self.store.list_reviews(status, max(1, min(limit, 200)), max(0, offset))
+        return await self.store.list_reviews(status, max(1, min(limit, MAX_REVIEWS_PAGE)), max(0, offset))
 
     async def decide(self, assessment_id: str, decision: str, by: str, note: str) -> StoredAssessment:
         decision = decision.upper()
         if decision not in (Decision.APPROVE, Decision.REJECT):
             raise Invalid("decision must be APPROVE or REJECT")
-        return await self.store.decide_review(assessment_id, decision, by, note.strip()[:1000])
+        return await self.store.decide_review(assessment_id, decision, by, note.strip()[:MAX_NOTE_LENGTH])
 
     async def block(self, kind: str, value: str, reason: str, by: str) -> None:
         kind = kind.upper()
@@ -125,7 +130,7 @@ class FraudService:
             raise Invalid("kind must be one of " + ", ".join(BLOCK_KINDS))
         if not value.strip():
             raise Invalid("value is required")
-        await self.store.block(kind, normalize_block_value(kind, value), reason.strip()[:500], by)
+        await self.store.block(kind, normalize_block_value(kind, value), reason.strip()[:MAX_REASON_LENGTH], by)
 
     async def unblock(self, kind: str, value: str) -> None:
         kind = kind.upper()
@@ -133,4 +138,4 @@ class FraudService:
             raise NotFound("entry not found")
 
     async def blocks(self, limit: int) -> list[dict]:
-        return await self.store.list_blocks(max(1, min(limit, 500)))
+        return await self.store.list_blocks(max(1, min(limit, MAX_BLOCKS_PAGE)))

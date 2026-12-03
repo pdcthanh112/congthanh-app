@@ -1,4 +1,3 @@
-// Package messaging nhận câu trả lời của các processor trên topic ecommerce.privacy.events.
 package messaging
 
 import (
@@ -7,11 +6,12 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/pdcthanh112/CongThanhApp/backend/app/ecommerce/libs/go/platform/privacy"
 	commonv1 "github.com/pdcthanh112/CongThanhApp/backend/app/ecommerce/libs/go/proto/ecommerce/common/v1"
 	privacyv1 "github.com/pdcthanh112/CongThanhApp/backend/app/ecommerce/libs/go/proto/ecommerce/privacy/v1"
 )
 
-const TopicPrivacyEvents = "ecommerce.privacy.events"
+const TopicPrivacyEvents = privacy.Topic
 
 var (
 	erasureCompletedType = string((&privacyv1.ErasureCompleted{}).ProtoReflect().Descriptor().FullName())
@@ -22,9 +22,6 @@ type ReplyHandler interface {
 	ProcessorReply(ctx context.Context, requestID, processor string, retained bool, reason, objectKey string) error
 }
 
-// Handler bỏ qua event do chính privacy-service phát (ErasureRequested, ConsentChanged...) trên cùng topic.
-// Lưu ý: kafka.Consumer đã mở transaction cho processed_events; use case mở transaction riêng để khoá yêu cầu,
-// nên trùng lặp hiếm hoi (commit use case rồi chết trước commit processed_events) được domain bỏ qua vì idempotent.
 func Handler(h ReplyHandler) func(ctx context.Context, _ pgx.Tx, env *commonv1.EventEnvelope) error {
 	return func(ctx context.Context, _ pgx.Tx, env *commonv1.EventEnvelope) error {
 		switch env.GetType() {

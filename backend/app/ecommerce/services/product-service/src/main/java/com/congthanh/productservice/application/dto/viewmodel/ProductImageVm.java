@@ -1,4 +1,4 @@
 package com.congthanh.productservice.application.dto.viewmodel;
 
-public record ProductImageVm(Long id, String imagePath) {
+public record ProductImageVm(String id, String imagePath) {
 }

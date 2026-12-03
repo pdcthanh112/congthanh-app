@@ -1,6 +1,7 @@
 package com.congthanh.productservice.adapter.in.web;
 
 import com.congthanh.commonservice.model.response.Response;
+import com.congthanh.productservice.application.dto.IdText;
 import com.congthanh.productservice.application.dto.ProductImageDTO;
 import com.congthanh.productservice.application.port.in.ProductAccessUseCase;
 import com.congthanh.productservice.application.port.in.ProductImageService;
@@ -25,18 +26,18 @@ public class ProductImageController {
     private final ProductAccessUseCase access;
 
     @GetMapping("/getByProduct")
-    public ResponseEntity<Response<List<ProductImageDTO>>> getImageByProduct(@RequestParam("product") String productId) {
+    public ResponseEntity<Response<List<ProductImageDTO>>> getImageByProduct(@RequestParam("product") Long productId) {
         return ResponseEntity.ok(ok(productImageService.getImageByProduct(productId), "Get successfully"));
     }
 
     @PostMapping("/create")
     public ResponseEntity<Response<ProductImageDTO>> addProductImage(@RequestBody ProductImageDTO productImageDTO, Authentication auth) {
-        access.requireModifiable(productImageDTO.getProduct(), Actors.of(auth));
+        access.requireModifiable(IdText.require("product", productImageDTO.getProduct()), Actors.of(auth));
         return ResponseEntity.status(HttpStatus.CREATED).body(ok(productImageService.addProductImage(productImageDTO), "Create successfully"));
     }
 
     @DeleteMapping("/{productId}/{imageId}")
-    public ResponseEntity<Void> deleteProductImage(@PathVariable("productId") String productId, @PathVariable("imageId") Long imageId,
+    public ResponseEntity<Void> deleteProductImage(@PathVariable("productId") Long productId, @PathVariable("imageId") Long imageId,
                                                    Authentication auth) {
         access.requireModifiable(productId, Actors.of(auth));
         productImageService.deleteProductImage(productId, imageId);

@@ -28,8 +28,8 @@ public final class Product {
     private static final int MAX_NAME = 255;
     private static final int MAX_SKU = 64;
 
-    private final String id;
-    private final String parentId;
+    private final Long id;
+    private final Long parentId;
     private String name;
     private String slug;
     private String sku;
@@ -54,19 +54,19 @@ public final class Product {
 
     private final List<ProductEvent> events = new ArrayList<>();
 
-    private Product(String id, String parentId, String variantKey, Long version) {
+    private Product(Long id, Long parentId, String variantKey, Long version) {
         this.id = Objects.requireNonNull(id, "id");
         this.parentId = parentId;
         this.variantKey = variantKey;
         this.version = version;
     }
 
-    public record Draft(String id, String name, String slug, String sku, String gtin, Money price, String description,
+    public record Draft(Long id, String name, String slug, String sku, String gtin, Money price, String description,
                         String supplier, Long brandId, boolean featured, List<String> categoryIds,
                         List<ProductImage> images, Long thumbnailId, String ownerId) {
     }
 
-    public record VariantDraft(String id, String name, String sku, String gtin, Money price, ProductStatus status) {
+    public record VariantDraft(Long id, String name, String sku, String gtin, Money price, ProductStatus status) {
     }
 
     public static Product create(Draft d) {
@@ -484,7 +484,7 @@ public final class Product {
     // ------------------------------------------------------------------ dựng lại từ storage
 
     /** Trạng thái lưu trữ của aggregate; adapter persistence dựng từ entity. Không kiểm tra lại, không phát event. */
-    public record State(String id, String parentId, String name, String slug, String sku, String gtin,
+    public record State(Long id, Long parentId, String name, String slug, String sku, String gtin,
                         String description, Money price, String supplier, Long brandId, boolean featured,
                         ProductStatus status, Long thumbnailId, boolean hasVariant, String variantKey, Long version,
                         List<ProductImage> images, List<CategoryAssignment> categories, List<AttributeValue> attributes,
@@ -518,8 +518,8 @@ public final class Product {
         return p;
     }
 
-    public String id() { return id; }
-    public String parentId() { return parentId; }
+    public Long id() { return id; }
+    public Long parentId() { return parentId; }
     public boolean isVariant() { return parentId != null; }
     public String name() { return name; }
     public String slug() { return slug; }

@@ -13,6 +13,9 @@ import java.util.Objects;
 
 public final class Subscription {
 
+    /** Lần giao phải cách hôm nay ít nhất 3 ngày để kịp nhắc và đặt đơn. */
+    public static final int MIN_LEAD_DAYS = 3;
+
     public record Schedule(Duration reminderLead, Duration orderLead, List<Duration> retryBackoff) {
         public static Schedule defaults() {
             return new Schedule(Duration.ofDays(3), Duration.ofDays(2),
@@ -67,8 +70,8 @@ public final class Subscription {
                                       LocalDate firstDelivery, String paymentMethodRef, String currency,
                                       String addressId, LocalDate today, Instant now) {
         validate(lines, intervalDays);
-        if (firstDelivery == null || !firstDelivery.isAfter(today.plusDays(2))) {
-            throw SubscriptionException.invalid("first delivery must be at least 3 days from today");
+        if (firstDelivery == null || firstDelivery.isBefore(today.plusDays(MIN_LEAD_DAYS))) {
+            throw SubscriptionException.invalid("first delivery must be at least " + MIN_LEAD_DAYS + " days from today");
         }
         if (paymentMethodRef == null || paymentMethodRef.isBlank()) {
             throw SubscriptionException.invalid("a saved payment method is required");
@@ -138,7 +141,7 @@ public final class Subscription {
             throw SubscriptionException.conflict("subscription " + id + " is not paused");
         }
         pausedUntil = null;
-        while (!nextDeliveryDate.isAfter(today.plusDays(2))) {
+        while (nextDeliveryDate.isBefore(today.plusDays(MIN_LEAD_DAYS))) {
             nextDeliveryDate = nextDeliveryDate.plusDays(intervalDays);
         }
         transition(SubscriptionStatus.ACTIVE, "CUSTOMER_RESUMED");

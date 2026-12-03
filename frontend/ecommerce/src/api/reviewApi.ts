@@ -1,35 +1,38 @@
 import { gql } from '@/graphql/client';
-import { ProductReviewsQuery } from '@/graphql/documents';
-import { ok, paged, toReview, toReviewStatistic } from '@/graphql/legacy';
-import { Response, ResponseWithPagination } from '@/models/types';
-import { Review, ReviewStatistic } from '@/models/types/Review';
+import {
+  DeleteMyReviewMutation,
+  EditReviewMutation,
+  MarkReviewHelpfulMutation,
+  MyPendingReviewsQuery,
+  MyReviewsQuery,
+  ProductReviewsQuery,
+  SubmitReviewMutation,
+} from '@/graphql/documents';
+import type { EditReviewInput, MyReview, PendingReview, ReviewPage, SubmitReviewInput } from '@/graphql/types';
+import type { ReviewFilter } from '@/models/types';
 
-// Đánh giá (review-service, qua supergraph: Product.ratingSummary / Product.reviews).
-export const getStatisticFromProduct = async (productId: string): Promise<Response<ReviewStatistic>> => {
-  const { product } = await gql(ProductReviewsQuery, { productId, size: 1 });
-  const withMedia =
-    (await gql(ProductReviewsQuery, { productId, size: 1, withMedia: true })).product?.reviews.total ?? 0;
-  return ok(toReviewStatistic(product?.ratingSummary ?? { average: 0, count: 0, stars: [] }, withMedia));
-};
-
-export const getReviewByProduct = async (
-  productId: string,
-  filter: { rating?: number | null; hasMedia?: boolean },
-  pagination: { page: number; limit?: number }
-): Promise<ResponseWithPagination<Review>> => {
-  const size = pagination.limit ?? 5;
+export const getProductReviews = async (productId: string, filter: ReviewFilter, page: number, size: number): Promise<ReviewPage> => {
   const { product } = await gql(ProductReviewsQuery, {
     productId,
-    page: pagination.page,
+    page,
     size,
     rating: filter.rating || null,
-    withMedia: Boolean(filter.hasMedia),
+    withMedia: Boolean(filter.withMedia),
+    sort: filter.sort ?? 'HELPFUL',
   });
-  const reviews = product?.reviews ?? { total: 0, items: [] };
-  return paged(
-    reviews.items.map((r) => toReview(r, productId)),
-    pagination.page,
-    size,
-    reviews.total
-  );
+  return product?.reviews ?? { total: 0, items: [] };
 };
+
+export const countReviewsWithMedia = async (productId: string): Promise<number> => (await getProductReviews(productId, { withMedia: true }, 1, 1)).total;
+
+export const submitReview = async (input: SubmitReviewInput): Promise<MyReview> => (await gql(SubmitReviewMutation, { input })).submitReview;
+
+export const editReview = async (id: string, input: EditReviewInput, version: number): Promise<MyReview> => (await gql(EditReviewMutation, { id, input, version })).editReview;
+
+export const deleteMyReview = async (id: string): Promise<boolean> => (await gql(DeleteMyReviewMutation, { id })).deleteMyReview;
+
+export const markReviewHelpful = async (id: string): Promise<boolean> => (await gql(MarkReviewHelpfulMutation, { id })).markReviewHelpful;
+
+export const getMyReviews = async (page: number, size: number): Promise<{ total: number; items: MyReview[] }> => (await gql(MyReviewsQuery, { page, size })).myReviews;
+
+export const getMyPendingReviews = async (limit = 50): Promise<PendingReview[]> => (await gql(MyPendingReviewsQuery, { limit })).myPendingReviews;

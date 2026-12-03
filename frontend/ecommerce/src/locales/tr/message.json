@@ -69,7 +69,9 @@
     "next_page": "Sonraki sayfa",
     "banner": "Kampanyalar",
     "go_to_slide": "{index}. slayta git",
-    "wishlist": "İstek listesi"
+    "wishlist": "İstek listesi",
+    "cancel": "İptal",
+    "confirm": "Onayla"
   },
   "manage": {
     "profile": "Profil",

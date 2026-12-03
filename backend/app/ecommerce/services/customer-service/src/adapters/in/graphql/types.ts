@@ -1,10 +1,9 @@
 import { Directive, Field, Float, ID, InputType, Int, ObjectType, registerEnumType } from "@nestjs/graphql";
+import type { AddressLabel } from "../../../domain/shipping-address.js";
 
-export enum AddressLabelGql {
-  HOME = "HOME",
-  OFFICE = "OFFICE",
-  OTHER = "OTHER",
-}
+/** Giá trị lấy đúng từ AddressLabel của domain: thêm/bớt giá trị ở domain mà quên sửa ở đây thì tsc báo lỗi. */
+export const AddressLabelGql = { HOME: "HOME", OFFICE: "OFFICE", OTHER: "OTHER" } as const satisfies { [K in AddressLabel]: K };
+export type AddressLabelGql = AddressLabel;
 registerEnumType(AddressLabelGql, { name: "AddressLabel" });
 
 @ObjectType("ShippingAddress")

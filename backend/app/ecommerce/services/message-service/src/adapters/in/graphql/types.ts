@@ -1,9 +1,9 @@
 import { Directive, Field, ID, InputType, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
+import type { ConversationKind } from '../../../domain/conversation.js';
 
-export enum ConversationKindGql {
-  SELLER = 'SELLER',
-  SUPPORT = 'SUPPORT',
-}
+/** Giá trị lấy đúng từ ConversationKind của domain: thêm/bớt giá trị ở domain mà quên sửa ở đây thì tsc báo lỗi. */
+export const ConversationKindGql = { SELLER: 'SELLER', SUPPORT: 'SUPPORT' } as const satisfies { [K in ConversationKind]: K };
+export type ConversationKindGql = ConversationKind;
 registerEnumType(ConversationKindGql, { name: 'ConversationKind' });
 
 @ObjectType('Product')

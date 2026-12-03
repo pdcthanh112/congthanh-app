@@ -82,7 +82,7 @@ export default function AppSidebar({ onNavigate }: { onNavigate?: () => void }) 
                 <li key={item.id}>
                   <button
                     type="button"
-                    className="w-full hover:bg-gray-100 px-6 py-2 flex justify-between items-center text-left"
+                    className="w-full hover:bg-gray-100 px-6 py-2 flex justify-between items-center text-start"
                     onClick={() => setSelected(item)}
                   >
                     <span className="truncate">{item.name}</span>

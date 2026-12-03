@@ -4,7 +4,7 @@ import com.congthanh.productservice.application.dto.ProductViewDTO;
 
 public interface ProductViewService {
 
-    long getTotalViewOfProduct(String productId);
+    long getTotalViewOfProduct(Long productId);
 
-    ProductViewDTO addProductView(String productId, String customerId);
+    ProductViewDTO addProductView(Long productId, String customerId);
 }

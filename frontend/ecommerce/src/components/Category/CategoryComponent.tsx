@@ -1,15 +1,14 @@
 'use client';
-import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { getAllCategoryJson } from '@/api/categoryApi';
 import { Link } from '@/i18n/routing';
 import type { Category } from '@/models/types';
 import { CATEGORY_KEY } from '@/utils/constants/queryKey';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import CategoryComponentSkeleton from './CategoryComponentSkeleton';
 
 type Tree = Extract<Category, { children: unknown }>;
 
-/** Menu danh mục (mega menu): cột trái danh mục gốc, bên phải danh mục con của mục đang trỏ/focus. */
 export default function CategoryComponent() {
   const { data: categoryData, isLoading } = useQuery({
     queryKey: [CATEGORY_KEY],
@@ -22,7 +21,7 @@ export default function CategoryComponent() {
 
   return (
     <div className="flex flex-col sm:flex-row max-h-[70vh] sm:h-[30rem]">
-      <ul className="list-none sm:w-1/4 overflow-y-auto border-b-2 sm:border-b-0 sm:border-r-2 border-gray-300">
+      <ul className="list-none sm:w-1/4 overflow-y-auto border-b-2 sm:border-b-0 sm:border-e-2 border-gray-300">
         {categoryData?.map((category) => (
           <li key={category.id}>
             <Link

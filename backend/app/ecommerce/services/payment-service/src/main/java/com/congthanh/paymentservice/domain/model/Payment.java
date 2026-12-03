@@ -9,13 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Một lần thanh toán cho một đơn (order_id unique). Chuyển trạng thái idempotent vì activity
- * Temporal và webhook của cổng thanh toán đều có thể đến nhiều lần.
- */
 public final class Payment {
 
-    private final String id;
+    private final Long id;
     private final String orderId;
     private final String customerId;
     private final Money amount;
@@ -34,7 +30,7 @@ public final class Payment {
 
     private final List<PaymentEvent> events = new ArrayList<>();
 
-    private Payment(String id, String orderId, String customerId, Money amount, PaymentMethod method,
+    private Payment(Long id, String orderId, String customerId, Money amount, PaymentMethod method,
                     String provider, String providerRef, PaymentStatus status, String redirectUrl,
                     String failureReason, Instant authorizationExpiresAt, Instant createdAt, Instant updatedAt,
                     long version, BigDecimal refundedAmount) {
@@ -55,7 +51,7 @@ public final class Payment {
         this.refundedAmount = refundedAmount == null ? BigDecimal.ZERO : refundedAmount;
     }
 
-    public static Payment initiate(String id, String orderId, String customerId, Money amount, PaymentMethod method,
+    public static Payment initiate(Long id, String orderId, String customerId, Money amount, PaymentMethod method,
                                    String provider, Instant now) {
         if (orderId == null || orderId.isBlank()) {
             throw PaymentException.invalid("orderId is required");
@@ -64,7 +60,7 @@ public final class Payment {
                 null, null, null, now, now, 0, BigDecimal.ZERO);
     }
 
-    public static Payment rehydrate(String id, String orderId, String customerId, Money amount, PaymentMethod method,
+    public static Payment rehydrate(Long id, String orderId, String customerId, Money amount, PaymentMethod method,
                                     String provider, String providerRef, PaymentStatus status, String redirectUrl,
                                     String failureReason, Instant authorizationExpiresAt, Instant createdAt,
                                     Instant updatedAt, long version) {
@@ -72,7 +68,7 @@ public final class Payment {
                 failureReason, authorizationExpiresAt, createdAt, updatedAt, version, BigDecimal.ZERO);
     }
 
-    public static Payment rehydrate(String id, String orderId, String customerId, Money amount, PaymentMethod method,
+    public static Payment rehydrate(Long id, String orderId, String customerId, Money amount, PaymentMethod method,
                                     String provider, String providerRef, PaymentStatus status, String redirectUrl,
                                     String failureReason, Instant authorizationExpiresAt, Instant createdAt,
                                     Instant updatedAt, long version, BigDecimal refundedAmount) {
@@ -197,7 +193,7 @@ public final class Payment {
         throw PaymentException.conflict("cannot " + action + " payment " + id + " in status " + status);
     }
 
-    public String id() { return id; }
+    public Long id() { return id; }
     public String orderId() { return orderId; }
     public String customerId() { return customerId; }
     public Money amount() { return amount; }

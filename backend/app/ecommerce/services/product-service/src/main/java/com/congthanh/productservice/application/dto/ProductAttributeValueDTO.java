@@ -5,24 +5,19 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serial;
-import java.io.Serializable;
 import java.math.BigDecimal;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ProductAttributeValueDTO implements Serializable {
+public class ProductAttributeValueDTO {
 
-    @Serial
-    private static final long serialVersionUID = 2L;
-
-    private Long id;
+    private String id;
 
     private String attribute;
 
-    private Long attributeId;
+    private String attributeId;
 
     private String attributeCode;
 
@@ -36,7 +31,7 @@ public class ProductAttributeValueDTO implements Serializable {
 
     private int attributeOrder;
 
-    private Long groupId;
+    private String groupId;
 
     private String groupName;
 

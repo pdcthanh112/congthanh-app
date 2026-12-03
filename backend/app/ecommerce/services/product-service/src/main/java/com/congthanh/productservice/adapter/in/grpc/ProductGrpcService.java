@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -38,10 +39,11 @@ public class ProductGrpcService extends ProductServiceGrpc.ProductServiceImplBas
 
     @Override
     public void getProductById(ProductRequest request, StreamObserver<ProductResponse> responseObserver) {
-        ProductDTO product = productService.getProductById(request.getProductId());
+        Long productId = parseId(request.getProductId());
+        ProductDTO product = productId == null ? null : productService.getProductById(productId);
         if (product != null) {
             ProductResponse response = ProductResponse.newBuilder()
-                    .setId(product.getId())
+                    .setId(String.valueOf(product.getId()))
                     .setName(product.getName())
                     .build();
             responseObserver.onNext(response);
@@ -57,7 +59,7 @@ public class ProductGrpcService extends ProductServiceGrpc.ProductServiceImplBas
 
         try {
             List<String> productIds = request.getProductIdsList();
-            List<Product> products = productService.findByIds(productIds);
+            List<Product> products = productService.findByIds(parseIds(productIds));
 
             if (products.size() != productIds.size()) {
                 responseBuilder.setErrorCode("NOT_FOUND")
@@ -93,8 +95,8 @@ public class ProductGrpcService extends ProductServiceGrpc.ProductServiceImplBas
                     .withDescription("at most 200 product ids per call").asRuntimeException());
             return;
         }
-        Map<String, Product> byId = productService.findByIds(ids).stream()
-                .collect(Collectors.toMap(Product::id, Function.identity(), (a, b) -> a));
+        Map<String, Product> byId = productService.findByIds(parseIds(ids)).stream()
+                .collect(Collectors.toMap(p -> String.valueOf(p.id()), Function.identity(), (a, b) -> a));
         GetProductsByIdsResponse.Builder response = GetProductsByIdsResponse.newBuilder();
         for (String id : ids) {
             Product p = byId.get(id);
@@ -111,7 +113,7 @@ public class ProductGrpcService extends ProductServiceGrpc.ProductServiceImplBas
 
     private static ProductDetail toDetail(Product p, boolean active) {
         ProductDetail.Builder b = ProductDetail.newBuilder()
-                .setProductId(p.id())
+                .setProductId(String.valueOf(p.id()))
                 .setSku(p.sku() != null ? p.sku() : "")
                 .setName(p.name())
                 .setCurrency(p.price() != null ? p.price().currency() : "")
@@ -121,12 +123,22 @@ public class ProductGrpcService extends ProductServiceGrpc.ProductServiceImplBas
                 .setSellerActive(true);
         if (p.price() != null) {
             Money price = money(p.price().amount(), p.price().currency());
-            // Giá bán cuối cùng theo bảng giá thuộc pricing-service; ở đây là giá niêm yết gốc.
             b.setOriginalPriceMoney(price).setSellingPriceMoney(price);
-            // Trường double cũ giữ cho client chưa chuyển sang *_money (deprecated).
             b.setOriginalPrice(p.price().amount().doubleValue()).setSellingPrice(p.price().amount().doubleValue());
         }
         return b.build();
+    }
+
+    private static Long parseId(String id) {
+        try {
+            return Long.valueOf(id);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static List<Long> parseIds(List<String> ids) {
+        return ids.stream().map(ProductGrpcService::parseId).filter(Objects::nonNull).toList();
     }
 
     private static Money money(BigDecimal amount, String currency) {

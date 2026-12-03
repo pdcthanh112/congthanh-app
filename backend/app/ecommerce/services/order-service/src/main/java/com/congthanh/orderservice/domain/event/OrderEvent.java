@@ -6,22 +6,21 @@ import com.congthanh.orderservice.domain.model.OrderLine;
 
 import java.util.List;
 
-/** Event miền của Order; adapter persistence chuyển thành protobuf và ghi outbox cùng transaction. */
 public sealed interface OrderEvent {
 
-    String orderId();
+    Long orderId();
 
-    record OrderPlaced(String orderId, String customerId, List<OrderLine> lines, Money total,
+    record OrderPlaced(Long orderId, String customerId, List<OrderLine> lines, Money total,
                        String checkoutWorkflowId, Address shippingAddress) implements OrderEvent {
     }
 
-    record OrderConfirmed(String orderId, String paymentId, String customerId, Money total) implements OrderEvent {
+    record OrderConfirmed(Long orderId, String paymentId, String customerId, Money total) implements OrderEvent {
 
-        public OrderConfirmed(String orderId, String paymentId) {
+        public OrderConfirmed(Long orderId, String paymentId) {
             this(orderId, paymentId, null, null);
         }
     }
 
-    record OrderCancelled(String orderId, String reason, String reservationId) implements OrderEvent {
+    record OrderCancelled(Long orderId, String reason, String reservationId) implements OrderEvent {
     }
 }

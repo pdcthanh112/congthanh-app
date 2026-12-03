@@ -1,22 +1,13 @@
 import { Field, ID, InputType, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
+import type { BroadcastAudience, BroadcastStatus } from '../../../domain/broadcast.js';
+import type { Category, Channel } from '../../../domain/notification.js';
 
-export enum ChannelGql {
-  IN_APP = 'IN_APP',
-  EMAIL = 'EMAIL',
-  SMS = 'SMS',
-  WEB_PUSH = 'WEB_PUSH',
-  FCM = 'FCM',
-}
-export enum CategoryGql {
-  ORDER = 'ORDER',
-  PAYMENT = 'PAYMENT',
-  REVIEW = 'REVIEW',
-  WISHLIST = 'WISHLIST',
-  PROMOTION = 'PROMOTION',
-  MESSAGE = 'MESSAGE',
-  SYSTEM = 'SYSTEM',
-  INVENTORY = 'INVENTORY',
-}
+/** Giá trị lấy đúng từ Channel của domain: thêm/bớt giá trị ở domain mà quên sửa ở đây thì tsc báo lỗi. */
+export const ChannelGql = { IN_APP: 'IN_APP', EMAIL: 'EMAIL', SMS: 'SMS', WEB_PUSH: 'WEB_PUSH', FCM: 'FCM' } as const satisfies { [K in Channel]: K };
+export type ChannelGql = Channel;
+/** Giá trị lấy đúng từ Category của domain: thêm/bớt giá trị ở domain mà quên sửa ở đây thì tsc báo lỗi. */
+export const CategoryGql = { ORDER: 'ORDER', PAYMENT: 'PAYMENT', REVIEW: 'REVIEW', WISHLIST: 'WISHLIST', PROMOTION: 'PROMOTION', MESSAGE: 'MESSAGE', SYSTEM: 'SYSTEM', INVENTORY: 'INVENTORY' } as const satisfies { [K in Category]: K };
+export type CategoryGql = Category;
 registerEnumType(ChannelGql, { name: 'NotificationChannel' });
 registerEnumType(CategoryGql, { name: 'NotificationCategory' });
 
@@ -91,17 +82,12 @@ export class SendNotificationInput {
 
 // ---------- gửi hàng loạt (ADR 0034) ----------
 
-export enum BroadcastStatusGql {
-  SCHEDULED = 'SCHEDULED',
-  EXPANDING = 'EXPANDING',
-  SENDING = 'SENDING',
-  COMPLETED = 'COMPLETED',
-  CANCELLED = 'CANCELLED',
-}
-export enum BroadcastAudienceKindGql {
-  ALL_USERS = 'ALL_USERS',
-  ROLE = 'ROLE',
-}
+/** Giá trị lấy đúng từ BroadcastStatus của domain: thêm/bớt giá trị ở domain mà quên sửa ở đây thì tsc báo lỗi. */
+export const BroadcastStatusGql = { SCHEDULED: 'SCHEDULED', EXPANDING: 'EXPANDING', SENDING: 'SENDING', COMPLETED: 'COMPLETED', CANCELLED: 'CANCELLED' } as const satisfies { [K in BroadcastStatus]: K };
+export type BroadcastStatusGql = BroadcastStatus;
+/** Giá trị lấy đúng từ BroadcastAudience['kind'] của domain: thêm/bớt giá trị ở domain mà quên sửa ở đây thì tsc báo lỗi. */
+export const BroadcastAudienceKindGql = { ALL_USERS: 'ALL_USERS', ROLE: 'ROLE' } as const satisfies { [K in BroadcastAudience['kind']]: K };
+export type BroadcastAudienceKindGql = BroadcastAudience['kind'];
 registerEnumType(BroadcastStatusGql, { name: 'BroadcastStatus' });
 registerEnumType(BroadcastAudienceKindGql, { name: 'BroadcastAudienceKind' });
 

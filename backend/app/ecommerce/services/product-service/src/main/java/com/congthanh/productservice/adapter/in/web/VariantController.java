@@ -42,7 +42,7 @@ class VariantController {
     }
 
     @PostMapping("/products/{parentId}/variants")
-    ResponseEntity<Response<ProductVariantVm>> createVariant(@PathVariable("parentId") String parentId,
+    ResponseEntity<Response<ProductVariantVm>> createVariant(@PathVariable("parentId") Long parentId,
                                                              @RequestBody @Valid CreateVariantRequest request,
                                                              Authentication auth) {
         access.requireModifiable(parentId, Actors.of(auth));

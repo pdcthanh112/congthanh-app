@@ -21,7 +21,7 @@ public interface PaymentUseCases {
     record PartialRefundCommand(String orderId, String refundId, BigDecimal amount, String currency, String reason) {
     }
 
-    record RefundResult(String refundId, String paymentId, BigDecimal amount, String currency, boolean fullyRefunded) {
+    record RefundResult(String refundId, Long paymentId, BigDecimal amount, String currency, boolean fullyRefunded) {
     }
 
     CallbackOutcome handleCallback(PaymentMethod method, Map<String, String> params);
@@ -34,7 +34,7 @@ public interface PaymentUseCases {
                             PaymentMethod method, String paymentToken, String returnUrl, String clientIp) {
     }
 
-    record Authorization(String paymentId, boolean actionRequired, String redirectUrl) {
+    record Authorization(Long paymentId, boolean actionRequired, String redirectUrl) {
     }
 
     record CallbackOutcome(boolean acknowledged, String orderId, boolean success, String message) {

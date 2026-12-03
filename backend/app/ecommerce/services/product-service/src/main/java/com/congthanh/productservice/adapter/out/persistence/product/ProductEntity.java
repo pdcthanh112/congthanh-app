@@ -23,9 +23,8 @@ import java.util.Set;
 @Table(name = "products")
 class ProductEntity extends BaseEntity {
 
-    @JdbcTypeCode(SqlTypes.BIGINT)
     @Id
-    private String id;
+    private Long id;
 
     @Column(nullable = false)
     private String name;
@@ -50,15 +49,13 @@ class ProductEntity extends BaseEntity {
     @Builder.Default
     private List<ProductEntity> variant = new ArrayList<>();
 
-    /** Id các giá trị option đã chọn, sắp tăng dần, nối '-'; chỉ variant mới có. */
     @Column(name = "variant_key")
     private String variantKey;
 
-    /** Giá niêm yết gốc; giá bán theo bảng giá thuộc pricing-service. */
     @Column(name = "price", precision = 19, scale = 4)
     private BigDecimal price;
 
-    @JdbcTypeCode(SqlTypes.CHAR) // character(3): thiếu dòng này Hibernate validate báo sai kiểu (bpchar ≠ varchar)
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "currency", length = 3, columnDefinition = "character(3)")
     private String currency;
 
@@ -70,7 +67,6 @@ class ProductEntity extends BaseEntity {
 
     private String supplier;
 
-    /** Subject của SELLER sở hữu; {@code null} là sản phẩm của sàn. */
     @Column(name = "owner_id", length = 64)
     private String ownerId;
 

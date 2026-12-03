@@ -38,16 +38,14 @@ public class ProductReadModelService implements ProductReadModelUseCase {
         this.products = products;
         this.store = store;
         this.assembler = assembler;
-        // REPEATABLE READ: mọi câu SELECT thấy cùng một snapshot, lấy tại câu đầu tiên (snapshotMicros) — chính
-        // là coreVersion. Snapshot sau luôn mới hơn snapshot trước nên so coreVersion là đủ để không ghi lùi.
         this.snapshotTx = new TransactionTemplate(txManager);
         this.snapshotTx.setReadOnly(true);
         this.snapshotTx.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
     }
 
     @Override
-    public ProductDocument getById(String id) {
-        return read(store.findById(id), r -> r.byId(id));
+    public ProductDocument getById(Long id) {
+        return read(store.findById(String.valueOf(id)), r -> r.byId(id));
     }
 
     @Override
@@ -67,27 +65,26 @@ public class ProductReadModelService implements ProductReadModelUseCase {
     }
 
     @Override
-    public void refresh(String productId) {
-        String parentId = refreshOne(productId);
+    public void refresh(Long productId) {
+        Long parentId = refreshOne(productId);
         if (parentId != null) {
             refreshOne(parentId);
         }
     }
 
-    /** @return id sản phẩm cha nếu đây là variant (document cha nhúng danh sách variant). */
-    private String refreshOne(String productId) {
+    private Long refreshOne(Long productId) {
         ProductDocument doc = snapshotTx.execute(s -> {
             long version = snapshots.snapshotMicros();
             return snapshots.byId(productId).map(p -> assembler.assemble(p, version)).orElse(null);
         });
         if (doc == null) {
-            store.delete(productId);
+            store.delete(String.valueOf(productId));
             return null;
         }
         if (!store.upsertCore(doc)) {
             log.debug("read model for {} already newer than {}", productId, doc.getCoreVersion());
         }
-        return doc.getParentId();
+        return doc.getParentId() == null ? null : Long.valueOf(doc.getParentId());
     }
 
     @Override
@@ -119,13 +116,13 @@ public class ProductReadModelService implements ProductReadModelUseCase {
     public RebuildResult rebuildAll() {
         int ok = 0;
         int failed = 0;
-        String after = "0"; // id Snowflake luôn > 0
+        Long after = 0L;
         while (true) {
-            List<String> ids = products.idsAfter(after, REBUILD_BATCH);
+            List<Long> ids = products.idsAfter(after, REBUILD_BATCH);
             if (ids.isEmpty()) {
                 break;
             }
-            for (String id : ids) {
+            for (Long id : ids) {
                 try {
                     refreshOne(id);
                     ok++;

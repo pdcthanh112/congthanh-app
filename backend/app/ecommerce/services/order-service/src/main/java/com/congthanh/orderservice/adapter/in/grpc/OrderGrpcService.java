@@ -22,10 +22,6 @@ import java.math.RoundingMode;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * gRPC nội bộ cho checkout-service: tạo đơn với giá đã chốt. Không đi qua gateway; mạng nội bộ
- * (NetworkPolicy) giới hạn chỉ checkout-service gọi được.
- */
 @GrpcService
 class OrderGrpcService extends OrderServiceGrpc.OrderServiceImplBase {
 
@@ -54,12 +50,12 @@ class OrderGrpcService extends OrderServiceGrpc.OrderServiceImplBase {
                     address(req.getShippingAddress()),
                     req.hasBillingAddress() ? address(req.getBillingAddress()) : null,
                     blankToNull(req.getNote()),
-                    new Priced(req.getOrderId(), prices,
+                    new Priced(requireNumericId(req.getOrderId()), prices,
                             req.hasShippingFee() ? money(req.getShippingFee()) : Money.zero(currency),
                             req.hasTax() ? money(req.getTax()) : Money.zero(currency)),
                     req.hasStoreCredit() ? money(req.getStoreCredit()).amount() : null, req.getLoyaltyPoints()));
             out.onNext(PlaceOrderResponse.newBuilder()
-                    .setOrderId(placed.orderId()).setOrderCode(placed.orderCode()).setStatus(placed.status().name())
+                    .setOrderId(String.valueOf(placed.orderId())).setOrderCode(placed.orderCode()).setStatus(placed.status().name())
                     .setTotal(proto(placed.total())).setDiscount(proto(placed.discount()))
                     .build());
             out.onCompleted();
@@ -72,7 +68,7 @@ class OrderGrpcService extends OrderServiceGrpc.OrderServiceImplBase {
                 case FORBIDDEN -> Status.PERMISSION_DENIED;
                 case UNAVAILABLE -> Status.UNAVAILABLE;
             };
-            // Mã lỗi nghiệp vụ (OUT_OF_STOCK, PROMOTION_...) đặt đầu mô tả để checkout-service hiển thị đúng.
+
             String code = e.code() == null ? "" : e.code() + ": ";
             out.onError(s.withDescription(code + e.getMessage()).asRuntimeException());
         } catch (IllegalArgumentException e) {
@@ -105,6 +101,14 @@ class OrderGrpcService extends OrderServiceGrpc.OrderServiceImplBase {
         BigDecimal units = amount.setScale(0, RoundingMode.DOWN);
         return com.congthanh.ecommerce.common.v1.Money.newBuilder().setCurrencyCode(m.currency())
                 .setUnits(units.longValueExact()).setNanos(amount.subtract(units).movePointRight(9).intValueExact()).build();
+    }
+
+    private static Long requireNumericId(String id) {
+        try {
+            return Long.valueOf(id);
+        } catch (NumberFormatException e) {
+            throw OrderException.invalid("orderId " + id + " is not a numeric id");
+        }
     }
 
     private static String blankToNull(String s) {

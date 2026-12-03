@@ -16,6 +16,9 @@ import java.util.Objects;
 
 public final class Member {
 
+    /** Hạng tính theo chi tiêu 12 tháng gần nhất (cửa sổ trượt). */
+    static final Duration TIER_WINDOW = Duration.ofDays(365);
+
     public record Rules(Duration returnWindow, Duration fallbackConfirm, Duration lotLifetime, String currency,
                         BigDecimal pointValue, long minRedeem) {
         public Rules {
@@ -154,7 +157,7 @@ public final class Member {
     }
 
     public BigDecimal spend12m(Instant now) {
-        Instant from = now.minus(Duration.ofDays(365));
+        Instant from = now.minus(TIER_WINDOW);
         return lots.values().stream()
                 .filter(l -> (l.status() == Lot.Status.AVAILABLE || l.status() == Lot.Status.EXPIRED) && l.earnedAt().isAfter(from))
                 .map(Lot::orderTotal).reduce(BigDecimal.ZERO, BigDecimal::add);

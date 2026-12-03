@@ -5,6 +5,9 @@ import { type AddressDraft, MAX_ADDRESSES_PER_CUSTOMER, nextDefaultAfterDelete, 
 import { MAX_WISHLIST_ITEMS, type WishlistItem } from "../domain/wishlist.js";
 import { CLOCK, type Clock, ID_GENERATOR, type IdGenerator, READ_REPOSITORIES, type ReadRepositories, UNIT_OF_WORK, type UnitOfWork } from "./ports.js";
 
+/** Số bản ghi tối đa mỗi trang khi liệt kê. */
+const MAX_PAGE_SIZE = 100;
+
 @Injectable()
 export class CustomerService {
   constructor(
@@ -76,7 +79,7 @@ export class CustomerService {
   }
 
   wishlist(customerId: string, page: number, size: number): Promise<{ items: WishlistItem[]; total: number }> {
-    const limit = Math.min(Math.max(size, 1), 100);
+    const limit = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
     return this.read.wishlist.list(customerId, limit, Math.max(page - 1, 0) * limit);
   }
 

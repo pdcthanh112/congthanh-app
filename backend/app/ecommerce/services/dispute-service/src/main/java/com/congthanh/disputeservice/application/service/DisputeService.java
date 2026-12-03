@@ -33,8 +33,10 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 public class DisputeService implements DisputeIntake, DisputeDesk, FactsProjection {
-
     private static final Logger log = LoggerFactory.getLogger(DisputeService.class);
+    /** Số tranh chấp tối đa mỗi trang và mỗi lượt quét sắp tới hạn. */
+    private static final int MAX_PAGE_SIZE = 500;
+    private static final int DUE_SOON_BATCH = 200;
     static final Duration DUE_SOON = Duration.ofDays(3);
 
     private final DisputeRepository disputes;
@@ -78,7 +80,7 @@ public class DisputeService implements DisputeIntake, DisputeDesk, FactsProjecti
 
     @Override
     public List<Dispute> byStatus(DisputeStatus status, int limit) {
-        return disputes.byStatus(status, Math.clamp(limit, 1, 500));
+        return disputes.byStatus(status, Math.clamp(limit, 1, MAX_PAGE_SIZE));
     }
 
     @Override
@@ -145,7 +147,7 @@ public class DisputeService implements DisputeIntake, DisputeDesk, FactsProjecti
 
     @Override
     public List<Dispute> dueSoon() {
-        return disputes.openDueBefore(clock.instant().plus(DUE_SOON), 200);
+        return disputes.openDueBefore(clock.instant().plus(DUE_SOON), DUE_SOON_BATCH);
     }
 
     @Override

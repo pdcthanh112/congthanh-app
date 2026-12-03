@@ -20,8 +20,12 @@ export const PATH = {
     ACCOUNT: `${MANAGE_BASE_URL}/account`,
     CHANGE_PASSWORD: `${MANAGE_BASE_URL}/change-password`,
     PROFILE: `${MANAGE_BASE_URL}/profile`,
-    BANKING: `${MANAGE_BASE_URL}/banking`,
     ADDRESS: `${MANAGE_BASE_URL}/address`,
+    REVIEW: `${MANAGE_BASE_URL}/review`,
+    WALLET: `${MANAGE_BASE_URL}/wallet`,
+    RETURN: `${MANAGE_BASE_URL}/return`,
+    SUBSCRIPTION: `${MANAGE_BASE_URL}/subscription`,
+    NOTIFICATION_SETTINGS: `${MANAGE_BASE_URL}/notification-settings`,
   },
   PRODUCT_PATH_URL: {
     PRODUCT: PRODUCT_BASE_URL,
@@ -42,6 +46,9 @@ export const PATH = {
   },
   NOTIFICATION_PATH_URL: {
     NOTIFICATION: `${NOTIFICATION_BASE_URL}/`,
+  },
+  MESSAGE_PATH_URL: {
+    INBOX: '/messages',
   },
   SUPPLIER_PATH_URL: {
     SUPPLIER_DATAIL: `${SUPPLIER_BASE_URL}/`,

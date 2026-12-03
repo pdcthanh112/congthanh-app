@@ -16,7 +16,6 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-/** catalog-service qua gRPC; kênh "catalog" cấu hình ở spring.grpc.client.channels.catalog. */
 @Component
 class CategoryGrpcClient implements CategoryCatalog {
 

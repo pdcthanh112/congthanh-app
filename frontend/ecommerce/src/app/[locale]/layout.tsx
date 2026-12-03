@@ -12,7 +12,7 @@ import AppNavbar from '@/components/app-component/AppNavbar';
 import AppContent from '@/components/app-component/AppContent';
 import Providers from '../providers';
 import { RootLayout } from '@/layout';
-import { isValidLocale, localeDirection, locales, type Locale } from '@/lib/locales';
+import { defaultLocale, isValidLocale, localeDirection, locales, type Locale } from '@/lib/locales';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -22,14 +22,16 @@ const baseOpenGraph = {
   siteName: 'CongThanhApp - Ecommerce',
 };
 
-type Params = Promise<{ locale: Locale }>;
+// Next.js 16 kiểm kiểu params theo route: segment động luôn là string, phải tự thu hẹp về Locale.
+type Params = Promise<{ locale: string }>;
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { locale } = await params;
+  const { locale: raw } = await params;
+  const locale: Locale = isValidLocale(raw) ? raw : defaultLocale;
   const t = await getTranslations({ locale });
 
   return {

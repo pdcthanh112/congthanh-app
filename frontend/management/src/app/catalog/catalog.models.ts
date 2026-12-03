@@ -1,17 +1,15 @@
-/** Kiểu dữ liệu của API quản trị thông số (product-service, ADR 0033). */
-
-export const ATTRIBUTE_DATA_TYPES = ['TEXT', 'NUMBER', 'BOOLEAN', 'MULTI_SELECT'] as const;
+export const ATTRIBUTE_DATA_TYPES = ["TEXT", "NUMBER", "BOOLEAN", "MULTI_SELECT"] as const;
 export type AttributeDataType = (typeof ATTRIBUTE_DATA_TYPES)[number];
 
 export const DATA_TYPE_LABELS: Record<AttributeDataType, string> = {
-  TEXT: 'Chữ',
-  NUMBER: 'Số',
-  BOOLEAN: 'Có/Không',
-  MULTI_SELECT: 'Chọn nhiều',
+  TEXT: "Chữ",
+  NUMBER: "Số",
+  BOOLEAN: "Có/Không",
+  MULTI_SELECT: "Chọn nhiều",
 };
 
 export interface ProductAttributeDef {
-  id: number | null;
+  id: string | null;
   code: string | null;
   name: string;
   dataType: AttributeDataType;
@@ -19,13 +17,12 @@ export interface ProductAttributeDef {
   filterable: boolean;
   searchable: boolean;
   displayOrder: number;
-  groupId: number | null;
-  /** Giá trị cho phép (TEXT/MULTI_SELECT); rỗng = nhập tự do. */
+  groupId: string | null;
   options: string[];
 }
 
 export interface AttributeGroup {
-  id: number;
+  id: string;
   name: string;
   displayOrder: number;
 }
@@ -36,7 +33,7 @@ export interface CategoryOption {
 }
 
 export interface CategoryTemplateRow {
-  attributeId: number;
+  attributeId: string;
   name: string;
   dataType: AttributeDataType;
   required: boolean;
@@ -45,7 +42,6 @@ export interface CategoryTemplateRow {
 }
 
 export interface SpecificationGroup {
-  /** null = nhóm không tiêu đề. */
   name: string | null;
   items: { name: string; value: string }[];
 }

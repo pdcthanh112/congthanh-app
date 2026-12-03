@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { MinusIcon, PlusIcon } from '@/assets/icons';
 
 type PropsType = {
@@ -16,10 +16,13 @@ const QuantitySelector = ({ initialValue, min = 1, max = 99, onChange }: PropsTy
   // Chuỗi đang gõ: cho phép xoá trắng/gõ dở, chỉ chốt giá trị hợp lệ; giá trị dưới min hoặc rỗng được sửa khi blur.
   const [draft, setDraft] = useState<string>(String(quantity));
 
-  useEffect(() => {
+  // initialValue từ cha đổi thì đồng bộ lại ngay khi render (không dùng effect để tránh render hai lần).
+  const [prevInitial, setPrevInitial] = useState(initialValue);
+  if (prevInitial !== initialValue) {
+    setPrevInitial(initialValue);
     setQuantity(initialValue);
     setDraft(String(initialValue));
-  }, [initialValue]);
+  }
 
   const commit = (value: number) => {
     setQuantity(value);
@@ -48,7 +51,7 @@ const QuantitySelector = ({ initialValue, min = 1, max = 99, onChange }: PropsTy
     <div className={'flex items-center'}>
       <button
         type="button"
-        className="p-2 bg-[#f3f3f3] flex h-8 w-8 items-center justify-center rounded-l-sm border border-gray-300 text-gray-600 cursor-pointer"
+        className="p-2 bg-[#f3f3f3] flex h-8 w-8 items-center justify-center rounded-s-sm border border-gray-300 text-gray-600 cursor-pointer"
         onClick={handleDecrease}
         disabled={quantity <= min}
         aria-label="Decrease quantity"
@@ -70,7 +73,7 @@ const QuantitySelector = ({ initialValue, min = 1, max = 99, onChange }: PropsTy
       />
       <button
         type="button"
-        className="p-2 bg-[#f3f3f3] flex h-8 w-8 items-center justify-center rounded-r-sm border border-gray-300 text-gray-600 cursor-pointer"
+        className="p-2 bg-[#f3f3f3] flex h-8 w-8 items-center justify-center rounded-e-sm border border-gray-300 text-gray-600 cursor-pointer"
         onClick={handleIncrease}
         disabled={quantity >= max}
         aria-label="Increase quantity"

@@ -2,11 +2,11 @@ package com.congthanh.productservice.domain.event;
 
 public sealed interface ProductEvent {
 
-    String productId();
+    Long productId();
 
-    record ProductChanged(String productId) implements ProductEvent {
+    record ProductChanged(Long productId) implements ProductEvent {
     }
 
-    record ProductDeleted(String productId) implements ProductEvent {
+    record ProductDeleted(Long productId) implements ProductEvent {
     }
 }

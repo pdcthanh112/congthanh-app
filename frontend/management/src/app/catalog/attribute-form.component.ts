@@ -135,7 +135,7 @@ export class AttributeFormComponent implements OnInit {
         filterable: v.filterable,
         searchable: v.searchable,
         displayOrder: Number(v.displayOrder) || 0,
-        groupId: v.groupId ? Number(v.groupId) : null,
+        groupId: v.groupId ? String(v.groupId) : null,
         options,
       })
       .subscribe({

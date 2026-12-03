@@ -17,7 +17,7 @@ class AttributeGroupPersistenceAdapter implements AttributeGroupRepository {
     private final AttributeGroupJpaRepository attributeGroupJpaRepository;
 
     AttributeGroupPersistenceAdapter(AttributeGroupJpaRepository attributeGroupJpaRepository) {
-        this.attributeGroupJpaRepository = jpa;
+        this.attributeGroupJpaRepository = attributeGroupJpaRepository;
     }
 
     @Override
@@ -38,7 +38,7 @@ class AttributeGroupPersistenceAdapter implements AttributeGroupRepository {
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public void save(AttributeGroup g) {
-        AttributeGroupEntity e = jpa.findById(g.id()).orElseGet(() -> AttributeGroupEntity.builder().id(g.id()).build());
+        AttributeGroupEntity e = attributeGroupJpaRepository.findById(g.id()).orElseGet(() -> AttributeGroupEntity.builder().id(g.id()).build());
         e.setName(g.name());
         e.setDisplayOrder(g.displayOrder());
         try {
@@ -50,7 +50,7 @@ class AttributeGroupPersistenceAdapter implements AttributeGroupRepository {
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
-    public void delete(long id) {
+    public void delete(Long id) {
         attributeGroupJpaRepository.deleteById(id);
         attributeGroupJpaRepository.flush();
     }

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Input, Label } from '@/components/ui';
+import { ButtonCustom, InputCustom } from '@/components/custom';
 import { MessageCircle, RotateCcw, Send, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useRef, useState } from 'react';
@@ -27,14 +27,14 @@ export default function ChatWidget() {
 
   if (!open) {
     return (
-      <Button
+      <ButtonCustom
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-5 right-5 z-50 h-14 w-14 rounded-full bg-yellow-400 text-black shadow-lg hover:bg-yellow-500"
+        className="fixed bottom-5 end-5 z-50 h-14 w-14 rounded-full bg-yellow-400 text-black shadow-lg hover:bg-yellow-500"
         aria-label={t('open')}
       >
         <MessageCircle className="h-6 w-6" aria-hidden />
-      </Button>
+      </ButtonCustom>
     );
   }
 
@@ -44,12 +44,12 @@ export default function ChatWidget() {
     <section
       role="dialog"
       aria-label={t('title')}
-      className="fixed bottom-5 right-5 z-50 flex h-[min(600px,80vh)] w-[min(400px,calc(100vw-2.5rem))] flex-col rounded-lg border bg-white shadow-xl"
+      className="fixed bottom-5 end-5 z-50 flex h-[min(600px,80vh)] w-[min(400px,calc(100vw-2.5rem))] flex-col rounded-lg border bg-white shadow-xl"
     >
       <header className="flex items-center justify-between border-b px-4 py-2">
         <h2 className="font-medium">{t('title')}</h2>
         <div className="flex gap-1">
-          <Button
+          <ButtonCustom
             type="button"
             variant="ghost"
             size="icon"
@@ -58,10 +58,16 @@ export default function ChatWidget() {
             title={t('new_chat')}
           >
             <RotateCcw className="h-4 w-4" aria-hidden />
-          </Button>
-          <Button type="button" variant="ghost" size="icon" onClick={() => setOpen(false)} aria-label={t('close')}>
+          </ButtonCustom>
+          <ButtonCustom
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => setOpen(false)}
+            aria-label={t('close')}
+          >
             <X className="h-4 w-4" aria-hidden />
-          </Button>
+          </ButtonCustom>
         </div>
       </header>
 
@@ -73,20 +79,20 @@ export default function ChatWidget() {
       </ul>
 
       <form onSubmit={handleSubmit} className="flex gap-2 border-t p-3">
-        <Label htmlFor="chat-input" className="sr-only">
-          {t('placeholder')}
-        </Label>
-        <Input
+        <InputCustom
           id="chat-input"
+          label={t('placeholder')}
+          hideLabel
+          wrapperClassName="flex-1"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder={t('placeholder')}
           maxLength={2000}
           autoComplete="off"
         />
-        <Button type="submit" size="icon" disabled={pending || !draft.trim()} aria-label={t('send')}>
+        <ButtonCustom type="submit" size="icon" disabled={pending || !draft.trim()} aria-label={t('send')}>
           <Send className="h-4 w-4" aria-hidden />
-        </Button>
+        </ButtonCustom>
       </form>
       <p className="px-3 pb-2 text-[11px] text-gray-400">{t('disclaimer')}</p>
     </section>

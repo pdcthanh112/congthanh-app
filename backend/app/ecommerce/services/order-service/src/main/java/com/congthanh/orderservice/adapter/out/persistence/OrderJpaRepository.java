@@ -8,10 +8,10 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-interface OrderJpaRepository extends JpaRepository<OrderEntity, String> {
+interface OrderJpaRepository extends JpaRepository<OrderEntity, Long> {
 
     @EntityGraph(attributePaths = "lines")
-    Optional<OrderEntity> findWithLinesById(String id);
+    Optional<OrderEntity> findWithLinesById(Long id);
 
     @EntityGraph(attributePaths = "lines")
     Optional<OrderEntity> findByOrderCode(String orderCode);

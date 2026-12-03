@@ -1,21 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { getMyOrders } from '@/api/orderApi';
 import ListEmpty from '@/assets/images/list-empty.png';
-import PaginationComponent from '@/components/common/PaginationComponent';
-import { Card, Skeleton } from '@/components/ui';
+import { CardCustom, ImageCustom, PaginationCustom } from '@/components/custom';
+import QueryError from '@/components/common/QueryError';
+import { Skeleton } from '@/components/ui';
 import { Link } from '@/i18n/routing';
 import { cn } from '@/lib/utils';
 import { ORDER_KEY } from '@/utils/constants/queryKey';
 import { formatDateTime } from '@/utils/date';
+import { ORDER_PAGE_SIZE } from '@/utils/constants/limits';
 import OrderStatusBadge from './OrderStatusBadge';
 
 const TABS = ['ALL', 'PLACED', 'PREPARING', 'SHIPPING', 'DELIVERED', 'COMPLETED', 'CANCELLED', 'RETURNED'];
-const PAGE_SIZE = 10;
 
 export default function OrderList() {
   const t = useTranslations('order');
@@ -23,13 +23,18 @@ export default function OrderList() {
   const [status, setStatus] = useState('ALL');
   const [page, setPage] = useState(1);
 
-  const { data: orders = [], isPending } = useQuery({ queryKey: [ORDER_KEY, 'mine'], queryFn: () => getMyOrders() });
+  const {
+    data: orders = [],
+    isPending,
+    isError,
+    refetch,
+  } = useQuery({ queryKey: [ORDER_KEY, 'mine'], queryFn: () => getMyOrders() });
   const filtered = status === 'ALL' ? orders : orders.filter((o) => o.status === status);
-  const totalPage = Math.ceil(filtered.length / PAGE_SIZE);
-  const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const totalPage = Math.ceil(filtered.length / ORDER_PAGE_SIZE);
+  const visible = filtered.slice((page - 1) * ORDER_PAGE_SIZE, page * ORDER_PAGE_SIZE);
 
   return (
-    <Card className="mx-auto my-6 w-full max-w-5xl p-4 sm:p-6">
+    <CardCustom className="mx-auto my-6 w-full max-w-5xl p-4 sm:p-6" contentClassName="p-0">
       <h1 className="mb-4 text-xl font-semibold">{t('my_orders')}</h1>
       <div role="tablist" className="mb-4 flex gap-1 overflow-x-auto border-b">
         {TABS.map((key) => (
@@ -58,9 +63,11 @@ export default function OrderList() {
             <Skeleton key={i} className="h-16 w-full" />
           ))}
         </div>
+      ) : isError ? (
+        <QueryError onRetry={() => refetch()} />
       ) : visible.length === 0 ? (
         <div className="flex flex-col items-center py-16">
-          <Image src={ListEmpty} alt="" width={100} />
+          <ImageCustom src={ListEmpty} alt="" width={100} />
           <p className="mt-3 text-muted-foreground">{t('empty')}</p>
         </div>
       ) : (
@@ -86,7 +93,7 @@ export default function OrderList() {
           ))}
         </ul>
       )}
-      <PaginationComponent page={page} totalPage={totalPage} onChange={setPage} />
-    </Card>
+      <PaginationCustom page={page} totalPage={totalPage} onChange={setPage} />
+    </CardCustom>
   );
 }

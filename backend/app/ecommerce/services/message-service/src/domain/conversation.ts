@@ -4,6 +4,8 @@ export type ConversationKind = 'SELLER' | 'SUPPORT';
 export const SUPPORT_INBOX = 'support';
 export const MAX_BODY = 4000;
 export const MAX_ATTACHMENTS = 5;
+/** Số ký tự của tin cuối hiện ở danh sách hội thoại. */
+export const PREVIEW_LENGTH = 100;
 
 export interface Conversation {
   id: string;
@@ -68,4 +70,4 @@ export function normalizeBody(body: string, attachments: readonly string[], medi
 }
 
 export const previewOf = (m: Pick<ChatMessage, 'body' | 'attachments'>) =>
-  m.body ? m.body.slice(0, 100) : `[${m.attachments.length} tệp đính kèm]`;
+  m.body ? m.body.slice(0, PREVIEW_LENGTH) : `[${m.attachments.length} tệp đính kèm]`;

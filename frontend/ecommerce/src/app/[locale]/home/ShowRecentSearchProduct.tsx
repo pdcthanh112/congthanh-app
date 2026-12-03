@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import PaginationComponent from '@/components/common/PaginationComponent';
+import { PaginationCustom } from '@/components/custom';
 import ShowListProduct from '@/features/product/component/ShowListProduct';
 import { homeProductsQuery } from './queries';
 
@@ -13,7 +13,7 @@ const ShowRecentSearchProduct = () => {
   return (
     <React.Fragment>
       <ShowListProduct listProduct={data?.responseList} loading={isPending} />
-      <PaginationComponent
+      <PaginationCustom
         className="justify-end"
         page={page}
         totalPage={data?.paginationInfo.totalPage ?? 0}

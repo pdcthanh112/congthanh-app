@@ -17,8 +17,8 @@ public record UpdateProductRequest(@NotBlank String id,
                                    String currency,
                                    String description,
                                    @Size(max = 255) String supplier,
-                                   Long brandId,
+                                   String brandId,
                                    Boolean featured,
-                                   Long thumbnailId,
+                                   String thumbnailId,
                                    List<@NotBlank String> categoryIds) {
 }

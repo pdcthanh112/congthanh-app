@@ -1,23 +1,21 @@
 'use client';
 
-import React, { useEffect, useId, useRef, useState } from 'react';
-import { useSession } from 'next-auth/react';
-import { useTranslations } from 'next-intl';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Clock, Loader2, Search, TrendingUp, X } from 'lucide-react';
 import { getAllCategoryJson } from '@/api/categoryApi';
 import { addSearchHistoryItem, getSearchHistory, getSearchRecommend, removeSearchHistoryItem } from '@/api/searchApi';
 import { Input } from '@/components/ui';
-import { useRouter } from '@/i18n/routing';
 import useDebounce from '@/hooks/useDebounce';
+import { useRouter } from '@/i18n/routing';
 import { cn } from '@/lib/utils';
-import { CATEGORY_KEY, SEARCH_KEY } from '@/utils/constants/queryKey';
 import { PATH } from '@/utils/constants/path';
+import { CATEGORY_KEY, SEARCH_KEY } from '@/utils/constants/queryKey';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Clock, Loader2, Search, TrendingUp, X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import { useTranslations } from 'next-intl';
+import React, { useEffect, useId, useRef, useState } from 'react';
 
-// Chưa có API xu hướng tìm kiếm: giữ danh sách mẫu.
 const searchTrending = ['lajlfjasl ajfls alsjfl', 'asjljas asjlsf', 'aloijasdl aljlfdjl akjflda sdjdis', 'ljlkjajldsjfjdslj'];
 
-/** Ô tìm kiếm trên header: gợi ý (search-service), lịch sử (customer-service), bàn phím đầy đủ theo mẫu combobox. */
 export default function SearchComponent({ className }: { className?: string }) {
   const t = useTranslations('search');
   const router = useRouter();
@@ -67,7 +65,12 @@ export default function SearchComponent({ className }: { className?: string }) {
   const firstMatch = searchTerm ? recommend.find((s) => s.toLowerCase().startsWith(searchTerm.toLowerCase())) : undefined;
   const completion = firstMatch ? firstMatch.slice(searchTerm.length) : '';
 
-  useEffect(() => setSelectedIndex(-1), [debounced]);
+  // Từ khoá đổi thì bỏ chọn gợi ý: cập nhật ngay khi render (mẫu "lưu giá trị trước" của React) thay vì effect.
+  const [prevDebounced, setPrevDebounced] = useState(debounced);
+  if (prevDebounced !== debounced) {
+    setPrevDebounced(debounced);
+    setSelectedIndex(-1);
+  }
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -127,7 +130,7 @@ export default function SearchComponent({ className }: { className?: string }) {
         id={`${listboxId}-category`}
         value={category}
         onChange={(e) => setCategory(e.target.value)}
-        className="hidden md:block bg-gray-300 h-10 max-w-36 rounded-l-md px-2 text-sm text-black"
+        className="hidden md:block bg-gray-300 h-10 max-w-36 rounded-s-md px-2 text-sm text-black"
       >
         <option value="">{t('all_categories')}</option>
         {categories?.map((c) => (
@@ -136,9 +139,9 @@ export default function SearchComponent({ className }: { className?: string }) {
           </option>
         ))}
       </select>
-      <div className="relative w-full h-full bg-white rounded-l-md md:rounded-none">
+      <div className="relative w-full h-full bg-white rounded-s-md md:rounded-none">
         {completion && (
-          <div className="absolute inset-0 pl-4 pointer-events-none flex items-center text-sm" aria-hidden>
+          <div className="absolute inset-0 ps-4 pointer-events-none flex items-center text-sm" aria-hidden>
             <span className="invisible whitespace-pre">{searchTerm}</span>
             <span className="text-gray-400 bg-gray-100 px-0.5 rounded">{completion}</span>
           </div>
@@ -152,7 +155,7 @@ export default function SearchComponent({ className }: { className?: string }) {
           aria-autocomplete="both"
           aria-activedescendant={selectedIndex >= 0 ? optionId(selectedIndex) : undefined}
           placeholder={t('placeholder')}
-          className="h-full w-full pl-4 pr-16 rounded-none text-black border-0"
+          className="h-full w-full ps-4 pe-16 rounded-none text-black border-0"
           onFocus={() => setOpen(true)}
           value={searchTerm}
           onChange={(e) => {
@@ -161,7 +164,7 @@ export default function SearchComponent({ className }: { className?: string }) {
           }}
           onKeyDown={handleKeyDown}
         />
-        <div className="absolute inset-y-0 right-0 pr-3 flex items-center gap-2">
+        <div className="absolute inset-y-0 end-0 pe-3 flex items-center gap-2">
           {isFetching && <Loader2 className="h-5 w-5 text-blue-500 animate-spin" aria-hidden />}
           {searchTerm && !isFetching && (
             <button
@@ -178,17 +181,12 @@ export default function SearchComponent({ className }: { className?: string }) {
           )}
         </div>
       </div>
-      <button
-        type="button"
-        onClick={() => handleSearch(searchTerm)}
-        className="h-10 px-3 bg-yellow-400 hover:bg-yellow-500 rounded-r-md text-black"
-        aria-label={t('submit')}
-      >
+      <button type="button" onClick={() => handleSearch(searchTerm)} className="h-10 px-3 bg-yellow-400 hover:bg-yellow-500 rounded-e-md text-black" aria-label={t('submit')}>
         <Search className="h-5 w-5" aria-hidden />
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 w-full mt-2 bg-white text-black rounded-lg shadow-lg border border-gray-200 z-50">
+        <div className="absolute top-full start-0 w-full mt-2 bg-white text-black rounded-lg shadow-lg border border-gray-200 z-50">
           {showSuggestions ? (
             <>
               <ul id={listboxId} role="listbox" aria-label={t('label')} className="p-2 max-h-80 overflow-y-auto">
@@ -213,12 +211,8 @@ export default function SearchComponent({ className }: { className?: string }) {
                   </li>
                 ))}
               </ul>
-              {!isFetching && recommend.length === 0 && (
-                <p className="p-6 text-center text-sm text-gray-500">{t('no_suggestion', { term: searchTerm })}</p>
-              )}
-              {recommend.length > 0 && (
-                <p className="px-4 py-2 bg-gray-50 text-xs text-gray-500 border-t border-gray-100">{t('keyboard_hint')}</p>
-              )}
+              {!isFetching && recommend.length === 0 && <p className="p-6 text-center text-sm text-gray-500">{t('no_suggestion', { term: searchTerm })}</p>}
+              {recommend.length > 0 && <p className="px-4 py-2 bg-gray-50 text-xs text-gray-500 border-t border-gray-100">{t('keyboard_hint')}</p>}
             </>
           ) : (
             <div id={listboxId}>
@@ -229,12 +223,7 @@ export default function SearchComponent({ className }: { className?: string }) {
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {searchTrending.map((term) => (
-                    <button
-                      type="button"
-                      key={term}
-                      className="py-1 px-2 border border-gray-200 hover:bg-gray-100 rounded text-sm"
-                      onClick={() => handleSearch(term)}
-                    >
+                    <button type="button" key={term} className="py-1 px-2 border border-gray-200 hover:bg-gray-100 rounded text-sm" onClick={() => handleSearch(term)}>
                       # {term}
                     </button>
                   ))}
@@ -249,7 +238,7 @@ export default function SearchComponent({ className }: { className?: string }) {
                   <ul>
                     {history.map((entry) => (
                       <li key={entry.keyword} className="flex items-center justify-between rounded hover:bg-gray-100">
-                        <button type="button" className="flex-1 text-left py-2 px-2" onClick={() => handleSearch(entry.keyword)}>
+                        <button type="button" className="flex-1 text-start py-2 px-2" onClick={() => handleSearch(entry.keyword)}>
                           {entry.keyword}
                         </button>
                         <button
