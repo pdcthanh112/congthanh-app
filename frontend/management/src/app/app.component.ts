@@ -3,7 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NoticeService } from './catalog/notice.service';
 import { AuthService } from './core/auth.service';
 
-/** Khung trang quản trị: tiêu đề, menu catalog, thông báo, người dùng đăng nhập. */
+/** Khung trang quản trị: tiêu đề, menu theo nhóm nghiệp vụ, thông báo, người dùng đăng nhập. */
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -14,10 +14,40 @@ import { AuthService } from './core/auth.service';
 export class AppComponent {
   readonly auth = inject(AuthService);
   readonly notices = inject(NoticeService);
-  readonly nav = [
-    { path: '/catalog/attributes', label: 'Thuộc tính' },
-    { path: '/catalog/groups', label: 'Nhóm hiển thị' },
-    { path: '/catalog/templates', label: 'Mẫu theo danh mục' },
-    { path: '/catalog/specifications', label: 'Thông số tự do' },
+  readonly navGroups = [
+    {
+      label: 'Catalog',
+      items: [
+        { path: '/products', label: 'Sản phẩm' },
+        { path: '/categories', label: 'Danh mục' },
+        { path: '/brands', label: 'Thương hiệu' },
+        { path: '/tags', label: 'Tag' },
+        { path: '/catalog/attributes', label: 'Thuộc tính' },
+        { path: '/catalog/groups', label: 'Nhóm hiển thị' },
+        { path: '/catalog/templates', label: 'Mẫu theo danh mục' },
+        { path: '/catalog/specifications', label: 'Thông số tự do' },
+      ],
+    },
+    {
+      label: 'Bán hàng',
+      items: [
+        { path: '/orders', label: 'Đơn hàng' },
+        { path: '/inventory', label: 'Tồn kho' },
+        { path: '/promotions', label: 'Khuyến mãi' },
+        { path: '/returns', label: 'Trả hàng' },
+        { path: '/disputes', label: 'Tranh chấp' },
+        { path: '/suppliers', label: 'Gian hàng' },
+        { path: '/ledger', label: 'Sổ cái' },
+      ],
+    },
+    {
+      label: 'Khách hàng',
+      items: [
+        { path: '/support', label: 'Hỗ trợ' },
+        { path: '/customers', label: 'Tra cứu khách' },
+        { path: '/reviews', label: 'Đánh giá' },
+        { path: '/broadcasts', label: 'Thông báo hàng loạt' },
+      ],
+    },
   ];
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { getRecommendedForYou, getTrendingProducts } from '@/api/productApi';
-import ShowListProduct from '@/features/product/component/ShowListProduct';
+import ShowListProduct from '@/features/product/components/ShowListProduct';
 import { toProduct } from '@/graphql/legacy';
 import { HOME_RECOMMENDATION_LIMIT } from '@/utils/constants/limits';
 import { PRODUCT_KEY } from '@/utils/constants/queryKey';

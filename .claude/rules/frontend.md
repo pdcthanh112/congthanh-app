@@ -30,10 +30,13 @@ WAI-ARIA Authoring Practices.
 
 | Thứ | Ở đâu | Tên |
 |---|---|---|
-| Route, layout, page | `src/app/[locale]/…` | `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx` (quy ước Next) |
+| Route, layout, page | `src/app/[locale]/…` | `page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx` (quy ước Next); chỉ file đặc biệt của Next |
 | Component dùng chung | `src/components/<Ten>/` + `index.ts` re-export | `PascalCase.tsx` |
 | Primitive UI (shadcn) | `src/components/ui/` | kebab-case theo shadcn (`button.tsx`), không sửa tuỳ tiện |
-| Component theo nghiệp vụ | `src/features/<miền>/` | `PascalCase.tsx`, hook của miền ở `hooks.ts` |
+| Component theo nghiệp vụ | `src/features/<miền>/components/` | `PascalCase.tsx`; View của trang tên `XxxView.tsx` |
+| Hook của miền | `src/features/<miền>/hooks.ts` | `useXxx` |
+| Truy vấn dùng chung server/client | `src/features/<miền>/queries.ts` | `xxxQuery(...)` trả `queryOptions`/`infiniteQueryOptions` |
+| Lấy dữ liệu chỉ ở server | `src/features/<miền>/server.ts` (dòng đầu `import 'server-only'`) | `getXxxForPage`, `buildXxxMetadata` |
 | Hook dùng chung | `src/hooks/` | `useXxx.ts` |
 | Gọi API | `src/api/<miền>Api.ts` | hàm `camelCase` động từ (`getMyCart`, `addProductToCart`) |
 | GraphQL | `src/graphql/{client,documents,types}` | document `XxxQuery`, `XxxMutation` |
@@ -52,7 +55,12 @@ WAI-ARIA Authoring Practices.
 1. Mặc định là Server Component. Chỉ thêm `'use client';` ở dòng đầu khi cần state, effect, event handler, hook trình
    duyệt, hoặc thư viện chỉ chạy client.
 2. Đẩy `'use client'` xuống lá nhỏ nhất có thể; không đánh dấu cả trang là client chỉ vì một nút.
-3. Không import code server (secret, token server) vào Client Component. Biến môi trường cho client phải có tiền tố
+3. `page.tsx` chỉ làm loader: đọc `params`/`searchParams`, `setRequestLocale`, gọi `server.ts` hoặc prefetch bằng
+   `queries.ts`, `notFound`/`redirect`, `generateMetadata`, rồi render một View. Không viết markup nghiệp vụ, hàm lấy
+   dữ liệu hay component con trong `app/`; không dùng `app/<route>/_components`, mọi UI nằm ở `features/`.
+4. View (`features/<miền>/components/XxxView.tsx`) là Server Component nhận dữ liệu qua props, được dùng
+   `getTranslations`; phần tương tác tách thành lá `'use client'`.
+5. Không import code server (secret, token server) vào Client Component. Biến môi trường cho client phải có tiền tố
    `NEXT_PUBLIC_` và không chứa bí mật.
 
 ## 4. Dữ liệu và state

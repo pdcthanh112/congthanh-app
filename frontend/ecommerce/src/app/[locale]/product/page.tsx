@@ -1,15 +1,13 @@
-import { getAllCategoryJson } from '@/api/categoryApi';
-import { getAllProduct } from '@/api/productApi';
-import BreadcrumbComponent from '@/components/Breadcrumb';
-import { parseProductFilter, productListKey } from '@/features/product/listing/filters';
-import ProductListing from '@/features/product/listing/ProductListing';
-import type { Locale } from '@/lib/locales';
-import { makeServerQueryClient } from '@/lib/query-client';
-import { PRODUCT_PAGE_SIZE } from '@/utils/constants/limits';
-import { CATEGORY_KEY } from '@/utils/constants/queryKey';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import React from 'react';
+import BreadcrumbComponent from '@/components/Breadcrumb';
+import { categoryTreeQuery } from '@/features/category/queries';
+import ProductListing from '@/features/product/components/listing/ProductListing';
+import { parseProductFilter } from '@/features/product/filters';
+import { productListQuery } from '@/features/product/queries';
+import type { Locale } from '@/lib/locales';
+import { makeServerQueryClient } from '@/lib/query-client';
 
 type Props = {
   params: Promise<{ locale: Locale }>;
@@ -24,16 +22,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
   const queryClient = makeServerQueryClient();
   await Promise.all([
-    queryClient.prefetchQuery({
-      queryKey: [CATEGORY_KEY, 'tree'],
-      queryFn: async () => (await getAllCategoryJson()).data,
-    }),
-    queryClient.prefetchInfiniteQuery({
-      queryKey: productListKey(filter),
-      queryFn: async ({ pageParam }) =>
-        (await getAllProduct({ page: pageParam, limit: PRODUCT_PAGE_SIZE }, filter)).data,
-      initialPageParam: 1,
-    }),
+    queryClient.prefetchQuery(categoryTreeQuery()),
+    queryClient.prefetchInfiniteQuery(productListQuery(filter)),
   ]);
 
   return (

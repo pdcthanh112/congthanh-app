@@ -264,6 +264,18 @@
       "defaultClientScopes": [
         "roles-claim"
       ]
+    },
+    {
+      "clientId": "backoffice-bff",
+      "name": "Service account: trang quản trị tìm khách theo email/tên (chỉ đọc)",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${BACKOFFICE_BFF_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "defaultClientScopes": [
+        "roles-claim"
+      ]
     }
   ],
   "users": [
@@ -322,6 +334,17 @@
         "realm-management": [
           "view-users",
           "manage-users"
+        ]
+      }
+    },
+    {
+      "username": "service-account-backoffice-bff",
+      "enabled": true,
+      "serviceAccountClientId": "backoffice-bff",
+      "clientRoles": {
+        "realm-management": [
+          "view-users",
+          "query-users"
         ]
       }
     }

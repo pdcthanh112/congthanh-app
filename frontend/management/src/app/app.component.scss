@@ -11,7 +11,16 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 16px;
+  align-items: center;
+  margin-bottom: 8px;
+
+  &:last-of-type {
+    margin-bottom: 16px;
+  }
+
+  .tabs-label {
+    min-width: 90px;
+  }
 
   a {
     padding: 6px 12px;

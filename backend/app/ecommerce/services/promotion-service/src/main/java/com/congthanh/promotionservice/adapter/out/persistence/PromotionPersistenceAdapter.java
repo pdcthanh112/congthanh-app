@@ -13,10 +13,12 @@ import com.congthanh.promotionservice.grpc.PromotionRedeemed;
 import com.congthanh.promotionservice.grpc.RedemptionCancelled;
 import com.google.protobuf.Message;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -49,6 +51,20 @@ class PromotionPersistenceAdapter implements PromotionRepository {
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
     public Optional<Promotion> lockById(Long id) {
         return promotions.lockById(id).map(PromotionPersistenceAdapter::toDomain);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Promotion> search(Boolean active, String codePrefix, int page, int size) {
+        return promotions.search(active, codePrefix, PageRequest.of(page - 1, size)).stream()
+                .map(PromotionPersistenceAdapter::toDomain)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long count(Boolean active, String codePrefix) {
+        return promotions.countMatching(active, codePrefix);
     }
 
     @Override

@@ -8,6 +8,7 @@ import type { INestApplication } from '@nestjs/common';
 import { type CryptoKey, exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule, type Backends } from '../src/app.module.js';
+import type { CustomerAccount } from '../src/application/ports.js';
 import { envSchema } from '../src/config/env.js';
 
 // biome-ignore lint/suspicious/noExplicitAny: phản hồi GraphQL trong test được truy cập tự do
@@ -32,8 +33,7 @@ describe('backoffice-bff GraphQL', () => {
 
   const backends: Backends = {
     products: {
-      byIds: async (ids) =>
-        new Map(ids.flatMap((id) => (products.has(id) ? [[id, products.get(id) as ProductSummary]] : []))),
+      byIds: async (ids) => new Map(ids.flatMap((id) => (products.has(id) ? [[id, products.get(id) as ProductSummary]] : []))),
       detail: async (id) => ({ id, name: id, slug: `s-${id}`, status: 'PUBLISHED', category: [{ categoryId: '3' }] }),
       bySlug: async (slug) => ({ id: slug.slice(2), name: slug }),
       list: async (page, limit) => ({
@@ -60,10 +60,7 @@ describe('backoffice-bff GraphQL', () => {
       },
     },
     carts: {
-      defaultCart: async (customerId) =>
-        customerId === 'c1'
-          ? { id: 9, customerId, items: [{ id: 1, productId: 'p1', quantity: 3, addedAt: null }] }
-          : undefined,
+      defaultCart: async (customerId) => (customerId === 'c1' ? { id: 9, customerId, items: [{ id: 1, productId: 'p1', quantity: 3, addedAt: null }] } : undefined),
     },
     promotions: {
       byCode: async (code) => {
@@ -86,6 +83,13 @@ describe('backoffice-bff GraphQL', () => {
         throw DomainError.notFound('order');
       },
       cancel: async () => {},
+    },
+    customers: {
+      search: async (query, first, max) => {
+        const all = [account('u1', 'an.nguyen', 'an@example.com'), account('u2', 'binh.tran', 'binh@example.com')];
+        const items = all.filter((a) => a.username.includes(query) || a.email?.includes(query));
+        return { items: items.slice(first, first + max), total: items.length };
+      },
     },
   };
 
@@ -110,13 +114,7 @@ describe('backoffice-bff GraphQL', () => {
   });
 
   const tokenFor = (sub: string, roles: string[]) =>
-    new SignJWT({ realm_access: { roles } })
-      .setProtectedHeader({ alg: 'RS256', kid: 'k1' })
-      .setSubject(sub)
-      .setIssuer(issuer)
-      .setIssuedAt()
-      .setExpirationTime('5m')
-      .sign(key);
+    new SignJWT({ realm_access: { roles } }).setProtectedHeader({ alg: 'RS256', kid: 'k1' }).setSubject(sub).setIssuer(issuer).setIssuedAt().setExpirationTime('5m').sign(key);
 
   async function gql(query: string, as?: [string, string[]]) {
     const headers: Record<string, string> = { 'content-type': 'application/json' };
@@ -135,10 +133,7 @@ describe('backoffice-bff GraphQL', () => {
   });
 
   it('danh sách sản phẩm kèm tồn kho cho người vận hành', async () => {
-    const r = await gql(
-      '{ adminProducts { items { id sellerId status stock { available needsReorder status } } } }',
-      ADMIN,
-    );
+    const r = await gql('{ adminProducts { items { id sellerId status stock { available needsReorder status } } } }', ADMIN);
     expect(r.errors).toBeUndefined();
     expect(r.data?.adminProducts.items).toEqual([
       {
@@ -157,38 +152,23 @@ describe('backoffice-bff GraphQL', () => {
   });
 
   it('người bán chỉ điều chỉnh kho sản phẩm của mình', async () => {
-    const ok = await gql(
-      'mutation { adjustInventory(input: {productId: "p1", change: 10, kind: RESTOCK, reason: "nhập lô 12"}) { newQuantity stock { available } } }',
-      SELLER1,
-    );
+    const ok = await gql('mutation { adjustInventory(input: {productId: "p1", change: 10, kind: RESTOCK, reason: "nhập lô 12"}) { newQuantity stock { available } } }', SELLER1);
     expect(ok.data?.adjustInventory).toEqual({ newQuantity: 15, stock: { available: 15 } });
     expect(adjustments.at(-1)).toEqual({ productId: 'p1', change: 10, by: 'seller-1' });
 
-    const other = await gql(
-      'mutation { adjustInventory(input: {productId: "p2", change: 1, kind: RESTOCK, reason: "nhập lô"}) { newQuantity } }',
-      SELLER1,
-    );
+    const other = await gql('mutation { adjustInventory(input: {productId: "p2", change: 1, kind: RESTOCK, reason: "nhập lô"}) { newQuantity } }', SELLER1);
     expect(other.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
   });
 
   it('kiểm tra chiều điều chỉnh và lỗi từ inventory-service', async () => {
-    const wrongSign = await gql(
-      'mutation { adjustInventory(input: {productId: "p1", change: 2, kind: DAMAGE, reason: "vỡ"}) { newQuantity } }',
-      ADMIN,
-    );
+    const wrongSign = await gql('mutation { adjustInventory(input: {productId: "p1", change: 2, kind: DAMAGE, reason: "vỡ"}) { newQuantity } }', ADMIN);
     expect(wrongSign.errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');
-    const tooMuch = await gql(
-      'mutation { adjustInventory(input: {productId: "p2", change: -5, kind: LOSS, reason: "mất hàng"}) { newQuantity } }',
-      ADMIN,
-    );
+    const tooMuch = await gql('mutation { adjustInventory(input: {productId: "p2", change: -5, kind: LOSS, reason: "mất hàng"}) { newQuantity } }', ADMIN);
     expect(tooMuch.errors?.[0]?.extensions).toMatchObject({ code: 'CONFLICT', reason: 'ADJUSTMENT_REJECTED' });
   });
 
   it('hỗ trợ xem giỏ của khách; khuyến mãi chỉ ADMIN', async () => {
-    const cart = await gql(
-      '{ customerCart(customerId: "c1") { id lines { quantity product { name stock { available } } } } }',
-      ['sp', ['SUPPORT']],
-    );
+    const cart = await gql('{ customerCart(customerId: "c1") { id lines { quantity product { name stock { available } } } } }', ['sp', ['SUPPORT']]);
     expect(cart.errors).toBeUndefined();
     expect(cart.data?.customerCart.lines[0]).toMatchObject({ quantity: 3, product: { name: 'Sản phẩm p1' } });
     expect((await gql('{ customerCart(customerId: "nobody") { id } }', ADMIN)).data?.customerCart).toBeNull();
@@ -196,9 +176,20 @@ describe('backoffice-bff GraphQL', () => {
       code: 'GIAM10',
       value: 10,
     });
-    expect((await gql('{ promotion(code: "GIAM10") { code } }', SELLER1)).errors?.[0]?.extensions?.code).toBe(
-      'FORBIDDEN',
-    );
+    expect((await gql('{ promotion(code: "GIAM10") { code } }', SELLER1)).errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
+  });
+
+  it('hỗ trợ tìm khách theo email; người bán bị chặn; từ khoá quá ngắn bị từ chối', async () => {
+    const found = await gql('{ adminCustomers(search: "binh") { total page size items { id username email } } }', ['sp', ['SUPPORT']]);
+    expect(found.errors).toBeUndefined();
+    expect(found.data?.adminCustomers).toEqual({
+      total: 1,
+      page: 1,
+      size: 20,
+      items: [{ id: 'u2', username: 'binh.tran', email: 'binh@example.com' }],
+    });
+    expect((await gql('{ adminCustomers(search: "binh") { total } }', SELLER1)).errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
+    expect((await gql('{ adminCustomers(search: " b ") { total } }', ADMIN)).errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');
   });
 });
 
@@ -223,4 +214,8 @@ function lvl(productId: string, available: number): StockLevel {
     reorderPoint: 2,
     status: available > 0 ? 'IN_STOCK' : 'OUT_OF_STOCK',
   };
+}
+
+function account(id: string, username: string, email: string): CustomerAccount {
+  return { id, username, email, firstName: null, lastName: null, enabled: true, emailVerified: true, createdAt: null };
 }

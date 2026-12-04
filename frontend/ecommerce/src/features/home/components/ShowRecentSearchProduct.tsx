@@ -3,8 +3,8 @@
 import React, { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { PaginationCustom } from '@/components/custom';
-import ShowListProduct from '@/features/product/component/ShowListProduct';
-import { homeProductsQuery } from './queries';
+import ShowListProduct from '@/features/product/components/ShowListProduct';
+import { homeProductsQuery } from '@/features/home/queries';
 
 const ShowRecentSearchProduct = () => {
   const [page, setPage] = useState(1);

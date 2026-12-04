@@ -1,13 +1,13 @@
 import Banner from '@/components/Banner';
-import CategoryShortcuts from '@/features/home/CategoryShortcuts';
-import RecommendationSection from '@/features/home/RecommendationSection';
+import CategoryShortcuts from '@/features/home/components/CategoryShortcuts';
+import RecommendationSection from '@/features/home/components/RecommendationSection';
+import ShowRecentSearchProduct from '@/features/home/components/ShowRecentSearchProduct';
+import { homeProductsQuery } from '@/features/home/queries';
 import type { Locale } from '@/lib/locales';
 import { makeServerQueryClient } from '@/lib/query-client';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import React from 'react';
-import { homeProductsQuery } from './queries';
-import ShowRecentSearchProduct from './ShowRecentSearchProduct';
 
 export default async function HomePage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;

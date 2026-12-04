@@ -1,11 +1,10 @@
 'use client';
 
-import React from 'react';
-import { useTranslations } from 'next-intl';
 import { formatAddress } from '@/api/addressApi';
 import type { ShippingAddress } from '@/graphql/types';
+import { useTranslations } from 'next-intl';
+import React from 'react';
 
-/** Thông tin một địa chỉ: tên, số điện thoại, địa chỉ, nhãn mặc định. */
 export default function AddressCard({ address, actions }: { address: ShippingAddress; actions?: React.ReactNode }) {
   const t = useTranslations('address');
   return (

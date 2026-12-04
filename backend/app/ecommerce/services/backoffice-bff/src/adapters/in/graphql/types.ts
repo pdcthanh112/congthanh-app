@@ -9,8 +9,13 @@ export class MoneyModel {
   @Field() formatted!: string;
 }
 
-/** Giá trị lấy đúng từ StockStatus: thêm/bớt giá trị ở nguồn mà quên sửa ở đây thì tsc báo lỗi. */
-export const StockStatusGql = { IN_STOCK: "IN_STOCK", LOW_STOCK: "LOW_STOCK", OUT_OF_STOCK: "OUT_OF_STOCK", BACKORDER: "BACKORDER", DISCONTINUED: "DISCONTINUED" } as const satisfies { [K in StockStatus]: K };
+export const StockStatusGql = {
+  IN_STOCK: "IN_STOCK",
+  LOW_STOCK: "LOW_STOCK",
+  OUT_OF_STOCK: "OUT_OF_STOCK",
+  BACKORDER: "BACKORDER",
+  DISCONTINUED: "DISCONTINUED",
+} as const satisfies { [K in StockStatus]: K };
 export type StockStatusGql = StockStatus;
 registerEnumType(StockStatusGql, { name: "StockStatus" });
 
@@ -63,7 +68,9 @@ export class ProductPageModel {
 }
 
 /** Giá trị lấy đúng từ AdjustmentKind: thêm/bớt giá trị ở nguồn mà quên sửa ở đây thì tsc báo lỗi. */
-export const AdjustmentKindGql = { RESTOCK: "RESTOCK", DAMAGE: "DAMAGE", LOSS: "LOSS", FOUND: "FOUND", RETURN: "RETURN", CORRECTION: "CORRECTION" } as const satisfies { [K in AdjustmentKind]: K };
+export const AdjustmentKindGql = { RESTOCK: "RESTOCK", DAMAGE: "DAMAGE", LOSS: "LOSS", FOUND: "FOUND", RETURN: "RETURN", CORRECTION: "CORRECTION" } as const satisfies {
+  [K in AdjustmentKind]: K;
+};
 export type AdjustmentKindGql = AdjustmentKind;
 registerEnumType(AdjustmentKindGql, {
   name: "AdjustmentKind",
@@ -152,4 +159,24 @@ export class OrderModel {
   @Field(() => String, { nullable: true }) cancelReason!: string | null;
   @Field(() => GraphQLISODateTime) placedAt!: Date;
   @Field(() => GraphQLISODateTime, { nullable: true }) updatedAt!: Date | null;
+}
+
+@ObjectType("CustomerAccount", { description: "Tài khoản khách (Keycloak)" })
+export class CustomerAccountModel {
+  @Field(() => ID, { description: "Keycloak sub, dùng làm customerId ở mọi service" }) id!: string;
+  @Field() username!: string;
+  @Field(() => String, { nullable: true }) email!: string | null;
+  @Field(() => String, { nullable: true }) firstName!: string | null;
+  @Field(() => String, { nullable: true }) lastName!: string | null;
+  @Field() enabled!: boolean;
+  @Field() emailVerified!: boolean;
+  @Field(() => GraphQLISODateTime, { nullable: true }) createdAt!: Date | null;
+}
+
+@ObjectType("CustomerAccountPage")
+export class CustomerAccountPageModel {
+  @Field(() => [CustomerAccountModel]) items!: CustomerAccountModel[];
+  @Field(() => Int) total!: number;
+  @Field(() => Int) page!: number;
+  @Field(() => Int) size!: number;
 }

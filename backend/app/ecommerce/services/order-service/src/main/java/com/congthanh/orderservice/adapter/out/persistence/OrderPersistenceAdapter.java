@@ -11,12 +11,17 @@ import com.congthanh.orderservice.domain.model.PaymentMethod;
 import com.congthanh.platform.outbox.OutboxWriter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -51,6 +56,29 @@ class OrderPersistenceAdapter implements OrderRepository {
     public List<Order> findPendingPlacedBefore(Instant before, int limit) {
         return jpa.findByStatusAndPlacedAtBeforeOrderByPlacedAt(OrderStatus.PENDING.name(), before, Limit.of(limit))
                 .stream().map(OrderPersistenceAdapter::toDomain).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Order> search(OrderStatus status, String customerId, int page, int size) {
+        List<Long> ids = jpa.searchIds(status == null ? null : status.name(), customerId, PageRequest.of(page - 1, size));
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, OrderEntity> byId = jpa.findAllWithLinesByIdIn(ids).stream()
+                .collect(Collectors.toMap(e -> e.id, Function.identity()));
+
+        return ids.stream()
+                .map(byId::get)
+                .filter(Objects::nonNull)
+                .map(OrderPersistenceAdapter::toDomain)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long count(OrderStatus status, String customerId) {
+        return jpa.countMatching(status == null ? null : status.name(), customerId);
     }
 
     @Override

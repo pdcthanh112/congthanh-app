@@ -8,11 +8,14 @@
 </header>
 <main class="page">
   @if (auth.isAdmin()) {
-    <nav class="tabs" aria-label="Quản trị catalog">
-      @for (item of nav; track item.path) {
-        <a [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
-      }
-    </nav>
+    @for (group of navGroups; track group.label) {
+      <nav class="tabs" [attr.aria-label]="group.label">
+        <strong class="tabs-label">{{ group.label }}</strong>
+        @for (item of group.items; track item.path) {
+          <a [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
+        }
+      </nav>
+    }
   }
   @if (notices.notice(); as n) {
     <p class="notice" [class.error]="n.kind === 'error'" role="status">{{ n.text }}</p>

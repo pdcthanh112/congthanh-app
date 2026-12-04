@@ -20,9 +20,10 @@ describe('AppComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('ADMIN thấy menu catalog và tên đăng nhập', async () => {
+  it('ADMIN thấy menu ba nhóm (catalog, bán hàng, khách hàng) và tên đăng nhập', async () => {
     const el = await render(true);
-    expect(el.querySelectorAll('nav a').length).toBe(4);
+    expect(el.querySelectorAll('nav').length).toBe(3);
+    expect(el.querySelectorAll('nav a').length).toBe(19);
     expect(el.textContent).toContain('admin1');
   });
 

@@ -38,6 +38,18 @@ public class OrderQueryService implements OrderQueries {
     }
 
     @Override
+    public OrderPage search(OrderSearch criteria, Requester requester) {
+        if (!requester.staff()) {
+            throw OrderException.forbidden("only staff can search orders");
+        }
+        int size = Math.clamp(criteria.size(), 1, MAX_PAGE_SIZE);
+        int page = Math.max(criteria.page(), 1);
+        String customerId = criteria.customerId() == null || criteria.customerId().isBlank() ? null : criteria.customerId().trim();
+        List<Order> items = orders.search(criteria.status(), customerId, page, size);
+        return new OrderPage(items, orders.count(criteria.status(), customerId), page, size);
+    }
+
+    @Override
     public CheckoutProgress progress(String orderCode, Requester requester) {
         Order order = get(orderCode, requester);
         boolean finished = order.status() == OrderStatus.CONFIRMED || order.status() == OrderStatus.CANCELLED;

@@ -5,14 +5,17 @@ import com.congthanh.orderservice.adapter.in.web.OrderDtos.CheckoutAccepted;
 import com.congthanh.orderservice.adapter.in.web.OrderDtos.CheckoutRequest;
 import com.congthanh.orderservice.adapter.in.web.OrderDtos.MoneyDto;
 import com.congthanh.orderservice.adapter.in.web.OrderDtos.OrderDto;
+import com.congthanh.orderservice.adapter.in.web.OrderDtos.OrderPageDto;
 import com.congthanh.orderservice.adapter.in.web.OrderDtos.OrderSummaryDto;
 import com.congthanh.orderservice.application.port.in.CancelOrderUseCase;
 import com.congthanh.orderservice.application.port.in.OrderQueries;
 import com.congthanh.orderservice.application.port.in.OrderQueries.CheckoutProgress;
+import com.congthanh.orderservice.application.port.in.OrderQueries.OrderSearch;
 import com.congthanh.orderservice.application.port.in.PlaceOrderUseCase;
 import com.congthanh.orderservice.application.port.in.PlaceOrderUseCase.Item;
 import com.congthanh.orderservice.application.port.in.PlaceOrderUseCase.PlaceOrderCommand;
 import com.congthanh.orderservice.application.port.in.Requester;
+import com.congthanh.orderservice.domain.model.OrderStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -71,6 +74,16 @@ class OrderController {
     @GetMapping("/orders/{orderCode}/checkout")
     CheckoutProgress progress(@PathVariable String orderCode, @AuthenticationPrincipal Jwt jwt) {
         return queries.progress(orderCode, Requesters.from(jwt));
+    }
+
+    @Operation(summary = "Search all orders (staff only), newest first")
+    @GetMapping("/orders/search")
+    OrderPageDto search(@RequestParam(required = false) OrderStatus status,
+                        @RequestParam(required = false) String customerId,
+                        @RequestParam(defaultValue = "1") int page,
+                        @RequestParam(defaultValue = "20") int size,
+                        @AuthenticationPrincipal Jwt jwt) {
+        return OrderPageDto.of(queries.search(new OrderSearch(status, customerId, page, size), Requesters.from(jwt)));
     }
 
     @Operation(summary = "Order detail")

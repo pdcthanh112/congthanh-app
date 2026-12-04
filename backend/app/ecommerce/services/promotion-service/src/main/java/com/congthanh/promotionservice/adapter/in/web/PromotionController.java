@@ -2,6 +2,7 @@ package com.congthanh.promotionservice.adapter.in.web;
 
 import com.congthanh.promotionservice.application.port.in.CheckoutDiscounts;
 import com.congthanh.promotionservice.application.port.in.PromotionAdmin;
+import com.congthanh.promotionservice.application.port.in.PromotionAdmin.PromotionPage;
 import com.congthanh.promotionservice.application.port.in.PromotionAdmin.PromotionSpec;
 import com.congthanh.promotionservice.domain.model.DiscountRule;
 import com.congthanh.promotionservice.domain.model.Promotion;
@@ -30,6 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/ecommerce/promotions")
@@ -60,6 +62,21 @@ class PromotionController {
                     p.rule().currency(), p.rule().minSubtotal(), p.rule().maxDiscount(), p.usageLimit(),
                     p.perCustomerLimit(), p.usedCount(), p.startsAt(), p.endsAt(), p.active(), p.description());
         }
+    }
+
+    record PromotionPageView(List<PromotionView> items, long total, int page, int size) {
+        static PromotionPageView of(PromotionPage p) {
+            return new PromotionPageView(p.items().stream().map(PromotionView::of).toList(), p.total(), p.page(), p.size());
+        }
+    }
+
+    @Operation(summary = "List promotions, newest first")
+    @GetMapping(params = "!code")
+    PromotionPageView list(@RequestParam(required = false) Boolean active,
+                           @RequestParam(required = false) String q,
+                           @RequestParam(defaultValue = "1") int page,
+                           @RequestParam(defaultValue = "20") int size) {
+        return PromotionPageView.of(admin.list(active, q, page, size));
     }
 
     @Operation(summary = "Look up a promotion by code")

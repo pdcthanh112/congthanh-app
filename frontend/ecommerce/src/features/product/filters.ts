@@ -15,7 +15,6 @@ const CURRENCY = /^[A-Z]{3}$/;
 
 const parseSort = (v?: string): ProductSort | undefined => PRODUCT_SORTS.find((s) => s === v);
 
-/** URL là nguồn sự thật cho bộ lọc: đọc được cả ở server (searchParams) lẫn client (useSearchParams). */
 export function parseProductFilter(params: Params): ProductFilter {
   const category = read(params, 'category');
   const brand = read(params, 'brand');
@@ -46,5 +45,4 @@ export function filterToQuery(filter: ProductFilter): Record<string, string> {
   return q;
 }
 
-/** Key ổn định (không phụ thuộc thứ tự thuộc tính) cho React Query. */
 export const productListKey = (filter: ProductFilter) => ['product', 'list', filterToQuery(filter)] as const;

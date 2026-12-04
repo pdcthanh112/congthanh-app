@@ -160,6 +160,7 @@ services:
       ORDER_SERVICE_CLIENT_SECRET: local-order-secret
       PRIVACY_SERVICE_CLIENT_SECRET: local-privacy-secret
       NOTIFICATION_SERVICE_CLIENT_SECRET: local-notification-secret
+      BACKOFFICE_BFF_CLIENT_SECRET: local-backoffice-bff-secret
     volumes: ["../../platform/identity/keycloak/realms:/opt/keycloak/data/import:ro"]
     depends_on: { postgres: { condition: service_healthy } }
 
@@ -644,6 +645,8 @@ services:
       INVENTORY_GRPC_ADDR: inventory-service:9092
       PROMOTION_GRPC_ADDR: promotion-service:9095
       ORDER_REST_URL: http://order-service:5006
+      KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_CLIENT_SECRET: local-backoffice-bff-secret
 
   graphql-router:
     profiles: [apps-node]

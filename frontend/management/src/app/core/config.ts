@@ -8,8 +8,10 @@ export const APP_CONFIG = {
     realm: 'ecommerce',
     clientId: 'backoffice-web',
   },
-  /** REST product-service qua gateway. */
+  /** REST các service qua gateway (product, promotion, returns, dispute). */
   apiBase: '/api/ecommerce',
   /** GraphQL storefront (đọc danh mục, dữ liệu công khai). */
   graphqlUrl: '/graphql',
+  /** GraphQL backoffice (router supergraph backoffice, gateway route /admin/graphql). */
+  adminGraphqlUrl: '/admin/graphql',
 } as const;

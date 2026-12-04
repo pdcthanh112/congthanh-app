@@ -11,3 +11,22 @@ export const INVENTORY = Symbol("INVENTORY");
 export const CARTS = Symbol("CARTS");
 export const PROMOTIONS = Symbol("PROMOTIONS");
 export const ORDERS = Symbol("ORDERS");
+
+/** Tài khoản khách trong Keycloak (nguồn sự thật cho định danh). */
+export interface CustomerAccount {
+  id: string;
+  username: string;
+  email: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  enabled: boolean;
+  emailVerified: boolean;
+  createdAt: Date | null;
+}
+
+/** Tìm tài khoản theo username/email/tên; ném DomainError.unavailable khi thư mục chưa cấu hình hoặc không gọi được. */
+export interface CustomerDirectory {
+  search(query: string, first: number, max: number): Promise<{ items: CustomerAccount[]; total: number }>;
+}
+
+export const CUSTOMERS = Symbol("CUSTOMERS");

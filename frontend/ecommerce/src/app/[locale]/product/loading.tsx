@@ -1,5 +1,5 @@
 import { Skeleton } from '@/components/ui';
-import ShowListProduct from '@/features/product/component/ShowListProduct';
+import ShowListProduct from '@/features/product/components/ShowListProduct';
 
 export default function ProductListLoading() {
   return (

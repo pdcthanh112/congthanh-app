@@ -1,4 +1,5 @@
 {
   "/api": { "target": "http://localhost:9080", "secure": false, "changeOrigin": true },
-  "/graphql": { "target": "http://localhost:9080", "secure": false, "changeOrigin": true }
+  "/graphql": { "target": "http://localhost:9080", "secure": false, "changeOrigin": true },
+  "/admin/graphql": { "target": "http://localhost:9080", "secure": false, "changeOrigin": true }
 }

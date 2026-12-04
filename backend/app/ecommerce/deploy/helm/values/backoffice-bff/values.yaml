@@ -14,6 +14,13 @@ env:
   INVENTORY_GRPC_ADDR: "inventory-service:9092"
   PROMOTION_GRPC_ADDR: "promotion-service:9095"
   ORDER_REST_URL: "http://order-service"
+  KEYCLOAK_URL: "http://keycloak-service.identity.svc.cluster.local:8080"
+  KEYCLOAK_REALM: ecommerce
+  KEYCLOAK_CLIENT_ID: backoffice-bff
+secretEnv:
+  - name: KEYCLOAK_CLIENT_SECRET
+    key: ecommerce/backoffice-bff
+    property: keycloak_client_secret
 resources:
   requests: { cpu: 100m, memory: 192Mi }
   limits: { memory: 384Mi }

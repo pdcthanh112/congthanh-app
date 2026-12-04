@@ -1,26 +1,24 @@
 'use client';
 
-import { getAllCategoryJson } from '@/api/categoryApi';
-import { getAllProduct } from '@/api/productApi';
 import QueryError from '@/components/common/QueryError';
 import StarRating from '@/components/common/StarRating';
 import { ButtonCustom, InputCustom, SelectCustom } from '@/components/custom';
 import { Checkbox, Label } from '@/components/ui';
-import ShowListProduct from '@/features/product/component/ShowListProduct';
+import { categoryTreeQuery } from '@/features/category/queries';
+import ShowListProduct from '@/features/product/components/ShowListProduct';
+import { filterToQuery, parseProductFilter } from '@/features/product/filters';
+import { productListQuery } from '@/features/product/queries';
 import type { ProductSort } from '@/graphql/types';
 import useDebounce from '@/hooks/useDebounce';
 import { usePathname, useRouter } from '@/i18n/routing';
 import { cn } from '@/lib/utils';
 import { ProductFilter } from '@/models/types';
 import { PRODUCT_SORTS } from '@/utils/constants/enum';
-import { PRODUCT_PAGE_SIZE } from '@/utils/constants/limits';
-import { CATEGORY_KEY } from '@/utils/constants/queryKey';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import BrandFilter from './BrandFilter';
-import { filterToQuery, parseProductFilter, productListKey } from './filters';
 
 const CATEGORY_PREVIEW = 10;
 
@@ -33,12 +31,9 @@ export default function ProductListing() {
 
   const setFilter = (next: ProductFilter) => router.replace({ pathname, query: filterToQuery(next) }, { scroll: false });
 
-  const { data, isPending, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
-    queryKey: productListKey(filter),
-    queryFn: async ({ pageParam }) => (await getAllProduct({ page: pageParam, limit: PRODUCT_PAGE_SIZE }, filter)).data,
-    initialPageParam: 1,
-    getNextPageParam: (last) => (last.paginationInfo.page < last.paginationInfo.totalPage ? last.paginationInfo.page + 1 : undefined),
-  });
+  const { data, isPending, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery(
+    productListQuery(filter)
+  );
   const products = data?.pages.flatMap((p) => p.responseList) ?? [];
 
   const [keyword, setKeyword] = useState(filter.keyword ?? '');
@@ -65,10 +60,7 @@ export default function ProductListing() {
   }, [debouncedPrice]);
 
   const [showAllCategory, setShowAllCategory] = useState(false);
-  const { data: categories = [] } = useQuery({
-    queryKey: [CATEGORY_KEY, 'tree'],
-    queryFn: async () => (await getAllCategoryJson()).data,
-  });
+  const { data: categories = [] } = useQuery(categoryTreeQuery());
   const visibleCategories = showAllCategory ? categories : categories.slice(0, CATEGORY_PREVIEW);
 
   const toggleCategory = (slug: string) => setFilter({ ...filter, category: filter.category?.[0] === slug ? undefined : [slug] });

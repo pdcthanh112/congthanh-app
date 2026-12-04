@@ -6,7 +6,7 @@ import { APP_CONFIG } from './config';
 
 /** Gắn Bearer token cho lời gọi tới API của mình (cùng origin, qua gateway); request khác giữ nguyên. */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const ours = req.url.startsWith(APP_CONFIG.apiBase) || req.url.startsWith(APP_CONFIG.graphqlUrl);
+  const ours = [APP_CONFIG.apiBase, APP_CONFIG.graphqlUrl, APP_CONFIG.adminGraphqlUrl].some((base) => req.url.startsWith(base));
   if (!ours) return next(req);
   const auth = inject(AuthService);
   return from(auth.token()).pipe(

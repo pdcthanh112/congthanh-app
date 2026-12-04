@@ -4,13 +4,17 @@ import { CartClient, InventoryClient, OrderClient, ProductClient, PromotionClien
 import { PlatformAuthModule, PlatformHealthModule, PlatformLoggerModule, subgraphConfig } from '@ecommerce/platform';
 import { type DynamicModule, Module } from '@nestjs/common';
 import { GraphQLModule } from '@nestjs/graphql';
+import { CustomerResolver } from './adapters/in/graphql/customer.resolver.js';
 import { OperationsResolver } from './adapters/in/graphql/operations.resolver.js';
 import { ProductResolver } from './adapters/in/graphql/product.resolver.js';
 import { CategoryRef } from './adapters/in/graphql/types.js';
+import { KeycloakCustomerDirectory } from './adapters/out/keycloak-customer-directory.js';
 import { BackofficeService } from './application/backoffice.service.js';
 import {
   CARTS,
   type CartPort,
+  CUSTOMERS,
+  type CustomerDirectory,
   INVENTORY,
   type InventoryPort,
   ORDERS,
@@ -28,6 +32,7 @@ export interface Backends {
   carts: CartPort;
   promotions: PromotionPort;
   orders: OrderPort;
+  customers: CustomerDirectory;
 }
 
 export function realBackends(env: Env): Backends {
@@ -40,12 +45,18 @@ export function realBackends(env: Env): Backends {
     carts: new CartClient({ grpcAddress: env.CART_GRPC_ADDR, restBaseUrl: env.CART_REST_URL }),
     promotions: new PromotionClient(env.PROMOTION_GRPC_ADDR),
     orders: new OrderClient(env.ORDER_REST_URL),
+    customers: new KeycloakCustomerDirectory({
+      baseUrl: env.KEYCLOAK_URL,
+      realm: env.KEYCLOAK_REALM,
+      clientId: env.KEYCLOAK_CLIENT_ID,
+      clientSecret: env.KEYCLOAK_CLIENT_SECRET,
+    }),
   };
 }
 
 const serviceDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** BFF quản trị: không có DB; gom product/inventory/cart/promotion/order cho trang admin và người bán. */
+/** BFF quản trị: không có DB; gom product/inventory/cart/promotion/order và thư mục khách (Keycloak) cho trang admin. */
 @Module({})
 export class AppModule {
   /** backends: thay client thật bằng bản giả trong test. */
@@ -77,11 +88,13 @@ export class AppModule {
         BackofficeService,
         ProductResolver,
         OperationsResolver,
+        CustomerResolver,
         { provide: PRODUCTS, useFactory: () => b().products },
         { provide: INVENTORY, useFactory: () => b().inventory },
         { provide: CARTS, useFactory: () => b().carts },
         { provide: PROMOTIONS, useFactory: () => b().promotions },
         { provide: ORDERS, useFactory: () => b().orders },
+        { provide: CUSTOMERS, useFactory: () => b().customers },
       ],
     };
   }

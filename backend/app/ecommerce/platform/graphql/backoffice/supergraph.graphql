@@ -47,6 +47,26 @@ type Category {
   version: Int!
 }
 
+"""Tài khoản khách (Keycloak)"""
+type CustomerAccount {
+  createdAt: DateTime
+  email: String
+  emailVerified: Boolean!
+  enabled: Boolean!
+  firstName: String
+  """Keycloak sub, dùng làm customerId ở mọi service"""
+  id: ID!
+  lastName: String
+  username: String!
+}
+
+type CustomerAccountPage {
+  items: [CustomerAccount!]!
+  page: Int!
+  size: Int!
+  total: Int!
+}
+
 type CustomerCart {
   customerId: ID!
   id: ID!
@@ -207,6 +227,8 @@ type Promotion {
 }
 
 type Query {
+  """Tìm tài khoản khách theo username, email hoặc tên"""
+  adminCustomers(page: Int! = 1, search: String!, size: Int! = 20): CustomerAccountPage!
   """Xem đơn bất kỳ (order-service cho phép ADMIN/SUPPORT)"""
   adminOrder(orderCode: String!): Order!
   """Theo id hoặc slug (đúng một trong hai)"""

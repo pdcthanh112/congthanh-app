@@ -77,19 +77,8 @@ export default function AddressForm({ initial, submitting, onSubmit, onCancel }:
     );
 
   const { errors } = form.formState;
-  const text = (
-    name: Exclude<keyof Values, 'label' | 'makeDefault'>,
-    label: string,
-    className = 'sm:col-span-6',
-    inputProps: React.ComponentProps<'input'> = {}
-  ) => (
-    <InputCustom
-      label={label}
-      wrapperClassName={className}
-      error={errors[name]?.message}
-      {...inputProps}
-      {...form.register(name)}
-    />
+  const text = (name: Exclude<keyof Values, 'label' | 'makeDefault'>, label: string, className = 'sm:col-span-6', inputProps: React.ComponentProps<'input'> = {}) => (
+    <InputCustom label={label} wrapperClassName={className} error={errors[name]?.message} {...inputProps} {...form.register(name)} />
   );
 
   return (

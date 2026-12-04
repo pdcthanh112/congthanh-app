@@ -1,4 +1,3 @@
-# SINH từ api/proto/ecommerce/*/v1/*_events.proto bằng tools/scripts/gen-asyncapi.py
 asyncapi: 3.0.0
 info:
   title: CongThanhApp e-commerce events
@@ -15,402 +14,402 @@ servers:
     host: ecommerce-kafka-bootstrap.messaging.svc.cluster.local:9092
     protocol: kafka
     security:
-    - type: scramSha512
+      - type: scramSha512
 channels:
   cartEvents:
     address: ecommerce.cart.events
     messages:
       CartItemAdded:
-        $ref: '#/components/messages/cart.CartItemAdded'
+        $ref: "#/components/messages/cart.CartItemAdded"
       CartItemRemoved:
-        $ref: '#/components/messages/cart.CartItemRemoved'
+        $ref: "#/components/messages/cart.CartItemRemoved"
       CartCleared:
-        $ref: '#/components/messages/cart.CartCleared'
-    description: 'Event của cart-service; DLQ: ecommerce.cart.events.dlq'
+        $ref: "#/components/messages/cart.CartCleared"
+    description: "Event của cart-service; DLQ: ecommerce.cart.events.dlq"
   catalogEvents:
     address: ecommerce.catalog.events
     messages:
       CategoryUpserted:
-        $ref: '#/components/messages/catalog.CategoryUpserted'
+        $ref: "#/components/messages/catalog.CategoryUpserted"
       BrandUpserted:
-        $ref: '#/components/messages/catalog.BrandUpserted'
+        $ref: "#/components/messages/catalog.BrandUpserted"
       ProductTagsChanged:
-        $ref: '#/components/messages/catalog.ProductTagsChanged'
-    description: 'Event của catalog-service; DLQ: ecommerce.catalog.events.dlq'
+        $ref: "#/components/messages/catalog.ProductTagsChanged"
+    description: "Event của catalog-service; DLQ: ecommerce.catalog.events.dlq"
   customerEvents:
     address: ecommerce.customer.events
     messages:
       WishlistItemAdded:
-        $ref: '#/components/messages/customer.WishlistItemAdded'
+        $ref: "#/components/messages/customer.WishlistItemAdded"
       WishlistItemRemoved:
-        $ref: '#/components/messages/customer.WishlistItemRemoved'
-    description: 'Event của customer-service; DLQ: ecommerce.customer.events.dlq'
+        $ref: "#/components/messages/customer.WishlistItemRemoved"
+    description: "Event của customer-service; DLQ: ecommerce.customer.events.dlq"
   disputeEvents:
     address: ecommerce.dispute.events
     messages:
       DisputeOpened:
-        $ref: '#/components/messages/dispute.DisputeOpened'
+        $ref: "#/components/messages/dispute.DisputeOpened"
       DisputeEvidenceSubmitted:
-        $ref: '#/components/messages/dispute.DisputeEvidenceSubmitted'
+        $ref: "#/components/messages/dispute.DisputeEvidenceSubmitted"
       DisputeClosed:
-        $ref: '#/components/messages/dispute.DisputeClosed'
-    description: 'Event của dispute-service; DLQ: ecommerce.dispute.events.dlq'
+        $ref: "#/components/messages/dispute.DisputeClosed"
+    description: "Event của dispute-service; DLQ: ecommerce.dispute.events.dlq"
   fraudEvents:
     address: ecommerce.fraud.events
     messages:
       FraudReviewRequested:
-        $ref: '#/components/messages/fraud.FraudReviewRequested'
+        $ref: "#/components/messages/fraud.FraudReviewRequested"
       FraudReviewDecided:
-        $ref: '#/components/messages/fraud.FraudReviewDecided'
-    description: 'Event của fraud-service; DLQ: ecommerce.fraud.events.dlq'
+        $ref: "#/components/messages/fraud.FraudReviewDecided"
+    description: "Event của fraud-service; DLQ: ecommerce.fraud.events.dlq"
   inventoryEvents:
     address: ecommerce.inventory.events
     messages:
       InventoryReserved:
-        $ref: '#/components/messages/inventory.InventoryReserved'
+        $ref: "#/components/messages/inventory.InventoryReserved"
       InventoryReservationFailed:
-        $ref: '#/components/messages/inventory.InventoryReservationFailed'
+        $ref: "#/components/messages/inventory.InventoryReservationFailed"
       InventoryReleased:
-        $ref: '#/components/messages/inventory.InventoryReleased'
+        $ref: "#/components/messages/inventory.InventoryReleased"
       InventoryCommitted:
-        $ref: '#/components/messages/inventory.InventoryCommitted'
+        $ref: "#/components/messages/inventory.InventoryCommitted"
       StockLevelChanged:
-        $ref: '#/components/messages/inventory.StockLevelChanged'
+        $ref: "#/components/messages/inventory.StockLevelChanged"
       LowStockDetected:
-        $ref: '#/components/messages/inventory.LowStockDetected'
+        $ref: "#/components/messages/inventory.LowStockDetected"
       FlashSaleClaimed:
-        $ref: '#/components/messages/inventory.FlashSaleClaimed'
-    description: 'Event của inventory-service; DLQ: ecommerce.inventory.events.dlq'
+        $ref: "#/components/messages/inventory.FlashSaleClaimed"
+    description: "Event của inventory-service; DLQ: ecommerce.inventory.events.dlq"
   ledgerEvents:
     address: ecommerce.ledger.events
     messages:
       Posting:
-        $ref: '#/components/messages/ledger.Posting'
+        $ref: "#/components/messages/ledger.Posting"
       JournalEntryPosted:
-        $ref: '#/components/messages/ledger.JournalEntryPosted'
+        $ref: "#/components/messages/ledger.JournalEntryPosted"
       PostingFailed:
-        $ref: '#/components/messages/ledger.PostingFailed'
-    description: 'Event của ledger-service; DLQ: ecommerce.ledger.events.dlq'
+        $ref: "#/components/messages/ledger.PostingFailed"
+    description: "Event của ledger-service; DLQ: ecommerce.ledger.events.dlq"
   loyaltyEvents:
     address: ecommerce.loyalty.events
     messages:
       PointsEarned:
-        $ref: '#/components/messages/loyalty.PointsEarned'
+        $ref: "#/components/messages/loyalty.PointsEarned"
       PointsConfirmed:
-        $ref: '#/components/messages/loyalty.PointsConfirmed'
+        $ref: "#/components/messages/loyalty.PointsConfirmed"
       PointsRedeemed:
-        $ref: '#/components/messages/loyalty.PointsRedeemed'
+        $ref: "#/components/messages/loyalty.PointsRedeemed"
       PointsReversed:
-        $ref: '#/components/messages/loyalty.PointsReversed'
+        $ref: "#/components/messages/loyalty.PointsReversed"
       PointsExpired:
-        $ref: '#/components/messages/loyalty.PointsExpired'
+        $ref: "#/components/messages/loyalty.PointsExpired"
       TierChanged:
-        $ref: '#/components/messages/loyalty.TierChanged'
-    description: 'Event của loyalty-service; DLQ: ecommerce.loyalty.events.dlq'
+        $ref: "#/components/messages/loyalty.TierChanged"
+    description: "Event của loyalty-service; DLQ: ecommerce.loyalty.events.dlq"
   messageEvents:
     address: ecommerce.message.events
     messages:
       MessageSent:
-        $ref: '#/components/messages/message.MessageSent'
-    description: 'Event của message-service; DLQ: ecommerce.message.events.dlq'
+        $ref: "#/components/messages/message.MessageSent"
+    description: "Event của message-service; DLQ: ecommerce.message.events.dlq"
   moderationEvents:
     address: ecommerce.moderation.events
     messages:
       ModerationDecided:
-        $ref: '#/components/messages/moderation.ModerationDecided'
+        $ref: "#/components/messages/moderation.ModerationDecided"
       UserContentStrikeIssued:
-        $ref: '#/components/messages/moderation.UserContentStrikeIssued'
-    description: 'Event của moderation-service; DLQ: ecommerce.moderation.events.dlq'
+        $ref: "#/components/messages/moderation.UserContentStrikeIssued"
+    description: "Event của moderation-service; DLQ: ecommerce.moderation.events.dlq"
   orderEvents:
     address: ecommerce.order.events
     messages:
       OrderPlaced:
-        $ref: '#/components/messages/order.OrderPlaced'
+        $ref: "#/components/messages/order.OrderPlaced"
       ShippingAddress:
-        $ref: '#/components/messages/order.ShippingAddress'
+        $ref: "#/components/messages/order.ShippingAddress"
       OrderConfirmed:
-        $ref: '#/components/messages/order.OrderConfirmed'
+        $ref: "#/components/messages/order.OrderConfirmed"
       OrderCancelled:
-        $ref: '#/components/messages/order.OrderCancelled'
-    description: 'Event của order-service; DLQ: ecommerce.order.events.dlq'
+        $ref: "#/components/messages/order.OrderCancelled"
+    description: "Event của order-service; DLQ: ecommerce.order.events.dlq"
   paymentEvents:
     address: ecommerce.payment.events
     messages:
       PaymentAuthorized:
-        $ref: '#/components/messages/payment.PaymentAuthorized'
+        $ref: "#/components/messages/payment.PaymentAuthorized"
       PaymentFailed:
-        $ref: '#/components/messages/payment.PaymentFailed'
+        $ref: "#/components/messages/payment.PaymentFailed"
       PaymentCaptured:
-        $ref: '#/components/messages/payment.PaymentCaptured'
+        $ref: "#/components/messages/payment.PaymentCaptured"
       PaymentRefunded:
-        $ref: '#/components/messages/payment.PaymentRefunded'
-    description: 'Event của payment-service; DLQ: ecommerce.payment.events.dlq'
+        $ref: "#/components/messages/payment.PaymentRefunded"
+    description: "Event của payment-service; DLQ: ecommerce.payment.events.dlq"
   pricingEvents:
     address: ecommerce.pricing.events
     messages:
       PriceChanged:
-        $ref: '#/components/messages/pricing.PriceChanged'
-    description: 'Event của pricing-service; DLQ: ecommerce.pricing.events.dlq'
+        $ref: "#/components/messages/pricing.PriceChanged"
+    description: "Event của pricing-service; DLQ: ecommerce.pricing.events.dlq"
   privacyEvents:
     address: ecommerce.privacy.events
     messages:
       ConsentChanged:
-        $ref: '#/components/messages/privacy.ConsentChanged'
+        $ref: "#/components/messages/privacy.ConsentChanged"
       DataSubjectRequestOpened:
-        $ref: '#/components/messages/privacy.DataSubjectRequestOpened'
+        $ref: "#/components/messages/privacy.DataSubjectRequestOpened"
       ErasureRequested:
-        $ref: '#/components/messages/privacy.ErasureRequested'
+        $ref: "#/components/messages/privacy.ErasureRequested"
       ErasureCompleted:
-        $ref: '#/components/messages/privacy.ErasureCompleted'
+        $ref: "#/components/messages/privacy.ErasureCompleted"
       AccessExportRequested:
-        $ref: '#/components/messages/privacy.AccessExportRequested'
+        $ref: "#/components/messages/privacy.AccessExportRequested"
       AccessExportReady:
-        $ref: '#/components/messages/privacy.AccessExportReady'
+        $ref: "#/components/messages/privacy.AccessExportReady"
       DataSubjectRequestCompleted:
-        $ref: '#/components/messages/privacy.DataSubjectRequestCompleted'
-    description: 'Event của privacy-service; DLQ: ecommerce.privacy.events.dlq'
+        $ref: "#/components/messages/privacy.DataSubjectRequestCompleted"
+    description: "Event của privacy-service; DLQ: ecommerce.privacy.events.dlq"
   productEvents:
     address: ecommerce.product.events
     messages:
       ProductUpserted:
-        $ref: '#/components/messages/product.ProductUpserted'
+        $ref: "#/components/messages/product.ProductUpserted"
       AttributeValue:
-        $ref: '#/components/messages/product.AttributeValue'
+        $ref: "#/components/messages/product.AttributeValue"
       OptionValue:
-        $ref: '#/components/messages/product.OptionValue'
+        $ref: "#/components/messages/product.OptionValue"
       VariantSummary:
-        $ref: '#/components/messages/product.VariantSummary'
+        $ref: "#/components/messages/product.VariantSummary"
       ProductDeleted:
-        $ref: '#/components/messages/product.ProductDeleted'
-    description: 'Event của product-service; DLQ: ecommerce.product.events.dlq'
+        $ref: "#/components/messages/product.ProductDeleted"
+    description: "Event của product-service; DLQ: ecommerce.product.events.dlq"
   promotionEvents:
     address: ecommerce.promotion.events
     messages:
       PromotionActivated:
-        $ref: '#/components/messages/promotion.PromotionActivated'
+        $ref: "#/components/messages/promotion.PromotionActivated"
       PromotionExpired:
-        $ref: '#/components/messages/promotion.PromotionExpired'
+        $ref: "#/components/messages/promotion.PromotionExpired"
       PromotionRedeemed:
-        $ref: '#/components/messages/promotion.PromotionRedeemed'
+        $ref: "#/components/messages/promotion.PromotionRedeemed"
       RedemptionCancelled:
-        $ref: '#/components/messages/promotion.RedemptionCancelled'
-    description: 'Event của promotion-service; DLQ: ecommerce.promotion.events.dlq'
+        $ref: "#/components/messages/promotion.RedemptionCancelled"
+    description: "Event của promotion-service; DLQ: ecommerce.promotion.events.dlq"
   reconciliationEvents:
     address: ecommerce.reconciliation.events
     messages:
       ReconciliationMismatchDetected:
-        $ref: '#/components/messages/reconciliation.ReconciliationMismatchDetected'
+        $ref: "#/components/messages/reconciliation.ReconciliationMismatchDetected"
       ReconciliationRunCompleted:
-        $ref: '#/components/messages/reconciliation.ReconciliationRunCompleted'
-    description: 'Event của reconciliation-service; DLQ: ecommerce.reconciliation.events.dlq'
+        $ref: "#/components/messages/reconciliation.ReconciliationRunCompleted"
+    description: "Event của reconciliation-service; DLQ: ecommerce.reconciliation.events.dlq"
   returnsEvents:
     address: ecommerce.returns.events
     messages:
       ReturnRequested:
-        $ref: '#/components/messages/returns.ReturnRequested'
+        $ref: "#/components/messages/returns.ReturnRequested"
       ReturnApproved:
-        $ref: '#/components/messages/returns.ReturnApproved'
+        $ref: "#/components/messages/returns.ReturnApproved"
       ReturnRejected:
-        $ref: '#/components/messages/returns.ReturnRejected'
+        $ref: "#/components/messages/returns.ReturnRejected"
       ReturnReceived:
-        $ref: '#/components/messages/returns.ReturnReceived'
+        $ref: "#/components/messages/returns.ReturnReceived"
       RefundIssued:
-        $ref: '#/components/messages/returns.RefundIssued'
+        $ref: "#/components/messages/returns.RefundIssued"
       ReturnClosed:
-        $ref: '#/components/messages/returns.ReturnClosed'
-    description: 'Event của returns-service; DLQ: ecommerce.returns.events.dlq'
+        $ref: "#/components/messages/returns.ReturnClosed"
+    description: "Event của returns-service; DLQ: ecommerce.returns.events.dlq"
   reviewEvents:
     address: ecommerce.review.events
     messages:
       ReviewSubmitted:
-        $ref: '#/components/messages/review.ReviewSubmitted'
+        $ref: "#/components/messages/review.ReviewSubmitted"
       ReviewModerated:
-        $ref: '#/components/messages/review.ReviewModerated'
+        $ref: "#/components/messages/review.ReviewModerated"
       ReviewReplied:
-        $ref: '#/components/messages/review.ReviewReplied'
+        $ref: "#/components/messages/review.ReviewReplied"
       ProductRatingChanged:
-        $ref: '#/components/messages/review.ProductRatingChanged'
-    description: 'Event của review-service; DLQ: ecommerce.review.events.dlq'
+        $ref: "#/components/messages/review.ProductRatingChanged"
+    description: "Event của review-service; DLQ: ecommerce.review.events.dlq"
   shippingEvents:
     address: ecommerce.shipping.events
     messages:
       ShipmentCreated:
-        $ref: '#/components/messages/shipping.ShipmentCreated'
+        $ref: "#/components/messages/shipping.ShipmentCreated"
       ShipmentStatusChanged:
-        $ref: '#/components/messages/shipping.ShipmentStatusChanged'
-    description: 'Event của shipping-service; DLQ: ecommerce.shipping.events.dlq'
+        $ref: "#/components/messages/shipping.ShipmentStatusChanged"
+    description: "Event của shipping-service; DLQ: ecommerce.shipping.events.dlq"
   storedvalueEvents:
     address: ecommerce.storedvalue.events
     messages:
       StoredValueCredited:
-        $ref: '#/components/messages/storedvalue.StoredValueCredited'
+        $ref: "#/components/messages/storedvalue.StoredValueCredited"
       StoredValueHeld:
-        $ref: '#/components/messages/storedvalue.StoredValueHeld'
+        $ref: "#/components/messages/storedvalue.StoredValueHeld"
       StoredValueDebited:
-        $ref: '#/components/messages/storedvalue.StoredValueDebited'
+        $ref: "#/components/messages/storedvalue.StoredValueDebited"
       StoredValueReleased:
-        $ref: '#/components/messages/storedvalue.StoredValueReleased'
-    description: 'Event của stored-value-service; DLQ: ecommerce.storedvalue.events.dlq'
+        $ref: "#/components/messages/storedvalue.StoredValueReleased"
+    description: "Event của stored-value-service; DLQ: ecommerce.storedvalue.events.dlq"
   streamCustomerRiskFeatures:
     address: ecommerce.stream.customer-risk
     messages:
       CustomerRiskFeatures:
-        $ref: '#/components/messages/stream.CustomerRiskFeatures'
+        $ref: "#/components/messages/stream.CustomerRiskFeatures"
     description: Feature do stream-processor (Flink) tính; topic compacted, key =
       id thực thể
   streamProductTrending:
     address: ecommerce.stream.product-trending
     messages:
       ProductTrending:
-        $ref: '#/components/messages/stream.ProductTrending'
+        $ref: "#/components/messages/stream.ProductTrending"
     description: Feature do stream-processor (Flink) tính; topic compacted, key =
       id thực thể
   streamStockCover:
     address: ecommerce.stream.stock-cover
     messages:
       StockCover:
-        $ref: '#/components/messages/stream.StockCover'
+        $ref: "#/components/messages/stream.StockCover"
     description: Feature do stream-processor (Flink) tính; topic compacted, key =
       id thực thể
   subscriptionEvents:
     address: ecommerce.subscription.events
     messages:
       SubscriptionCreated:
-        $ref: '#/components/messages/subscription.SubscriptionCreated'
+        $ref: "#/components/messages/subscription.SubscriptionCreated"
       SubscriptionRenewalUpcoming:
-        $ref: '#/components/messages/subscription.SubscriptionRenewalUpcoming'
+        $ref: "#/components/messages/subscription.SubscriptionRenewalUpcoming"
       SubscriptionOrderPlaced:
-        $ref: '#/components/messages/subscription.SubscriptionOrderPlaced'
+        $ref: "#/components/messages/subscription.SubscriptionOrderPlaced"
       RenewalFailed:
-        $ref: '#/components/messages/subscription.RenewalFailed'
+        $ref: "#/components/messages/subscription.RenewalFailed"
       SubscriptionStatusChanged:
-        $ref: '#/components/messages/subscription.SubscriptionStatusChanged'
-    description: 'Event của subscription-service; DLQ: ecommerce.subscription.events.dlq'
+        $ref: "#/components/messages/subscription.SubscriptionStatusChanged"
+    description: "Event của subscription-service; DLQ: ecommerce.subscription.events.dlq"
 operations:
   publishCartEvents:
     action: send
     channel:
-      $ref: '#/channels/cartEvents'
+      $ref: "#/channels/cartEvents"
     summary: cart-service ghi qua outbox → Debezium
   publishCatalogEvents:
     action: send
     channel:
-      $ref: '#/channels/catalogEvents'
+      $ref: "#/channels/catalogEvents"
     summary: catalog-service ghi qua outbox → Debezium
   publishCustomerEvents:
     action: send
     channel:
-      $ref: '#/channels/customerEvents'
+      $ref: "#/channels/customerEvents"
     summary: customer-service ghi qua outbox → Debezium
   publishDisputeEvents:
     action: send
     channel:
-      $ref: '#/channels/disputeEvents'
+      $ref: "#/channels/disputeEvents"
     summary: dispute-service ghi qua outbox → Debezium
   publishFraudEvents:
     action: send
     channel:
-      $ref: '#/channels/fraudEvents'
+      $ref: "#/channels/fraudEvents"
     summary: fraud-service ghi qua outbox → Debezium
   publishInventoryEvents:
     action: send
     channel:
-      $ref: '#/channels/inventoryEvents'
+      $ref: "#/channels/inventoryEvents"
     summary: inventory-service ghi qua outbox → Debezium
   publishLedgerEvents:
     action: send
     channel:
-      $ref: '#/channels/ledgerEvents'
+      $ref: "#/channels/ledgerEvents"
     summary: ledger-service ghi qua outbox → Debezium
   publishLoyaltyEvents:
     action: send
     channel:
-      $ref: '#/channels/loyaltyEvents'
+      $ref: "#/channels/loyaltyEvents"
     summary: loyalty-service ghi qua outbox → Debezium
   publishMessageEvents:
     action: send
     channel:
-      $ref: '#/channels/messageEvents'
+      $ref: "#/channels/messageEvents"
     summary: message-service ghi qua outbox → Debezium
   publishModerationEvents:
     action: send
     channel:
-      $ref: '#/channels/moderationEvents'
+      $ref: "#/channels/moderationEvents"
     summary: moderation-service ghi qua outbox → Debezium
   publishOrderEvents:
     action: send
     channel:
-      $ref: '#/channels/orderEvents'
+      $ref: "#/channels/orderEvents"
     summary: order-service ghi qua outbox → Debezium
   publishPaymentEvents:
     action: send
     channel:
-      $ref: '#/channels/paymentEvents'
+      $ref: "#/channels/paymentEvents"
     summary: payment-service ghi qua outbox → Debezium
   publishPricingEvents:
     action: send
     channel:
-      $ref: '#/channels/pricingEvents'
+      $ref: "#/channels/pricingEvents"
     summary: pricing-service ghi qua outbox → Debezium
   publishPrivacyEvents:
     action: send
     channel:
-      $ref: '#/channels/privacyEvents'
+      $ref: "#/channels/privacyEvents"
     summary: privacy-service ghi qua outbox → Debezium
   publishProductEvents:
     action: send
     channel:
-      $ref: '#/channels/productEvents'
+      $ref: "#/channels/productEvents"
     summary: product-service ghi qua outbox → Debezium
   publishPromotionEvents:
     action: send
     channel:
-      $ref: '#/channels/promotionEvents'
+      $ref: "#/channels/promotionEvents"
     summary: promotion-service ghi qua outbox → Debezium
   publishReconciliationEvents:
     action: send
     channel:
-      $ref: '#/channels/reconciliationEvents'
+      $ref: "#/channels/reconciliationEvents"
     summary: reconciliation-service ghi qua outbox → Debezium
   publishReturnsEvents:
     action: send
     channel:
-      $ref: '#/channels/returnsEvents'
+      $ref: "#/channels/returnsEvents"
     summary: returns-service ghi qua outbox → Debezium
   publishReviewEvents:
     action: send
     channel:
-      $ref: '#/channels/reviewEvents'
+      $ref: "#/channels/reviewEvents"
     summary: review-service ghi qua outbox → Debezium
   publishShippingEvents:
     action: send
     channel:
-      $ref: '#/channels/shippingEvents'
+      $ref: "#/channels/shippingEvents"
     summary: shipping-service ghi qua outbox → Debezium
   publishStoredvalueEvents:
     action: send
     channel:
-      $ref: '#/channels/storedvalueEvents'
+      $ref: "#/channels/storedvalueEvents"
     summary: stored-value-service ghi qua outbox → Debezium
   publishStreamCustomerRiskFeatures:
     action: send
     channel:
-      $ref: '#/channels/streamCustomerRiskFeatures'
+      $ref: "#/channels/streamCustomerRiskFeatures"
     summary: stream-processor ghi trực tiếp (Kafka sink, at-least-once)
   publishStreamProductTrending:
     action: send
     channel:
-      $ref: '#/channels/streamProductTrending'
+      $ref: "#/channels/streamProductTrending"
     summary: stream-processor ghi trực tiếp (Kafka sink, at-least-once)
   publishStreamStockCover:
     action: send
     channel:
-      $ref: '#/channels/streamStockCover'
+      $ref: "#/channels/streamStockCover"
     summary: stream-processor ghi trực tiếp (Kafka sink, at-least-once)
   publishSubscriptionEvents:
     action: send
     channel:
-      $ref: '#/channels/subscriptionEvents'
+      $ref: "#/channels/subscriptionEvents"
     summary: subscription-service ghi qua outbox → Debezium
 components:
   messages:

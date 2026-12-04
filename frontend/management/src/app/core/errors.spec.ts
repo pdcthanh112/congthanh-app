@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { GraphqlRequestError } from './admin-graphql.service';
 import { errorMessage } from './errors';
 
 describe('errorMessage', () => {
@@ -10,5 +11,15 @@ describe('errorMessage', () => {
   it('không lộ chi tiết lỗi 5xx', () => {
     const e = new HttpErrorResponse({ status: 500, error: { detail: 'SQL error at products' } });
     expect(errorMessage(e)).toBe('Máy chủ đang gặp sự cố, vui lòng thử lại sau.');
+  });
+
+  it('hiện message của lỗi GraphQL nghiệp vụ', () => {
+    expect(errorMessage(new GraphqlRequestError('order ABC cannot be cancelled', 'CONFLICT'))).toBe('order ABC cannot be cancelled');
+  });
+
+  it('không lộ message của lỗi GraphQL nội bộ', () => {
+    expect(errorMessage(new GraphqlRequestError('connect ECONNREFUSED', 'INTERNAL_SERVER_ERROR'))).toBe(
+      'Máy chủ đang gặp sự cố, vui lòng thử lại sau.'
+    );
   });
 });

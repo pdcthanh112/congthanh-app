@@ -1,5 +1,6 @@
 package com.congthanh.orderservice.adapter.in.web;
 
+import com.congthanh.orderservice.application.port.in.OrderQueries.OrderPage;
 import com.congthanh.orderservice.domain.model.Address;
 import com.congthanh.orderservice.domain.model.Order;
 import com.congthanh.orderservice.domain.model.PaymentMethod;
@@ -15,7 +16,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
-/** DTO HTTP. Client chỉ gửi productId + số lượng: giá luôn lấy từ product-service. */
 final class OrderDtos {
 
     private OrderDtos() {
@@ -55,7 +55,6 @@ final class OrderDtos {
         }
     }
 
-    /** 202: đơn đã ghi nhận, saga đang chạy; theo dõi ở {@code checkoutUrl}. */
     record CheckoutAccepted(String orderId, String orderCode, String status, MoneyDto total, MoneyDto discount,
                             String checkoutUrl) {
     }
@@ -87,6 +86,21 @@ final class OrderDtos {
             return new OrderSummaryDto(o.orderCode(), o.status().name(), MoneyDto.of(o.total()),
                     o.lines().stream().mapToInt(com.congthanh.orderservice.domain.model.OrderLine::quantity).sum(),
                     o.placedAt());
+        }
+    }
+
+    record AdminOrderSummaryDto(String orderId, String orderCode, String customerId, String status, MoneyDto total,
+                                int itemCount, String paymentMethod, Instant placedAt) {
+        static AdminOrderSummaryDto of(Order o) {
+            return new AdminOrderSummaryDto(String.valueOf(o.id()), o.orderCode(), o.customerId(), o.status().name(),
+                    MoneyDto.of(o.total()), o.lines().stream().mapToInt(com.congthanh.orderservice.domain.model.OrderLine::quantity).sum(),
+                    o.checkout().paymentMethod().name(), o.placedAt());
+        }
+    }
+
+    record OrderPageDto(List<AdminOrderSummaryDto> items, long total, int page, int size) {
+        static OrderPageDto of(OrderPage p) {
+            return new OrderPageDto(p.items().stream().map(AdminOrderSummaryDto::of).toList(), p.total(), p.page(), p.size());
         }
     }
 }

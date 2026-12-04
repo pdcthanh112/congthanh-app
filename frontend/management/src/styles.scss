@@ -111,6 +111,10 @@ table {
   .right {
     text-align: right;
   }
+
+  tr.selected td {
+    background: #eff6ff;
+  }
 }
 
 .mono {

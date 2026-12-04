@@ -20,6 +20,9 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class PromotionService implements CheckoutDiscounts, PromotionAdmin {
 
+    /** Số mã tối đa mỗi trang của danh sách backoffice. */
+    private static final int MAX_PAGE_SIZE = 100;
+
     private final PromotionRepository promotionRepository;
     private final Clock clock;
 
@@ -108,6 +111,16 @@ public class PromotionService implements CheckoutDiscounts, PromotionAdmin {
     @Transactional(readOnly = true)
     public Promotion byCode(String code) {
         return promotionRepository.findByCode(normalize(code)).orElseThrow(() -> PromotionException.notFound("promotion " + code));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PromotionPage list(Boolean active, String codePrefix, int page, int size) {
+        int clampedSize = Math.clamp(size, 1, MAX_PAGE_SIZE);
+        int clampedPage = Math.max(page, 1);
+        String prefix = codePrefix == null || codePrefix.isBlank() ? null : normalize(codePrefix);
+        return new PromotionPage(promotionRepository.search(active, prefix, clampedPage, clampedSize),
+                promotionRepository.count(active, prefix), clampedPage, clampedSize);
     }
 
     private static String normalize(String code) {
