@@ -1,37 +1,34 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CustomTextField extends StatelessWidget {
-  final TextEditingController controller;
-  final String hintText;
-  final int maxLines;
   const CustomTextField({
-    Key? key,
+    super.key,
     required this.controller,
-    required this.hintText,
+    required this.label,
+    this.hint,
+    this.error,
+    this.keyboardType,
     this.maxLines = 1,
-  }) : super(key: key);
+    this.textCapitalization = TextCapitalization.none,
+    this.textInputAction = TextInputAction.next,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final String? hint;
+  final String? error;
+  final TextInputType? keyboardType;
+  final int maxLines;
+  final TextCapitalization textCapitalization;
+  final TextInputAction textInputAction;
 
   @override
-  Widget build(BuildContext context) {
-    return TextFormField(
-      controller: controller,
-      decoration: InputDecoration(
-          hintText: hintText,
-          border: const OutlineInputBorder(
-              borderSide: BorderSide(
-            color: Colors.black38,
-          )),
-          enabledBorder: const OutlineInputBorder(
-              borderSide: BorderSide(
-            color: Colors.black38,
-          ))),
-      validator: (val) {
-        if (val == null || val.isEmpty) {
-          return 'Enter your $hintText';
-        }
-        return null;
-      },
-      maxLines: maxLines,
-    );
-  }
+  Widget build(BuildContext context) => TextField(
+    controller: controller,
+    keyboardType: keyboardType,
+    maxLines: maxLines,
+    textCapitalization: textCapitalization,
+    textInputAction: textInputAction,
+    decoration: InputDecoration(labelText: label, hintText: hint, errorText: error),
+  );
 }

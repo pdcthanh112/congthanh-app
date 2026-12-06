@@ -1,30 +1,32 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility that Flutter provides. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mobile/common/widgets/state_views.dart';
+import 'package:mobile/graphql/client.dart';
+import 'package:mobile/l10n/generated/app_localizations.dart';
 
-import 'package:mobile/main.dart';
+Widget _localized(Widget child) => MaterialApp(
+  locale: const Locale('vi'),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: Scaffold(body: child),
+);
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('error view shows network message and retries on tap', (tester) async {
+    var retries = 0;
+    await tester.pumpWidget(
+      _localized(
+        ErrorView(
+          error: GraphQLRequestError('offline', code: 'UNAVAILABLE'),
+          onRetry: () => retries++,
+        ),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    final l10n = AppLocalizations.of(tester.element(find.byType(ErrorView)));
+    expect(find.text(l10n.errorNetwork), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text(l10n.retry));
+    expect(retries, 1);
   });
 }

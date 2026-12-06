@@ -112,9 +112,9 @@ export default function CheckoutPage() {
   const total = quote?.total.formatted ?? cart?.subtotal.formatted;
 
   return (
-    <div className="bg-white py-3">
+    <div className="bg-card py-3">
       <div className="w-full max-w-6xl mx-auto px-4 flex flex-col lg:flex-row gap-4 items-start">
-        <form onSubmit={submit} className="border border-gray-300 rounded-md w-full lg:flex-1 px-4 py-5 space-y-5" noValidate>
+        <form onSubmit={submit} className="border border-border rounded-md w-full lg:flex-1 px-4 py-5 space-y-5" noValidate>
           <h1 className="font-medium text-xl">{t('title')}</h1>
 
           <section aria-labelledby="checkout-address">
@@ -163,20 +163,24 @@ export default function CheckoutPage() {
           <TextareaCustom id="checkout-note" label={t('note')} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={3} showCount />
 
           <div className="flex justify-center">
-            <ButtonCustom type="submit" className="bg-yellow-300 text-black hover:bg-yellow-400 rounded-xl w-full sm:w-2/5" disabled={placeOrder.isPending || !cart?.checkoutReady}>
+            <ButtonCustom
+              type="submit"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl w-full sm:w-2/5"
+              disabled={placeOrder.isPending || !cart?.checkoutReady}
+            >
               {placeOrder.isPending ? t('placing') : t('place_order')}
             </ButtonCustom>
           </div>
         </form>
 
-        <aside className="border border-gray-300 rounded-md w-full lg:w-80 px-3 pt-2 pb-5">
+        <aside className="border border-border rounded-md w-full lg:w-80 px-3 pt-2 pb-5">
           <h2 className="font-medium text-lg mb-2">{t('order_detail')}</h2>
           {cartLoading && <Skeleton className="h-24 w-full" />}
           {cartError && <QueryError onRetry={() => refetchCart()} />}
           <ul className="divide-y mb-3">
             {cart?.lines.map((line) => (
               <li key={line.id} className="flex items-center gap-2 py-2">
-                <ImageCustom src={line.product?.thumbnail || IMAGE.defaultImage} alt="" width={48} height={48} className="border border-gray-200 object-cover" />
+                <ImageCustom src={line.product?.thumbnail || IMAGE.defaultImage} alt="" width={48} height={48} className="border border-border object-cover" />
                 <span className="flex-1 min-w-0 text-sm line-clamp-2">{line.product?.name}</span>
                 <span className="text-sm shrink-0">
                   {line.quantity} × {line.unitPrice?.formatted}

@@ -36,13 +36,7 @@ const ProductItemCard = ({ product, priority = false }: ProductItemProps) => {
 
   const requireAuth = (action: () => void) => (status === 'authenticated' ? action() : openModalAuth());
 
-  const handleAddToCart = () =>
-    requireAuth(() =>
-      addToCart.mutate(
-        { productId: product.id, quantity: 1 },
-        { onSuccess: () => toast.success(t('cart.add_item_successfully')) }
-      )
-    );
+  const handleAddToCart = () => requireAuth(() => addToCart.mutate({ productId: product.id, quantity: 1 }, { onSuccess: () => toast.success(t('cart.add_item_successfully')) }));
 
   const handleToggleWishlist = () =>
     requireAuth(() =>
@@ -77,12 +71,8 @@ const ProductItemCard = ({ product, priority = false }: ProductItemProps) => {
         </Link>
 
         <div className="mb-3 flex items-baseline justify-end gap-2">
-          {!!product.discountPercent && product.originalPrice && (
-            <span className="text-xs text-gray-400 line-through">{formatMoney(product.originalPrice, locale)}</span>
-          )}
-          {product.price && (
-            <span className="text-lg font-medium text-yellow-500">{formatMoney(product.price, locale)}</span>
-          )}
+          {!!product.discountPercent && product.originalPrice && <span className="text-xs text-muted-foreground line-through">{formatMoney(product.originalPrice, locale)}</span>}
+          {product.price && <span className="text-lg font-medium text-yellow-500">{formatMoney(product.price, locale)}</span>}
         </div>
 
         <div className="mb-3 flex items-center justify-between gap-2">
@@ -96,12 +86,7 @@ const ProductItemCard = ({ product, priority = false }: ProductItemProps) => {
         </div>
 
         <div className="mt-auto flex items-center gap-2">
-          <ButtonCustom
-            type="button"
-            className="flex-1 bg-yellow-400 text-black hover:bg-yellow-500"
-            onClick={handleAddToCart}
-            loading={addToCart.isPending}
-          >
+          <ButtonCustom type="button" className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90" onClick={handleAddToCart} loading={addToCart.isPending}>
             {t('common.add_to_cart')}
           </ButtonCustom>
           <ButtonCustom

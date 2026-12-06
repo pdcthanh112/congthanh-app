@@ -35,7 +35,7 @@ export default function RatingBreakdown({ rating }: { rating: RatingSummary }) {
             {rows.map(({ star, percent }) => (
               <li key={star} className="flex items-center gap-2 text-sm">
                 <span className="w-14 shrink-0">{t('product.stars', { count: star })}</span>
-                <span className="flex-1 h-3 bg-gray-200 rounded" aria-hidden>
+                <span className="flex-1 h-3 bg-muted rounded" aria-hidden>
                   <span className="block h-full bg-yellow-400 rounded" style={{ width: `${percent}%` }} />
                 </span>
                 <span className="w-10 text-end">{percent}%</span>

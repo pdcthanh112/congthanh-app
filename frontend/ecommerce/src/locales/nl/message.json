@@ -71,7 +71,9 @@
     "go_to_slide": "Ga naar dia {index}",
     "wishlist": "Verlanglijst",
     "cancel": "Annuleren",
-    "confirm": "Bevestigen"
+    "confirm": "Bevestigen",
+    "pause_slideshow": "Diavoorstelling pauzeren",
+    "play_slideshow": "Diavoorstelling afspelen"
   },
   "manage": {
     "profile": "Profiel",
@@ -101,7 +103,7 @@
     "watchlist": "Volglijst",
     "account_and_info": "Account en info",
     "categories": "Categorieën",
-    "login_or_register": "{login} of {register}",
+    "login_or_register": "<login></login> of <register></register>",
     "account_menu": "Accountmenu",
     "main_navigation": "Hoofdnavigatie"
   },
@@ -331,8 +333,6 @@
   "search": {
     "placeholder": "Producten zoeken...",
     "label": "Producten zoeken",
-    "all_categories": "Alle categorieën",
-    "category": "Zoekcategorie",
     "trending": "Populaire zoekopdrachten",
     "recent": "Recente zoekopdrachten",
     "no_suggestion": "Geen suggesties gevonden voor \"{term}\"",
@@ -363,7 +363,8 @@
     "actions": "Meldingsacties"
   },
   "home": {
-    "recent_products": "Producten voor jou"
+    "recent_products": "Producten voor jou",
+    "popular_categories": "Populaire categorieën"
   },
   "order": {
     "my_orders": "Mijn bestellingen",
@@ -429,5 +430,14 @@
     "tool_cart": "Je winkelwagen bijwerken...",
     "tool_orders": "Je bestellingen controleren...",
     "disclaimer": "De AI-assistent kan fouten maken. Controleer prijzen en voorraad op de productpagina."
+  },
+  "footer": {
+    "about": "CongThanhApp is het persoonlijke project van Cong Thanh: webshop, officiële website, personeelsbeheer en beheeromgeving. Details op <github>GitHub</github>.",
+    "connect": "Volg mij",
+    "backend": "Backend",
+    "frontend": "Frontend & Cloud",
+    "contact": "Contact",
+    "copyright": "© {year} CongThanhApp. Alle rechten voorbehouden.",
+    "made_by": "Ontworpen en gebouwd door pdcthanh"
   }
 }

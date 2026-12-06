@@ -29,7 +29,7 @@ export default function ProductSpecifications({ attributes, specifications }: Pr
   if (groups.length === 0) return null;
 
   return (
-    <section className="bg-white mt-6 p-5">
+    <section className="bg-card mt-6 p-5">
       <h2 className="bg-yellow-100 px-2 py-1 rounded-sm uppercase">{t('product.product_attribute')}</h2>
       <table className="w-full mt-3 text-sm">
         {groups.map(({ group, rows }, index) => (
@@ -43,7 +43,7 @@ export default function ProductSpecifications({ attributes, specifications }: Pr
             )}
             {rows.map((item) => (
               <tr key={item.name}>
-                <th scope="row" className="text-start font-normal py-2 pe-4 w-1/3 text-gray-500">
+                <th scope="row" className="text-start font-normal py-2 pe-4 w-1/3 text-muted-foreground">
                   {item.name}
                 </th>
                 <td className="py-2">{item.value}</td>

@@ -71,7 +71,9 @@
     "go_to_slide": "スライド {index} へ移動",
     "wishlist": "ほしい物リスト",
     "cancel": "キャンセル",
-    "confirm": "確認"
+    "confirm": "確認",
+    "pause_slideshow": "スライドショーを一時停止",
+    "play_slideshow": "スライドショーを再生"
   },
   "manage": {
     "profile": "プロフィール",
@@ -101,7 +103,7 @@
     "watchlist": "ウォッチリスト",
     "account_and_info": "アカウントと情報",
     "categories": "カテゴリー",
-    "login_or_register": "{login} または {register}",
+    "login_or_register": "<login></login> または <register></register>",
     "account_menu": "アカウントメニュー",
     "main_navigation": "メインナビゲーション"
   },
@@ -331,8 +333,6 @@
   "search": {
     "placeholder": "商品を検索...",
     "label": "商品を検索",
-    "all_categories": "すべてのカテゴリー",
-    "category": "検索カテゴリー",
     "trending": "人気の検索ワード",
     "recent": "最近の検索",
     "no_suggestion": "「{term}」の候補は見つかりませんでした",
@@ -363,7 +363,8 @@
     "actions": "お知らせの操作"
   },
   "home": {
-    "recent_products": "あなたへのおすすめ"
+    "recent_products": "あなたへのおすすめ",
+    "popular_categories": "人気のカテゴリ"
   },
   "order": {
     "my_orders": "注文履歴",
@@ -429,5 +430,14 @@
     "tool_cart": "カートを更新しています...",
     "tool_orders": "注文を確認しています...",
     "disclaimer": "AI アシスタントは間違えることがあります。価格と在庫は商品ページでご確認ください。"
+  },
+  "footer": {
+    "about": "CongThanhApp は Cong Thanh の個人プロジェクトで、EC サイト、公式サイト、従業員管理ページ、管理画面を含みます。詳細は <github>GitHub</github> をご覧ください。",
+    "connect": "SNS でつながる",
+    "backend": "バックエンド",
+    "frontend": "フロントエンド & クラウド",
+    "contact": "お問い合わせ",
+    "copyright": "© {year} CongThanhApp. All rights reserved.",
+    "made_by": "デザイン・開発: pdcthanh"
   }
 }

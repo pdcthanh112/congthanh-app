@@ -5,7 +5,7 @@ info:
   description: |
     Tải file lên object storage bằng presigned URL: xin URL (POST /uploads), PUT file thẳng lên storage, rồi báo
     hoàn tất (POST /{id}/complete). Giới hạn theo mục đích: PRODUCT_IMAGE 10 MB (chỉ SELLER/ADMIN), REVIEW 50 MB
-    (ảnh, mp4, webm), AVATAR 5 MB, CHAT 20 MB (ảnh, pdf).
+    (ảnh, mp4, webm), AVATAR 5 MB, CHAT 20 MB (ảnh, pdf), BANNER 10 MB (chỉ ADMIN, ADR 0039).
 servers:
   - url: https://api.congthanh.vn
   - url: http://localhost:9080
@@ -145,7 +145,7 @@ components:
         errorCode: {type: integer}
     Purpose:
       type: string
-      enum: [PRODUCT_IMAGE, REVIEW, AVATAR, CHAT]
+      enum: [PRODUCT_IMAGE, REVIEW, AVATAR, CHAT, BANNER]
     Media:
       type: object
       properties:

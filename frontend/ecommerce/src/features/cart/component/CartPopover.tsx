@@ -26,16 +26,10 @@ export default function CartPopover() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button
-          type="button"
-          className="relative"
-          aria-label={`${t('common.cart')}: ${t('cart.items_count', { count })}`}
-        >
+        <button type="button" className="relative" aria-label={`${t('common.cart')}: ${t('cart.items_count', { count })}`}>
           <ShoppingCartIcon width={30} height={30} aria-hidden />
           {count > 0 && (
-            <span className="absolute -top-1 -end-2 min-w-4 h-4 px-1 bg-yellow-400 text-[10px] leading-4 text-center rounded-full text-black font-bold">
-              {count}
-            </span>
+            <span className="absolute -top-1 -end-2 min-w-4 h-4 px-1 bg-primary text-primary-foreground text-[10px] leading-4 text-center rounded-full font-bold">{count}</span>
           )}
         </button>
       </PopoverTrigger>
@@ -45,21 +39,11 @@ export default function CartPopover() {
             cart.lines.map((line) => (
               <Link
                 key={line.id}
-                href={
-                  line.product?.slug
-                    ? `${PATH.PRODUCT_PATH_URL.PRODUCT_DETAIL}${line.product.slug}`
-                    : PATH.CART_PATH_URL.CART
-                }
-                className="flex items-center justify-between gap-2 px-4 py-2 hover:bg-gray-100"
+                href={line.product?.slug ? `${PATH.PRODUCT_PATH_URL.PRODUCT_DETAIL}${line.product.slug}` : PATH.CART_PATH_URL.CART}
+                className="flex items-center justify-between gap-2 px-4 py-2 hover:bg-muted"
               >
                 <span className="flex items-center min-w-0">
-                  <ImageCustom
-                    src={line.product?.thumbnail || IMAGE.defaultImage}
-                    alt=""
-                    width={40}
-                    height={40}
-                    className="border border-gray-300 object-cover"
-                  />
+                  <ImageCustom src={line.product?.thumbnail || IMAGE.defaultImage} alt="" width={40} height={40} className="border border-border object-cover" />
                   <span className="truncate ms-2 text-sm">{line.product?.name}</span>
                 </span>
                 <span className="text-sm text-yellow-600 shrink-0">
@@ -75,7 +59,7 @@ export default function CartPopover() {
           <span className="text-sm">
             {t('cart.items_count', { count })} · {cart?.subtotal.formatted}
           </span>
-          <Link href={PATH.CART_PATH_URL.CART} className="bg-yellow-400 rounded-xl px-3 py-1 text-sm">
+          <Link href={PATH.CART_PATH_URL.CART} className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl px-3 py-1 text-sm">
             {t('cart.view_cart')}
           </Link>
         </div>

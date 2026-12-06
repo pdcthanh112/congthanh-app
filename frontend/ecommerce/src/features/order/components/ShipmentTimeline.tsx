@@ -48,13 +48,7 @@ export default function ShipmentTimeline({ orderId }: { orderId: string }) {
         <ol className="space-y-3 border-s ps-4">
           {events.map((e, i) => (
             <li key={`${e.occurredAt}-${e.status}`} className="relative">
-              <span
-                aria-hidden
-                className={cn(
-                  'absolute -start-[1.3rem] top-1.5 h-2.5 w-2.5 rounded-full',
-                  i === 0 ? 'bg-green-500' : 'bg-gray-300'
-                )}
-              />
+              <span aria-hidden className={cn('absolute -start-[1.3rem] top-1.5 h-2.5 w-2.5 rounded-full', i === 0 ? 'bg-green-500' : 'bg-muted')} />
               <p className={cn(i === 0 && 'font-medium')}>{t(`status.${e.status}`)}</p>
               <p className="text-xs text-muted-foreground">
                 <time dateTime={e.occurredAt}>{formatDateTime(e.occurredAt, locale)}</time>

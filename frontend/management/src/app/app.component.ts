@@ -1,19 +1,22 @@
-import { Component, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NoticeService } from './catalog/notice.service';
 import { AuthService } from './core/auth.service';
 
-/** Khung trang quản trị: tiêu đề, menu theo nhóm nghiệp vụ, thông báo, người dùng đăng nhập. */
+/** Khung trang quản trị: sidebar menu theo nhóm nghiệp vụ, thanh trên có người dùng đăng nhập, thông báo. */
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
 export class AppComponent {
   readonly auth = inject(AuthService);
   readonly notices = inject(NoticeService);
+  /** Sidebar trên màn hình hẹp mở dạng ngăn kéo; màn hình rộng luôn hiện. */
+  readonly menuOpen = signal(false);
   readonly navGroups = [
     {
       label: 'Catalog',
@@ -26,6 +29,7 @@ export class AppComponent {
         { path: '/catalog/groups', label: 'Nhóm hiển thị' },
         { path: '/catalog/templates', label: 'Mẫu theo danh mục' },
         { path: '/catalog/specifications', label: 'Thông số tự do' },
+        { path: '/banners', label: 'Banner trang chủ' },
       ],
     },
     {

@@ -36,7 +36,7 @@ export default function ManageNavbar() {
 
   return (
     <nav aria-label={t('account_menu')} className="flex flex-col">
-      <div className="bg-blue-200 rounded flex items-center px-3 py-2 mb-3">
+      <div className="bg-accent rounded flex items-center px-3 py-2 mb-3">
         <ImageCustom src={user?.image ?? DefaultImage} alt="" width={56} height={56} className="rounded-full object-cover" />
         <div className="flex flex-col ms-3 min-w-0">
           <span className="font-semibold truncate">{user?.name}</span>
@@ -51,7 +51,7 @@ export default function ManageNavbar() {
               <Link
                 href={url}
                 aria-current={active ? 'page' : undefined}
-                className={cn('flex items-center gap-2 px-3 py-2 md:py-3 rounded md:mb-2 hover:bg-blue-100', active ? 'bg-blue-200' : 'bg-white')}
+                className={cn('flex items-center gap-2 px-3 py-2 md:py-3 rounded md:mb-2 hover:bg-accent', active ? 'bg-accent font-medium text-accent-foreground' : 'bg-card')}
               >
                 <Icon size={18} aria-hidden />
                 <span>{t(key)}</span>

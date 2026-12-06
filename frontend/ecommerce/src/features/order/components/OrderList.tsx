@@ -23,12 +23,7 @@ export default function OrderList() {
   const [status, setStatus] = useState('ALL');
   const [page, setPage] = useState(1);
 
-  const {
-    data: orders = [],
-    isPending,
-    isError,
-    refetch,
-  } = useQuery({ queryKey: [ORDER_KEY, 'mine'], queryFn: () => getMyOrders() });
+  const { data: orders = [], isPending, isError, refetch } = useQuery({ queryKey: [ORDER_KEY, 'mine'], queryFn: () => getMyOrders() });
   const filtered = status === 'ALL' ? orders : orders.filter((o) => o.status === status);
   const totalPage = Math.ceil(filtered.length / ORDER_PAGE_SIZE);
   const visible = filtered.slice((page - 1) * ORDER_PAGE_SIZE, page * ORDER_PAGE_SIZE);
@@ -43,10 +38,7 @@ export default function OrderList() {
             role="tab"
             type="button"
             aria-selected={status === key}
-            className={cn(
-              'whitespace-nowrap px-4 py-2 text-sm',
-              status === key ? 'border-b-2 border-yellow-400 font-medium' : 'text-muted-foreground'
-            )}
+            className={cn('whitespace-nowrap px-4 py-2 text-sm', status === key ? 'border-b-2 border-primary font-medium' : 'text-muted-foreground')}
             onClick={() => {
               setStatus(key);
               setPage(1);
@@ -74,10 +66,7 @@ export default function OrderList() {
         <ul className="divide-y">
           {visible.map((o) => (
             <li key={o.orderCode}>
-              <Link
-                href={`/order/${o.orderCode}`}
-                className="flex flex-col gap-1 py-3 hover:bg-muted/50 sm:flex-row sm:items-center sm:justify-between"
-              >
+              <Link href={`/order/${o.orderCode}`} className="flex flex-col gap-1 py-3 hover:bg-muted/50 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <div className="font-medium">#{o.orderCode}</div>
                   <div className="text-sm text-muted-foreground">

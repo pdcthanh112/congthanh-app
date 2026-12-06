@@ -39,21 +39,21 @@ export default function LanguageSwitcher() {
         </button>
       }
     >
-        <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2 py-2">
-          {locales.map((code) => (
-            <li key={code}>
-              <button
-                type="button"
-                lang={code}
-                aria-current={code === locale ? 'true' : undefined}
-                onClick={() => change(code)}
-                className={cn('w-full text-start rounded px-3 py-3 hover:bg-gray-200', code === locale && 'bg-red-200')}
-              >
-                {localeNames[code]}
-              </button>
-            </li>
-          ))}
-        </ul>
+      <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2 py-2">
+        {locales.map((code) => (
+          <li key={code}>
+            <button
+              type="button"
+              lang={code}
+              aria-current={code === locale ? 'true' : undefined}
+              onClick={() => change(code)}
+              className={cn('w-full text-start rounded px-3 py-3 hover:bg-muted', code === locale && 'bg-accent font-medium text-accent-foreground')}
+            >
+              {localeNames[code]}
+            </button>
+          </li>
+        ))}
+      </ul>
     </DialogCustom>
   );
 }

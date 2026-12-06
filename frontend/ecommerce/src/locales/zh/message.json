@@ -78,7 +78,9 @@
     "enter_your_field": "${label} 请输入您的 ${field}",
     "field_is_require": "${feild} 是必需的",
     "cancel": "取消",
-    "confirm": "确认"
+    "confirm": "确认",
+    "pause_slideshow": "暂停轮播",
+    "play_slideshow": "继续轮播"
   },
   "manage": {
     "profile": "个人资料",
@@ -108,7 +110,7 @@
     "watchlist": "关注列表",
     "account_and_info": "账户信息",
     "categories": "分类",
-    "login_or_register": "{login} 或 {register}",
+    "login_or_register": "<login></login> 或 <register></register>",
     "account_menu": "账户菜单",
     "main_navigation": "主导航"
   },
@@ -338,8 +340,6 @@
   "search": {
     "placeholder": "搜索商品...",
     "label": "搜索商品",
-    "all_categories": "全部分类",
-    "category": "搜索分类",
     "trending": "热门搜索",
     "recent": "最近搜索",
     "no_suggestion": "没有找到“{term}”的建议",
@@ -370,7 +370,8 @@
     "actions": "通知操作"
   },
   "home": {
-    "recent_products": "为您推荐"
+    "recent_products": "为您推荐",
+    "popular_categories": "热门分类"
   },
   "order": {
     "my_orders": "我的订单",
@@ -461,5 +462,14 @@
     "at_least_1_uppercase_letter": "至少包含一个大写字母",
     "at_least_1_numberic_character": "至少包含一个数字字符",
     "at_least_1_special_character": "至少包含一个特殊字符"
+  },
+  "footer": {
+    "about": "CongThanhApp 是 Cong Thanh 的个人项目，包括电商网站、官方网站、员工管理页面和管理后台。详情见 <github>GitHub</github>。",
+    "connect": "关注我",
+    "backend": "后端",
+    "frontend": "前端与云",
+    "contact": "联系方式",
+    "copyright": "© {year} CongThanhApp。保留所有权利。",
+    "made_by": "由 pdcthanh 设计和开发"
   }
 }

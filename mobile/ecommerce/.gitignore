@@ -44,3 +44,5 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+# Cấu hình môi trường cục bộ (sao từ env/local.example.json)
+/env/local.json

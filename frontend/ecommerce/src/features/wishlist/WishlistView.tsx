@@ -24,13 +24,7 @@ function WishlistRow({ item }: { item: Product }) {
   return (
     <li className="flex flex-col gap-3 border-b py-4 sm:flex-row sm:items-center">
       <Link href={href} className="relative h-24 w-24 shrink-0 overflow-hidden rounded">
-        <ImageCustom
-          src={item.thumbnail?.imagePath || IMAGE.defaultImage}
-          alt={item.name}
-          fill
-          sizes="96px"
-          className="object-cover"
-        />
+        <ImageCustom src={item.thumbnail?.imagePath || IMAGE.defaultImage} alt={item.name} fill sizes="96px" className="object-cover" />
       </Link>
       <div className="min-w-0 flex-1">
         <Link href={href} className="line-clamp-2 font-medium hover:underline" title={item.name}>
@@ -50,14 +44,9 @@ function WishlistRow({ item }: { item: Product }) {
       <div className="flex items-center gap-2">
         <ButtonCustom
           type="button"
-          className="bg-yellow-400 text-black hover:bg-yellow-500"
+          className="bg-primary text-primary-foreground hover:bg-primary/90"
           disabled={outOfStock || addToCart.isPending}
-          onClick={() =>
-            addToCart.mutate(
-              { productId: item.id, quantity: 1 },
-              { onSuccess: () => toast.success(t('cart.add_item_successfully')) }
-            )
-          }
+          onClick={() => addToCart.mutate({ productId: item.id, quantity: 1 }, { onSuccess: () => toast.success(t('cart.add_item_successfully')) })}
         >
           {t('common.add_to_cart')}
         </ButtonCustom>

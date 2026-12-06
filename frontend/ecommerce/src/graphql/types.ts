@@ -1,17 +1,32 @@
 export type ID = string;
 export type DateTime = string;
 
-export type Money = { amount: number; currency: string; formatted: string };
-export type StockStatus = 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK' | 'BACKORDER' | 'DISCONTINUED';
-export type RatingSummary = { average: number; count: number; stars: number[] };
+export type Money = {
+  amount: number;
+  currency: string;
+  formatted: string;
+};
 
-export type CategoryRef = { id: ID; name: string; slug: string };
+export type StockStatus = 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK' | 'BACKORDER' | 'DISCONTINUED';
+
+export type RatingSummary = {
+  average: number;
+  count: number;
+  stars: number[];
+};
+
+export type CategoryRef = {
+  id: ID;
+  name: string;
+  slug: string;
+};
+
 export type Category = CategoryRef & {
   description: string | null;
   image: string | null;
   parentId: ID | null;
   sortOrder: number;
-  children: CategoryRef[];
+  children: (CategoryRef & { image: string | null })[];
 };
 
 export type ProductCard = {
@@ -31,15 +46,16 @@ export type Stock = {
   status: StockStatus;
 };
 
-/** Thông số hiển thị; group là nhóm ("Màn hình"), null = không nhóm; nhiều giá trị đã nối bằng ", ". */
 export type ProductAttribute = {
   group: string | null;
   name: string;
   value: string;
 };
 
-/** Nhóm thông số tự do chỉ để hiển thị (ADR 0033); name null = nhóm không tiêu đề. */
-export type ProductSpecificationGroup = { name: string | null; items: { name: string; value: string }[] };
+export type ProductSpecificationGroup = {
+  name: string | null;
+  items: { name: string; value: string }[];
+};
 
 export type ProductOption = {
   id: ID;
@@ -83,7 +99,11 @@ export type ProductDetail = Product & {
 
 export type RecommendationKind = 'BOUGHT_TOGETHER' | 'SIMILAR';
 
-export type Recommendation = { score: number; reason: string; product: ProductCard };
+export type Recommendation = {
+  score: number;
+  reason: string;
+  product: ProductCard;
+};
 
 export type ProductPage = {
   items: ProductCard[];
@@ -103,7 +123,13 @@ export type CartLine = {
   product: Pick<ProductCard, 'id' | 'name' | 'slug' | 'thumbnail'> | null;
 };
 
-export type Cart = { id: ID | null; itemCount: number; checkoutReady: boolean; subtotal: Money; lines: CartLine[] };
+export type Cart = {
+  id: ID | null;
+  itemCount: number;
+  checkoutReady: boolean;
+  subtotal: Money;
+  lines: CartLine[];
+};
 
 export type AddressLabel = 'HOME' | 'OFFICE' | 'OTHER';
 
@@ -133,7 +159,13 @@ export type AddressInput = {
   countryCode?: string;
 };
 
-export type WishlistPage = { total: number; items: { addedAt: DateTime; product: ProductCard }[] };
+export type WishlistPage = {
+  total: number;
+  items: {
+    addedAt: DateTime;
+    product: ProductCard;
+  }[];
+};
 
 export type ReviewSort = 'HELPFUL' | 'NEWEST' | 'RATING_HIGH' | 'RATING_LOW';
 
@@ -167,9 +199,18 @@ export type Notification = {
   readAt: DateTime | null;
   createdAt: DateTime;
 };
-export type NotificationPage = { total: number; items: Notification[] };
+export type NotificationPage = {
+  total: number;
+  items: Notification[];
+};
 
-export type OrderSummary = { orderCode: string; status: string; itemCount: number; total: Money; placedAt: DateTime };
+export type OrderSummary = {
+  orderCode: string;
+  status: string;
+  itemCount: number;
+  total: Money;
+  placedAt: DateTime;
+};
 
 export type Order = {
   orderId: ID;
@@ -241,10 +282,17 @@ export type PromotionQuote = {
   total: Money;
 };
 
-export type SearchEntry = { keyword: string; searchedAt: DateTime };
+export type SearchEntry = {
+  keyword: string;
+  searchedAt: DateTime;
+};
 
 export type ProductSort = 'RELEVANCE' | 'NEWEST' | 'PRICE_ASC' | 'PRICE_DESC';
-export type FacetBucket = { value: string; count: number };
+
+export type FacetBucket = {
+  value: string;
+  count: number;
+};
 
 export type ProductSearchInput = {
   text?: string | null;
@@ -263,13 +311,23 @@ export type ProductSearchResult = {
   page: number;
   limit: number;
   total: number;
-  /** value = id thương hiệu */
   brands: FacetBucket[];
-  /** value = id danh mục */
   categories: FacetBucket[];
 };
 
-export type Brand = { id: number; name: string; slug: string; image: string | null };
+export type Brand = {
+  id: number;
+  name: string;
+  slug: string;
+  image: string | null;
+};
+
+export type Banner = {
+  id: ID;
+  title: string;
+  imageUrl: string;
+  linkUrl: string | null;
+};
 
 export type ProductRef = Pick<ProductCard, 'id' | 'name' | 'slug' | 'thumbnail'>;
 
@@ -282,9 +340,19 @@ export type MyReview = Review & {
   product: ProductRef;
 };
 
-export type PendingReview = { orderId: ID; purchasedAt: DateTime | null; product: ProductRef };
+export type PendingReview = {
+  orderId: ID;
+  purchasedAt: DateTime | null;
+  product: ProductRef;
+};
 
-export type EditReviewInput = { rating: number; title?: string | null; content?: string | null; mediaUrls?: string[] };
+export type EditReviewInput = {
+  rating: number;
+  title?: string | null;
+  content?: string | null;
+  mediaUrls?: string[];
+};
+
 export type SubmitReviewInput = EditReviewInput & { orderId: ID; productId: ID };
 
 export type NotificationChannel = 'EMAIL' | 'FCM' | 'IN_APP' | 'SMS' | 'WEB_PUSH';
@@ -296,13 +364,24 @@ export type NotificationSetting = {
   editable: boolean;
 };
 
-export type QuietHours = { start: string; end: string; timezone: string };
+export type QuietHours = {
+  start: string;
+  end: string;
+  timezone: string;
+};
 
-export type NotificationPreferences = { settings: NotificationSetting[]; quietHours: QuietHours | null };
+export type NotificationPreferences = {
+  settings: NotificationSetting[];
+  quietHours: QuietHours | null;
+};
 
 export type SettingInput = Pick<NotificationSetting, 'category' | 'channel' | 'enabled'>;
 
-export type WebPushInput = { endpoint: string; p256dh: string; auth: string };
+export type WebPushInput = {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+};
 
 export type ConversationKind = 'SELLER' | 'SUPPORT';
 
@@ -319,7 +398,10 @@ export type Conversation = {
   product: ProductRef | null;
 };
 
-export type ConversationPage = { total: number; items: Conversation[] };
+export type ConversationPage = {
+  total: number;
+  items: Conversation[];
+};
 
 export type ChatMessage = {
   id: ID;
@@ -332,6 +414,13 @@ export type ChatMessage = {
   clientMessageId: string | null;
 };
 
-export type MessageInput = { body: string; attachments?: string[]; clientMessageId?: string | null };
+export type MessageInput = {
+  body: string;
+  attachments?: string[];
+  clientMessageId?: string | null;
+};
 
-export type StartConversationResult = { conversation: Conversation; message: ChatMessage };
+export type StartConversationResult = {
+  conversation: Conversation;
+  message: ChatMessage;
+};

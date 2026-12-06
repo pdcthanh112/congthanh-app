@@ -15,11 +15,19 @@ func TestUploadValidate(t *testing.T) {
 		{Purpose: PurposeAvatar, FileName: "a", ContentType: "image/svg+xml", SizeBytes: 1},
 		{Purpose: PurposeAvatar, FileName: "a", ContentType: "image/png", SizeBytes: 6 << 20},
 		{Purpose: PurposeProductImage, FileName: "a", ContentType: "image/png", SizeBytes: 1},
+		{Purpose: PurposeBanner, IsSeller: true, FileName: "a", ContentType: "image/png", SizeBytes: 1},
 	}
 	for _, b := range bad {
 		if b.Validate() == nil {
 			t.Errorf("%+v must fail", b)
 		}
+	}
+}
+
+func TestBannerRequiresAdmin(t *testing.T) {
+	r := UploadRequest{OwnerID: "u1", IsAdmin: true, Purpose: PurposeBanner, FileName: "b.webp", ContentType: "image/webp", SizeBytes: 1 << 20}
+	if err := r.Validate(); err != nil {
+		t.Fatalf("admin banner upload: got %v, want nil", err)
 	}
 }
 

@@ -2,11 +2,58 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
-extend schema @link(url: "https://specs.apollo.dev/federation/v2.14", import: ["@authenticated", "@cacheTag", "@composeDirective", "@context", "@cost", "@extends", "@external", "@fromContext", "@inaccessible", "@interfaceObject", "@key", "@listSize", "@override", "@policy", "@provides", "@requires", "@requiresScopes", "@shareable", "@tag"])
+extend schema
+  @link(
+    url: "https://specs.apollo.dev/federation/v2.14"
+    import: [
+      "@authenticated"
+      "@cacheTag"
+      "@composeDirective"
+      "@context"
+      "@cost"
+      "@extends"
+      "@external"
+      "@fromContext"
+      "@inaccessible"
+      "@interfaceObject"
+      "@key"
+      "@listSize"
+      "@override"
+      "@policy"
+      "@provides"
+      "@requires"
+      "@requiresScopes"
+      "@shareable"
+      "@tag"
+    ]
+  )
 
 schema {
   query: Query
   mutation: Mutation
+}
+
+type Banner {
+  active: Boolean!
+  endsAt: DateTime
+  id: ID!
+  imageUrl: String!
+  linkUrl: String
+  sortOrder: Int!
+  startsAt: DateTime
+  title: String!
+  updatedAt: DateTime!
+  version: Int!
+}
+
+input BannerInput {
+  active: Boolean
+  endsAt: DateTime
+  imageUrl: String!
+  linkUrl: String
+  sortOrder: Int
+  startsAt: DateTime
+  title: String!
 }
 
 type Brand @key(fields: "id") {
@@ -24,7 +71,6 @@ input BrandInput {
   slug: String
 }
 
-"""Danh mục sản phẩm (cây tối đa 5 cấp)"""
 type Category @key(fields: "id") {
   children: [Category!]!
   createdAt: DateTime!
@@ -34,13 +80,11 @@ type Category @key(fields: "id") {
   name: String!
   parent: Category
   parentId: ID
-  """Breadcrumb từ gốc tới danh mục này"""
   path: [Category!]!
   slug: String!
   sortOrder: Int!
   status: CategoryStatus!
   updatedAt: DateTime!
-  """Gửi kèm khi sửa để chống ghi đè (optimistic locking)"""
   version: Int!
 }
 
@@ -53,7 +97,6 @@ type Country @shareable {
   currencyCode: String
   currencySymbol: String
   id: Int!
-  """ISO 3166-1 alpha-2"""
   isoCode: String!
   isoCode3: String
   locale: String
@@ -79,20 +122,20 @@ scalar DateTime
 
 input MoveCategoryInput {
   id: ID!
-  """null = chuyển lên gốc"""
   parentId: ID
   version: Int!
 }
 
 type Mutation {
+  createBanner(input: BannerInput!): Banner!
   createBrand(input: BrandInput!): Brand!
   createCategory(input: CreateCategoryInput!): Category!
-  """Tạo tag (trùng tên thì trả tag đã có)"""
   createTag(name: String!): Tag!
+  deleteBanner(id: ID!): Boolean!
   moveCategory(input: MoveCategoryInput!): Category!
   setCategoryActive(active: Boolean!, id: ID!, version: Int!): Category!
-  """Gán toàn bộ tag cho sản phẩm; seller chỉ sửa sản phẩm của mình"""
   setProductTags(productId: ID!, tagIds: [Int!]!): [Tag!]!
+  updateBanner(id: ID!, input: BannerInput!, version: Int!): Banner!
   updateBrand(id: Int!, input: BrandInput!): Brand!
   updateCategory(input: UpdateCategoryInput!): Category!
   updateTag(id: Int!, name: String, status: TagStatus): Tag!
@@ -104,9 +147,10 @@ type Product @key(fields: "id") {
 }
 
 type Query {
+  adminBanners: [Banner!]!
+  banners: [Banner!]!
   brand(id: Int!): Brand
   brands(includeInactive: Boolean! = false): [Brand!]!
-  """Danh mục con của parentId (bỏ trống = danh mục gốc)"""
   categories(includeInactive: Boolean! = false, parentId: ID): [Category!]!
   category(id: ID, slug: String): Category
   countries: [Country!]!

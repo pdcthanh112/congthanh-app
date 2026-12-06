@@ -71,7 +71,9 @@
     "go_to_slide": "Ir para o diapositivo {index}",
     "wishlist": "Lista de desejos",
     "cancel": "Cancelar",
-    "confirm": "Confirmar"
+    "confirm": "Confirmar",
+    "pause_slideshow": "Pausar apresentação",
+    "play_slideshow": "Retomar apresentação"
   },
   "manage": {
     "profile": "Perfil",
@@ -101,7 +103,7 @@
     "watchlist": "Lista de observação",
     "account_and_info": "Conta e informações",
     "categories": "Categorias",
-    "login_or_register": "{login} ou {register}",
+    "login_or_register": "<login></login> ou <register></register>",
     "account_menu": "Menu da conta",
     "main_navigation": "Navegação principal"
   },
@@ -331,8 +333,6 @@
   "search": {
     "placeholder": "Pesquisar produtos...",
     "label": "Pesquisar produtos",
-    "all_categories": "Todas as categorias",
-    "category": "Categoria de pesquisa",
     "trending": "Pesquisas populares",
     "recent": "Pesquisas recentes",
     "no_suggestion": "Sem sugestões para \"{term}\"",
@@ -363,7 +363,8 @@
     "actions": "Ações da notificação"
   },
   "home": {
-    "recent_products": "Produtos para si"
+    "recent_products": "Produtos para si",
+    "popular_categories": "Categorias populares"
   },
   "order": {
     "my_orders": "As minhas encomendas",
@@ -429,5 +430,14 @@
     "tool_cart": "A atualizar o seu carrinho...",
     "tool_orders": "A consultar as suas encomendas...",
     "disclaimer": "O assistente de IA pode cometer erros. Confirme preços e stock na página do produto."
+  },
+  "footer": {
+    "about": "CongThanhApp é o projeto pessoal de Cong Thanh: loja online, site oficial, gestão de funcionários e painel administrativo. Detalhes no <github>GitHub</github>.",
+    "connect": "Conecte-se comigo",
+    "backend": "Backend",
+    "frontend": "Frontend e Cloud",
+    "contact": "Contato",
+    "copyright": "© {year} CongThanhApp. Todos os direitos reservados.",
+    "made_by": "Projetado e desenvolvido por pdcthanh"
   }
 }

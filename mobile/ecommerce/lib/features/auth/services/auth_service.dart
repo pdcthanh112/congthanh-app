@@ -1,13 +1,13 @@
 import 'dart:convert';
 
+import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile/common/widgets/bottom_bar.dart';
 import 'package:mobile/constants/error_handling.dart';
 import 'package:mobile/constants/global_variables.dart';
 import 'package:mobile/constants/utils.dart';
 import 'package:mobile/models/user.dart';
 import 'package:mobile/providers/user_provider.dart';
-import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -20,7 +20,7 @@ class AuthService {
     required String name,
   }) async {
     try {
-      User user = User(
+      final User user = User(
         id: '',
         name: name,
         password: password,
@@ -31,22 +31,17 @@ class AuthService {
         cart: [],
       );
 
-      http.Response res = await http.post(
+      final http.Response res = await http.post(
         Uri.parse('$uri/api/signup'),
         body: user.toJson(),
-        headers: <String, String>{
-          'Content-Type': 'application/json; charset=UTF-8',
-        },
+        headers: <String, String>{'Content-Type': 'application/json; charset=UTF-8'},
       );
 
       httpErrorHandle(
         response: res,
         context: context,
         onSuccess: () {
-          showSnackBar(
-            context,
-            'Account created! Login with the same credentials!',
-          );
+          showSnackBar(context, 'Account created! Login with the same credentials!');
         },
       );
     } catch (e) {
@@ -55,34 +50,21 @@ class AuthService {
   }
 
   // sign in user
-  void signInUser({
-    required BuildContext context,
-    required String email,
-    required String password,
-  }) async {
+  void signInUser({required BuildContext context, required String email, required String password}) async {
     try {
-      http.Response res = await http.post(
+      final http.Response res = await http.post(
         Uri.parse('$uri/api/signin'),
-        body: jsonEncode({
-          'email': email,
-          'password': password,
-        }),
-        headers: <String, String>{
-          'Content-Type': 'application/json; charset=UTF-8',
-        },
+        body: jsonEncode({'email': email, 'password': password}),
+        headers: <String, String>{'Content-Type': 'application/json; charset=UTF-8'},
       );
       httpErrorHandle(
         response: res,
         context: context,
         onSuccess: () async {
-          SharedPreferences prefs = await SharedPreferences.getInstance();
+          final SharedPreferences prefs = await SharedPreferences.getInstance();
           Provider.of<UserProvider>(context, listen: false).setUser(res.body);
           await prefs.setString('x-auth-token', jsonDecode(res.body)['token']);
-          Navigator.pushNamedAndRemoveUntil(
-            context,
-            BottomBar.routeName,
-            (route) => false,
-          );
+          Navigator.pushNamedAndRemoveUntil(context, BottomBar.routeName, (route) => false);
         },
       );
     } catch (e) {
@@ -91,27 +73,25 @@ class AuthService {
   }
 
   // get user data
-  void getUserData(
-    BuildContext context,
-  ) async {
+  void getUserData(BuildContext context) async {
     try {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? token = prefs.getString('x-auth-token');
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String? token = prefs.getString('x-auth-token');
 
-      var tokenRes = await http.post(
+      final tokenRes = await http.post(
         Uri.parse('$uri/tokenIsValid'),
         headers: <String, String>{'Content-Type': 'application/json; charset=UTF-8', 'x-auth-token': token},
       );
 
-      var response = jsonDecode(tokenRes.body);
+      final response = jsonDecode(tokenRes.body);
 
       if (response == true) {
-        http.Response userRes = await http.get(
+        final http.Response userRes = await http.get(
           Uri.parse('$uri/'),
           headers: <String, String>{'Content-Type': 'application/json; charset=UTF-8', 'x-auth-token': token},
         );
 
-        var userProvider = Provider.of<UserProvider>(context, listen: false);
+        final userProvider = Provider.of<UserProvider>(context, listen: false);
         userProvider.setUser(userRes.body);
       }
     } catch (e) {

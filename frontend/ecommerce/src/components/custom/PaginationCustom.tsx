@@ -1,44 +1,37 @@
 'use client';
 
-import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { pageRange } from '@/components/common/PaginationComponent';
-import { Pagination, PaginationContent, PaginationItem } from '@/components/ui/pagination';
 import { buttonVariants } from '@/components/ui/button';
+import { Pagination, PaginationContent, PaginationItem } from '@/components/ui/pagination';
 import { Link } from '@/i18n/routing';
 import { cn } from '@/lib/utils';
+import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface PaginationCustomProps {
-  /** Trang hiện tại, tính từ 1. */
   page: number;
   totalPage: number;
-  /** Chế độ state phía client: bấm nút gọi onChange. */
   onChange?: (page: number) => void;
-  /**
-   * Chế độ link (SEO, giữ trang trên URL): trả đường dẫn của từng trang.
-   * Có getHref thì dùng Link, bỏ qua onChange.
-   */
   getHref?: (page: number) => string;
-  /** Số trang hiện hai bên trang hiện tại. */
+
   siblingCount?: number;
   className?: string;
 }
 
-const itemClass = (active: boolean, disabled = false) =>
-  cn(
-    buttonVariants({ variant: active ? 'outline' : 'ghost', size: 'icon' }),
-    disabled && 'pointer-events-none opacity-50'
-  );
+export function pageRange(page: number, total: number, sibling = 1): (number | '…')[] {
+  const pages: (number | '…')[] = [];
+  const start = Math.max(2, page - sibling);
+  const end = Math.min(total - 1, page + sibling);
+  pages.push(1);
+  if (start > 2) pages.push('…');
+  for (let i = start; i <= end; i++) pages.push(i);
+  if (end < total - 1) pages.push('…');
+  if (total > 1) pages.push(total);
+  return pages;
+}
 
-/** Phân trang chuẩn của app, dựng trên Pagination của shadcn; ẩn khi chỉ có 1 trang. */
-export default function PaginationCustom({
-  page,
-  totalPage,
-  onChange,
-  getHref,
-  siblingCount = 1,
-  className,
-}: PaginationCustomProps) {
+const itemClass = (active: boolean, disabled = false) => cn(buttonVariants({ variant: active ? 'outline' : 'ghost', size: 'icon' }), disabled && 'pointer-events-none opacity-50');
+
+export default function PaginationCustom({ page, totalPage, onChange, getHref, siblingCount = 1, className }: PaginationCustomProps) {
   const t = useTranslations('common');
   if (totalPage <= 1) return null;
 

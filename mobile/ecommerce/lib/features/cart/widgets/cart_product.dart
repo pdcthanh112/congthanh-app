@@ -1,167 +1,111 @@
-import 'package:mobile/features/cart/services/cart_services.dart';
-import 'package:mobile/features/product_details/services/product_details_services.dart';
-import 'package:mobile/models/product.dart';
-import 'package:mobile/providers/user_provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../common/widgets/app_image.dart';
+import '../../../common/widgets/quantity_stepper.dart';
+import '../../../constants/theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../../models/cart.dart';
+import '../../../providers/cart_provider.dart';
+import '../../../utils/errors.dart';
+import '../../../utils/format.dart';
+import '../../../utils/labels.dart';
+import '../../product_details/screens/product_details_screen.dart';
+
+const _thumbnailSize = 84.0;
+
+/// Một dòng giỏ hàng: ảnh, tên, đơn giá, cảnh báo, đổi số lượng, xoá.
 class CartProduct extends StatefulWidget {
-  final int index;
-  const CartProduct({
-    Key? key,
-    required this.index,
-  }) : super(key: key);
+  const CartProduct({super.key, required this.line});
+
+  final CartLine line;
 
   @override
   State<CartProduct> createState() => _CartProductState();
 }
 
 class _CartProductState extends State<CartProduct> {
-  final ProductDetailsServices productDetailsServices = ProductDetailsServices();
-  final CartServices cartServices = CartServices();
+  bool _busy = false;
 
-  void increaseQuantity(Product product) {
-    productDetailsServices.addToCart(
-      context: context,
-      product: product,
-    );
-  }
-
-  void decreaseQuantity(Product product) {
-    cartServices.removeFromCart(
-      context: context,
-      product: product,
-    );
+  Future<void> _run(Future<void> Function(CartProvider cart) action) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final cart = context.read<CartProvider>();
+    setState(() => _busy = true);
+    try {
+      await action(cart);
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMessage(e, l10n))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final productCart = context.watch<UserProvider>().user.cart[widget.index];
-    final product = Product.fromMap(productCart['product']);
-    final quantity = productCart['quantity'];
-
-    return Column(
-      children: [
-        Container(
-          margin: const EdgeInsets.symmetric(
-            horizontal: 10,
-          ),
-          child: Row(
-            children: [
-              Image.network(
-                product.images[0],
-                fit: BoxFit.contain,
-                height: 135,
-                width: 135,
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final scheme = Theme.of(context).colorScheme;
+    final line = widget.line;
+    final product = line.product;
+    final issue = line.issue;
+    return Padding(
+      padding: const EdgeInsets.all(Spacing.lg),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            onTap: product == null
+                ? null
+                : () => Navigator.pushNamed(
+                    context,
+                    ProductDetailScreen.routeName,
+                    arguments: ProductTarget(id: product.id, slug: product.slug),
+                  ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.small),
+              child: SizedBox.square(
+                dimension: _thumbnailSize,
+                child: AppImage(url: product?.thumbnail, semanticLabel: product?.name),
               ),
-              Column(
-                children: [
-                  Container(
-                    width: 235,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Text(
-                      product.name,
-                      style: const TextStyle(
-                        fontSize: 16,
-                      ),
-                      maxLines: 2,
-                    ),
-                  ),
-                  Container(
-                    width: 235,
-                    padding: const EdgeInsets.only(left: 10, top: 5),
-                    child: Text(
-                      '\$${product.price}',
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      maxLines: 2,
-                    ),
-                  ),
-                  Container(
-                    width: 235,
-                    padding: const EdgeInsets.only(left: 10),
-                    child: const Text('Eligible for FREE Shipping'),
-                  ),
-                  Container(
-                    width: 235,
-                    padding: const EdgeInsets.only(left: 10, top: 5),
-                    child: const Text(
-                      'In Stock',
-                      style: TextStyle(
-                        color: Colors.teal,
-                      ),
-                      maxLines: 2,
-                    ),
-                  ),
+            ),
+          ),
+          const SizedBox(width: Spacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(product?.name ?? l10n.issueUnavailable, maxLines: 2, overflow: TextOverflow.ellipsis),
+                if (line.unitPrice != null) ...[
+                  const SizedBox(height: Spacing.xs),
+                  Text(formatMoney(line.unitPrice!, locale), style: TextStyle(color: scheme.onSurfaceVariant)),
                 ],
-              ),
-            ],
-          ),
-        ),
-        Container(
-          margin: const EdgeInsets.all(10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: Colors.black12,
-                    width: 1.5,
-                  ),
-                  borderRadius: BorderRadius.circular(5),
-                  color: Colors.black12,
-                ),
-                child: Row(
+                if (issue != null) ...[
+                  const SizedBox(height: Spacing.xs),
+                  Text(l10n.cartIssueLabel(issue), style: TextStyle(color: scheme.error)),
+                ],
+                Row(
                   children: [
-                    InkWell(
-                      onTap: () => decreaseQuantity(product),
-                      child: Container(
-                        width: 35,
-                        height: 32,
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.remove,
-                          size: 18,
-                        ),
-                      ),
+                    QuantityStepper(
+                      quantity: line.quantity,
+                      enabled: !_busy && line.purchasable,
+                      onChanged: (q) => _run((cart) => cart.update(line.id, q)),
                     ),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.black12, width: 1.5),
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(0),
-                      ),
-                      child: Container(
-                        width: 35,
-                        height: 32,
-                        alignment: Alignment.center,
-                        child: Text(
-                          quantity.toString(),
-                        ),
-                      ),
-                    ),
-                    InkWell(
-                      onTap: () => increaseQuantity(product),
-                      child: Container(
-                        width: 35,
-                        height: 32,
-                        alignment: Alignment.center,
-                        child: const Icon(
-                          Icons.add,
-                          size: 18,
-                        ),
-                      ),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: l10n.cartRemove,
+                      onPressed: _busy ? null : () => _run((cart) => cart.remove(line.id)),
+                      icon: const Icon(Icons.delete_outline),
                     ),
                   ],
                 ),
-              ),
-            ],
+                if (line.lineTotal != null)
+                  Text(formatMoney(line.lineTotal!, locale), style: const TextStyle(fontWeight: FontWeight.w600)),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

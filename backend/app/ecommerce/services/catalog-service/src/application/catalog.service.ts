@@ -1,5 +1,6 @@
 import { DomainError } from "@ecommerce/platform/errors";
 import { Inject, Injectable } from "@nestjs/common";
+import { type BannerDraft, type BannerProps, MAX_VISIBLE_BANNERS, normalizeBanner } from "../domain/banner.js";
 import { type BrandDraft, type BrandProps, normalizeBrand } from "../domain/brand.js";
 import { Category, type CategoryDraft, checkDepth } from "../domain/category.js";
 import { MAX_TAGS_PER_PRODUCT, normalizeTagName, type TagProps, type TagStatus } from "../domain/tag.js";
@@ -16,7 +17,6 @@ import {
   type UnitOfWork,
 } from "./ports.js";
 
-/** Số bản ghi tối đa mỗi trang khi liệt kê. */
 const MAX_PAGE_SIZE = 100;
 
 @Injectable()
@@ -142,6 +142,37 @@ export class CatalogService {
       await tx.tags.setProductTags(productId, unique);
       await tx.events.productTagsChanged(productId, unique);
       return unique;
+    });
+  }
+
+  visibleBanners(): Promise<BannerProps[]> {
+    return this.read.banners.listVisible(this.clock.now(), MAX_VISIBLE_BANNERS);
+  }
+
+  createBanner(draft: BannerDraft): Promise<BannerProps> {
+    return this.uow.run(async (tx) => {
+      const now = this.clock.now();
+      const banner: BannerProps = { id: this.ids.next(), ...normalizeBanner(draft), createdAt: now, updatedAt: now, version: 0 };
+      await tx.banners.insert(banner);
+      return banner;
+    });
+  }
+
+  updateBanner(id: string, version: number, draft: BannerDraft): Promise<BannerProps> {
+    return this.uow.run(async (tx) => {
+      const current = await tx.banners.findById(id);
+      if (!current) throw DomainError.notFound(`banner ${id} not found`);
+      const stale = DomainError.conflict("banner was modified by someone else; reload and retry", "STALE_VERSION");
+      if (current.version !== version) throw stale;
+      const next: BannerProps = { ...current, ...normalizeBanner(draft), updatedAt: this.clock.now() };
+      if (!(await tx.banners.update(next, version))) throw stale;
+      return { ...next, version: version + 1 };
+    });
+  }
+
+  deleteBanner(id: string): Promise<void> {
+    return this.uow.run(async (tx) => {
+      if (!(await tx.banners.delete(id))) throw DomainError.notFound(`banner ${id} not found`);
     });
   }
 

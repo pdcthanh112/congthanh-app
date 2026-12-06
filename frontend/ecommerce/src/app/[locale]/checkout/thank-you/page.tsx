@@ -16,7 +16,7 @@ export default async function ThankYouPage({ params, searchParams }: Props) {
   const t = await getTranslations();
 
   return (
-    <div className="w-full min-h-[30rem] bg-white flex justify-center items-center px-4">
+    <div className="w-full min-h-[30rem] bg-card flex justify-center items-center px-4">
       <div className="max-w-lg text-center space-y-2">
         <h1 className="text-2xl">{t('checkout.thank_you_title')}</h1>
         {order && <p className="font-medium">{t('checkout.order_code', { code: order })}</p>}

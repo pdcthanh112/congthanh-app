@@ -78,7 +78,9 @@
     "enter_your_field": "Введите свой ${field} ${label}",
     "field_is_require": "${feild} является обязательным",
     "cancel": "Отмена",
-    "confirm": "Подтвердить"
+    "confirm": "Подтвердить",
+    "pause_slideshow": "Приостановить слайд-шоу",
+    "play_slideshow": "Продолжить слайд-шоу"
   },
   "manage": {
     "profile": "Профиль",
@@ -108,7 +110,7 @@
     "watchlist": "Список наблюдения",
     "account_and_info": "Аккаунт и информация",
     "categories": "Категории",
-    "login_or_register": "{login} или {register}",
+    "login_or_register": "<login></login> или <register></register>",
     "account_menu": "Меню аккаунта",
     "main_navigation": "Основная навигация"
   },
@@ -338,8 +340,6 @@
   "search": {
     "placeholder": "Поиск товаров...",
     "label": "Поиск товаров",
-    "all_categories": "Все категории",
-    "category": "Категория поиска",
     "trending": "Популярные запросы",
     "recent": "Недавние запросы",
     "no_suggestion": "Нет подсказок для «{term}»",
@@ -370,7 +370,8 @@
     "actions": "Действия с уведомлением"
   },
   "home": {
-    "recent_products": "Товары для вас"
+    "recent_products": "Товары для вас",
+    "popular_categories": "Популярные категории"
   },
   "order": {
     "my_orders": "Мои заказы",
@@ -461,5 +462,14 @@
     "at_least_1_uppercase_letter": "минимум 1 заглавная буква",
     "at_least_1_numberic_character": "минимум 1 цифра",
     "at_least_1_special_character": "минимум 1 специальный символ"
+  },
+  "footer": {
+    "about": "CongThanhApp — личный проект Конг Тхань: интернет-магазин, официальный сайт, управление сотрудниками и панель администратора. Подробнее на <github>GitHub</github>.",
+    "connect": "Связаться со мной",
+    "backend": "Бэкенд",
+    "frontend": "Фронтенд и облако",
+    "contact": "Контакты",
+    "copyright": "© {year} CongThanhApp. Все права защищены.",
+    "made_by": "Дизайн и разработка: pdcthanh"
   }
 }

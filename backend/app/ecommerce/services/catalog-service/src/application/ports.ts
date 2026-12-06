@@ -1,3 +1,4 @@
+import type { BannerProps } from "../domain/banner.js";
 import type { BrandProps } from "../domain/brand.js";
 import type { Category } from "../domain/category.js";
 import type { Country } from "../domain/country.js";
@@ -45,6 +46,15 @@ export interface TagRepository {
   setProductTags(productId: string, tagIds: readonly number[]): Promise<void>;
 }
 
+export interface BannerRepository {
+  list(): Promise<BannerProps[]>;
+  listVisible(now: Date, limit: number): Promise<BannerProps[]>;
+  findById(id: string): Promise<BannerProps | undefined>;
+  insert(banner: BannerProps): Promise<void>;
+  update(banner: BannerProps, expectedVersion: number): Promise<boolean>;
+  delete(id: string): Promise<boolean>;
+}
+
 export interface CountryRepository {
   list(): Promise<Country[]>;
   findByIso(isoCode: string): Promise<Country | undefined>;
@@ -60,6 +70,7 @@ export interface TransactionScope {
   categories: CategoryRepository;
   brands: BrandRepository;
   tags: TagRepository;
+  banners: BannerRepository;
   events: CatalogEvents;
 }
 
@@ -71,6 +82,7 @@ export interface ReadRepositories {
   categories: CategoryRepository;
   brands: BrandRepository;
   tags: TagRepository;
+  banners: BannerRepository;
   countries: CountryRepository;
 }
 

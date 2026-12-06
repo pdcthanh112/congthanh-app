@@ -118,6 +118,21 @@ spec:
           - roles-claim
           - profile
           - email
+      - clientId: storefront-mobile
+        name: Storefront (Expo app)
+        enabled: true
+        publicClient: true
+        standardFlowEnabled: true
+        directAccessGrantsEnabled: false
+        redirectUris:
+          - congthanh://*
+        attributes:
+          pkce.code.challenge.method: S256
+          post.logout.redirect.uris: congthanh://*
+        defaultClientScopes:
+          - roles-claim
+          - profile
+          - email
       - clientId: backoffice-web
         name: Backoffice
         enabled: true

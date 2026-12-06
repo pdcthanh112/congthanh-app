@@ -3,7 +3,8 @@ import { finalize } from 'rxjs';
 import { NoticeService } from '../catalog/notice.service';
 import { feedback } from '../core/feedback';
 import { ProductsApiService } from './products-api.service';
-import { ProductImage, validateImageFile } from './products.models';
+import { validateImageFile } from '../core/media-upload.service';
+import { ProductImage } from './products.models';
 
 /**
  * Ảnh của một sản phẩm: xem, upload thêm (ảnh đầu tiên thành ảnh mặc định), xoá. Danh sách ảnh do trang cha truyền vào

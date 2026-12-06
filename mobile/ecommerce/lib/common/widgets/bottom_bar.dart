@@ -1,109 +1,63 @@
-import 'package:mobile/constants/global_variables.dart';
-import 'package:mobile/features/account/screens/account_screen.dart';
-import 'package:mobile/features/cart/screens/cart_screen.dart';
-import 'package:mobile/features/home/screens/home_screen.dart';
-import 'package:mobile/providers/user_provider.dart';
-import 'package:badges/badges.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-class BottomBar extends StatefulWidget {
-  static const String routeName = '/actual-home';
-  const BottomBar({Key? key}) : super(key: key);
+import '../../features/account/screens/account_screen.dart';
+import '../../features/cart/screens/cart_screen.dart';
+import '../../features/home/screens/home_screen.dart';
+import '../../features/search/screens/search_screen.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../../providers/cart_provider.dart';
 
-  @override
-  State<BottomBar> createState() => _BottomBarState();
+enum AppTab { home, search, cart, account }
+
+/// Tab đang mở; màn hình con đổi tab qua `context.read<TabSelection>().value = AppTab.x`.
+class TabSelection extends ValueNotifier<AppTab> {
+  TabSelection() : super(AppTab.home);
 }
 
-class _BottomBarState extends State<BottomBar> {
-  int _page = 0;
-  double bottomBarWidth = 42;
-  double bottomBarBorderWidth = 5;
+/// Khung chính bốn tab; IndexedStack giữ trạng thái cuộn của từng tab.
+class BottomBar extends StatelessWidget {
+  const BottomBar({super.key});
 
-  List<Widget> pages = [
-    const HomeScreen(),
-    const AccountScreen(),
-    const CartScreen(),
-  ];
-
-  void updatePage(int page) {
-    setState(() {
-      _page = page;
-    });
-  }
+  static const routeName = '/';
 
   @override
   Widget build(BuildContext context) {
-    final userCartLen = context.watch<UserProvider>().user.cart.length;
-
+    final l10n = AppLocalizations.of(context);
+    final tab = context.watch<TabSelection>().value;
+    final itemCount = context.select<CartProvider, int>((c) => c.cart.itemCount);
     return Scaffold(
-      body: pages[_page],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _page,
-        selectedItemColor: GlobalVariables.selectedNavBarColor,
-        unselectedItemColor: GlobalVariables.unselectedNavBarColor,
-        backgroundColor: GlobalVariables.backgroundColor,
-        iconSize: 28,
-        onTap: updatePage,
-        items: [
-          // HOME
-          BottomNavigationBarItem(
-            icon: Container(
-              width: bottomBarWidth,
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(
-                    color: _page == 0 ? GlobalVariables.selectedNavBarColor : GlobalVariables.backgroundColor,
-                    width: bottomBarBorderWidth,
-                  ),
-                ),
-              ),
-              child: const Icon(
-                Icons.home_outlined,
-              ),
-            ),
-            label: '',
+      body: IndexedStack(
+        index: tab.index,
+        children: const [HomeScreen(), SearchScreen(), CartScreen(), AccountScreen()],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: tab.index,
+        onDestinationSelected: (i) => context.read<TabSelection>().value = AppTab.values[i],
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home),
+            label: l10n.tabHome,
           ),
-          // ACCOUNT
-          BottomNavigationBarItem(
-            icon: Container(
-              width: bottomBarWidth,
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(
-                    color: _page == 1 ? GlobalVariables.selectedNavBarColor : GlobalVariables.backgroundColor,
-                    width: bottomBarBorderWidth,
-                  ),
-                ),
-              ),
-              child: const Icon(
-                Icons.person_outline_outlined,
-              ),
+          NavigationDestination(icon: const Icon(Icons.search), label: l10n.tabSearch),
+          NavigationDestination(
+            icon: Badge(
+              isLabelVisible: itemCount > 0,
+              label: Text('$itemCount'),
+              child: const Icon(Icons.shopping_cart_outlined),
             ),
-            label: '',
+            selectedIcon: Badge(
+              isLabelVisible: itemCount > 0,
+              label: Text('$itemCount'),
+              child: const Icon(Icons.shopping_cart),
+            ),
+            label: l10n.tabCart,
           ),
-          // CART
-          BottomNavigationBarItem(
-            icon: Container(
-              width: bottomBarWidth,
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(
-                    color: _page == 2 ? GlobalVariables.selectedNavBarColor : GlobalVariables.backgroundColor,
-                    width: bottomBarBorderWidth,
-                  ),
-                ),
-              ),
-              // child: Badge(
-              //   elevation: 0,
-              //   badgeContent: Text(userCartLen.toString()),
-              //   badgeColor: Colors.white,
-              //   child: const Icon(
-              //     Icons.shopping_cart_outlined,
-              //   ),
-              // ),
-            ),
-            label: '',
+          NavigationDestination(
+            icon: const Icon(Icons.person_outline),
+            selectedIcon: const Icon(Icons.person),
+            label: l10n.tabAccount,
           ),
         ],
       ),

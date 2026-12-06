@@ -1,0 +1,212 @@
+{
+  "@@locale": "vi",
+  "appName": "CongThanh",
+  "retry": "Thử lại",
+  "errorGeneric": "Có lỗi xảy ra, vui lòng thử lại",
+  "errorNetwork": "Không kết nối được máy chủ",
+  "errorUnavailable": "Dịch vụ đang tạm gián đoạn, vui lòng thử lại sau",
+  "errorPriceChanged": "Giá đã thay đổi, hãy xem lại giỏ hàng",
+  "seeAll": "Xem tất cả",
+  "save": "Lưu",
+  "cancel": "Huỷ",
+  "delete": "Xoá",
+  "edit": "Sửa",
+  "signIn": "Đăng nhập",
+  "signInHint": "Đăng nhập để xem giỏ hàng, đơn hàng và danh sách yêu thích.",
+  "tabHome": "Trang chủ",
+  "tabSearch": "Tìm kiếm",
+  "tabCart": "Giỏ hàng",
+  "tabAccount": "Tài khoản",
+  "homeCategories": "Danh mục",
+  "homeTrending": "Đang được quan tâm",
+  "homeForYou": "Gợi ý cho bạn",
+  "searchPlaceholder": "Tìm sản phẩm, thương hiệu…",
+  "searchTrending": "Tìm nhiều",
+  "searchRecent": "Tìm gần đây",
+  "searchNoResults": "Không tìm thấy sản phẩm cho \"{keyword}\"",
+  "@searchNoResults": {
+    "placeholders": {
+      "keyword": {
+        "type": "String"
+      }
+    }
+  },
+  "searchResults": "{count} sản phẩm",
+  "@searchResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sortRelevance": "Liên quan",
+  "sortNewest": "Mới nhất",
+  "sortPriceAsc": "Giá tăng dần",
+  "sortPriceDesc": "Giá giảm dần",
+  "categoryEmpty": "Danh mục này chưa có sản phẩm",
+  "categoryNotFound": "Không tìm thấy danh mục",
+  "productNotFound": "Không tìm thấy sản phẩm",
+  "addToCart": "Thêm vào giỏ",
+  "addedToCart": "Đã thêm vào giỏ hàng",
+  "chooseOptions": "Chọn {options}",
+  "@chooseOptions": {
+    "placeholders": {
+      "options": {
+        "type": "String"
+      }
+    }
+  },
+  "outOfStock": "Hết hàng",
+  "inStock": "Còn {count} sản phẩm",
+  "@inStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lowStock": "Sắp hết, còn {count}",
+  "@lowStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productDescription": "Mô tả",
+  "productSpecifications": "Thông số",
+  "productSimilar": "Sản phẩm tương tự",
+  "productBrand": "Thương hiệu",
+  "productSku": "Mã",
+  "wishlistAdd": "Thêm vào yêu thích",
+  "wishlistRemove": "Bỏ khỏi yêu thích",
+  "cartEmpty": "Giỏ hàng trống",
+  "goShopping": "Mua sắm ngay",
+  "subtotal": "Tạm tính",
+  "discount": "Giảm giá",
+  "total": "Tổng cộng",
+  "checkout": "Đặt hàng",
+  "cartNotReady": "Có sản phẩm không mua được, hãy sửa trước khi đặt hàng",
+  "cartRemove": "Xoá khỏi giỏ",
+  "decrease": "Giảm số lượng",
+  "increase": "Tăng số lượng",
+  "issueInsufficientStock": "Không đủ hàng",
+  "issueOutOfStock": "Hết hàng",
+  "issueUnavailable": "Ngừng bán",
+  "shippingAddress": "Địa chỉ giao hàng",
+  "paymentMethod": "Thanh toán",
+  "paypal": "PayPal",
+  "paypalHint": "Bạn sẽ được chuyển sang PayPal để duyệt thanh toán.",
+  "promotion": "Mã giảm giá",
+  "promotionPlaceholder": "Nhập mã",
+  "apply": "Áp dụng",
+  "promotionInvalid": "Mã không dùng được",
+  "note": "Ghi chú",
+  "notePlaceholder": "Ghi chú cho người bán (không bắt buộc)",
+  "placeOrder": "Đặt hàng",
+  "addressRequired": "Hãy chọn địa chỉ giao hàng",
+  "checkoutRejected": "Đơn hàng bị từ chối",
+  "checkoutPendingReview": "Đơn hàng đang chờ duyệt, chúng tôi sẽ báo khi có kết quả.",
+  "checkoutProcessing": "Đang xử lý đơn hàng…",
+  "checkoutPaymentPending": "Đơn hàng đang chờ thanh toán",
+  "continuePayment": "Tiếp tục thanh toán",
+  "checkoutFailed": "Đặt hàng không thành công",
+  "checkoutSuccess": "Đặt hàng thành công",
+  "viewOrder": "Xem đơn hàng",
+  "continueShopping": "Tiếp tục mua sắm",
+  "myOrders": "Đơn hàng của tôi",
+  "addressBook": "Sổ địa chỉ",
+  "wishlist": "Yêu thích",
+  "wishlistEmpty": "Chưa có sản phẩm yêu thích",
+  "signOut": "Đăng xuất",
+  "signOutConfirm": "Đăng xuất khỏi thiết bị này?",
+  "orderTitle": "Đơn hàng {code}",
+  "@orderTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersEmpty": "Bạn chưa có đơn hàng nào",
+  "orderItems": "{count} sản phẩm",
+  "@orderItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderPlacedAt": "Đặt lúc {date}",
+  "@orderPlacedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "orderShipTo": "Giao đến",
+  "orderPayment": "Thanh toán: {method}",
+  "@orderPayment": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPromotion": "Mã giảm giá: {code}",
+  "@orderPromotion": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNote": "Ghi chú: {note}",
+  "@orderNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCancel": "Huỷ đơn",
+  "orderCancelConfirm": "Huỷ đơn hàng này?",
+  "orderCancelled": "Đã huỷ đơn",
+  "orderCancelReason": "Lý do huỷ: {reason}",
+  "@orderCancelReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "orderStatusPending": "Đang xử lý",
+  "orderStatusReserved": "Đã giữ hàng",
+  "orderStatusConfirmed": "Đã xác nhận",
+  "orderStatusCancelled": "Đã huỷ",
+  "addressEmpty": "Chưa có địa chỉ nào",
+  "addressAdd": "Thêm địa chỉ",
+  "addressEdit": "Sửa địa chỉ",
+  "addressDefault": "Mặc định",
+  "addressSetDefault": "Đặt làm mặc định",
+  "addressDeleteConfirm": "Xoá địa chỉ này?",
+  "addressFullName": "Họ và tên",
+  "addressPhone": "Số điện thoại",
+  "addressLine": "Địa chỉ",
+  "addressPostalCode": "Mã bưu chính",
+  "addressCountry": "Mã quốc gia (ISO, ví dụ VN)",
+  "addressMakeDefault": "Đặt làm địa chỉ mặc định",
+  "fieldRequired": "Vui lòng nhập {field}",
+  "@fieldRequired": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "countryInvalid": "Mã quốc gia gồm 2 chữ cái",
+  "labelHome": "Nhà riêng",
+  "labelOffice": "Văn phòng",
+  "labelOther": "Khác"
+}

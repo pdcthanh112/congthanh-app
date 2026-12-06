@@ -71,7 +71,9 @@
     "go_to_slide": "{index}. slayta git",
     "wishlist": "İstek listesi",
     "cancel": "İptal",
-    "confirm": "Onayla"
+    "confirm": "Onayla",
+    "pause_slideshow": "Slayt gösterisini duraklat",
+    "play_slideshow": "Slayt gösterisini oynat"
   },
   "manage": {
     "profile": "Profil",
@@ -101,7 +103,7 @@
     "watchlist": "İzleme listesi",
     "account_and_info": "Hesap ve bilgiler",
     "categories": "Kategoriler",
-    "login_or_register": "{login} veya {register}",
+    "login_or_register": "<login></login> veya <register></register>",
     "account_menu": "Hesap menüsü",
     "main_navigation": "Ana gezinme"
   },
@@ -331,8 +333,6 @@
   "search": {
     "placeholder": "Ürün ara...",
     "label": "Ürün ara",
-    "all_categories": "Tüm kategoriler",
-    "category": "Arama kategorisi",
     "trending": "Popüler aramalar",
     "recent": "Son aramalar",
     "no_suggestion": "\"{term}\" için öneri bulunamadı",
@@ -363,7 +363,8 @@
     "actions": "Bildirim işlemleri"
   },
   "home": {
-    "recent_products": "Size özel ürünler"
+    "recent_products": "Size özel ürünler",
+    "popular_categories": "Popüler kategoriler"
   },
   "order": {
     "my_orders": "Siparişlerim",
@@ -429,5 +430,14 @@
     "tool_cart": "Sepetiniz güncelleniyor...",
     "tool_orders": "Siparişleriniz kontrol ediliyor...",
     "disclaimer": "Yapay zekâ asistanı hata yapabilir. Fiyat ve stok bilgisini ürün sayfasında kontrol edin."
+  },
+  "footer": {
+    "about": "CongThanhApp, Cong Thanh'ın kişisel projesidir: e-ticaret sitesi, resmi web sitesi, çalışan yönetimi ve yönetici paneli. Ayrıntılar <github>GitHub</github>'da.",
+    "connect": "Benimle bağlantı kurun",
+    "backend": "Backend",
+    "frontend": "Frontend ve Bulut",
+    "contact": "İletişim",
+    "copyright": "© {year} CongThanhApp. Tüm hakları saklıdır.",
+    "made_by": "pdcthanh tarafından tasarlandı ve geliştirildi"
   }
 }

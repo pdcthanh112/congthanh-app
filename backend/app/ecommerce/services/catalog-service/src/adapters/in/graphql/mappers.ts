@@ -1,12 +1,25 @@
 import DataLoader from "dataloader";
 import type { ReadRepositories } from "../../../application/ports.js";
+import type { BannerProps } from "../../../domain/banner.js";
 import type { BrandProps } from "../../../domain/brand.js";
 import type { Category } from "../../../domain/category.js";
 import type { TagProps } from "../../../domain/tag.js";
-import type { BrandModel, CategoryModel, TagModel } from "./types.js";
+import type { BannerModel, BrandModel, CategoryModel, TagModel } from "./types.js";
 
 export const toCategoryModel = (c: Category): CategoryModel => ({ ...c.snapshot() });
 export const toBrandModel = (b: BrandProps): BrandModel => ({ ...b });
+export const toBannerModel = (b: BannerProps): BannerModel => ({
+  id: b.id,
+  title: b.title,
+  imageUrl: b.imageUrl,
+  linkUrl: b.linkUrl,
+  sortOrder: b.sortOrder,
+  active: b.active,
+  startsAt: b.startsAt,
+  endsAt: b.endsAt,
+  version: b.version,
+  updatedAt: b.updatedAt,
+});
 export const toTagModel = (t: TagProps): TagModel => ({
   id: t.id,
   name: t.name,

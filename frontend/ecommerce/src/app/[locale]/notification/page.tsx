@@ -23,7 +23,7 @@ export default function NotificationPage() {
           </ButtonCustom>
         )}
       </div>
-      <div className="bg-white rounded divide-y">
+      <div className="bg-card rounded divide-y">
         {isLoading &&
           Array.from({ length: 5 }, (_, i) => (
             <div key={i} className="p-3">

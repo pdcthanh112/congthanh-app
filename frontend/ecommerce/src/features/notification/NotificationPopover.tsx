@@ -24,17 +24,11 @@ export default function NotificationPopover() {
         <button
           type="button"
           className="relative"
-          aria-label={
-            unread > 0
-              ? `${t('notification.title')}: ${t('notification.unread_count', { count: unread })}`
-              : t('notification.title')
-          }
+          aria-label={unread > 0 ? `${t('notification.title')}: ${t('notification.unread_count', { count: unread })}` : t('notification.title')}
         >
           <NotificationIcon width={30} height={30} aria-hidden />
           {unread > 0 && (
-            <span className="absolute -top-1 -end-1 min-w-4 h-4 px-1 bg-yellow-400 text-[10px] leading-4 text-center rounded-full text-black font-bold">
-              {unread}
-            </span>
+            <span className="absolute -top-1 -end-1 min-w-4 h-4 px-1 bg-primary text-primary-foreground text-[10px] leading-4 text-center rounded-full font-bold">{unread}</span>
           )}
         </button>
       </PopoverTrigger>
@@ -59,9 +53,7 @@ export default function NotificationPopover() {
                 <Skeleton className="h-14 w-full" />
               </div>
             ))}
-          {!isLoading && (data?.items.length ?? 0) === 0 && (
-            <p className="px-4 py-6 text-center">{t('notification.empty')}</p>
-          )}
+          {!isLoading && (data?.items.length ?? 0) === 0 && <p className="px-4 py-6 text-center">{t('notification.empty')}</p>}
           {data?.items.slice(0, 10).map((item) => (
             <NotificationItem key={item.id} item={item} />
           ))}

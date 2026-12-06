@@ -27,7 +27,6 @@ enum AdjustmentKind {
   RETURN
 }
 
-"""Danh mục sản phẩm (cây tối đa 5 cấp)"""
 type Category {
   id: ID!
   children: [Category!]!
@@ -37,13 +36,11 @@ type Category {
   name: String!
   parent: Category
   parentId: ID
-  """Breadcrumb từ gốc tới danh mục này"""
   path: [Category!]!
   slug: String!
   sortOrder: Int!
   status: CategoryStatus!
   updatedAt: DateTime!
-  """Gửi kèm khi sửa để chống ghi đè (optimistic locking)"""
   version: Int!
 }
 
@@ -101,14 +98,15 @@ type Mutation {
   """SELLER chỉ điều chỉnh sản phẩm của mình"""
   adjustInventory(input: AdjustInventoryInput!): InventoryAdjustment!
   adminCancelOrder(orderCode: String!, reason: String!): Order!
+  createBanner(input: BannerInput!): Banner!
   createBrand(input: BrandInput!): Brand!
   createCategory(input: CreateCategoryInput!): Category!
-  """Tạo tag (trùng tên thì trả tag đã có)"""
   createTag(name: String!): Tag!
+  deleteBanner(id: ID!): Boolean!
   moveCategory(input: MoveCategoryInput!): Category!
   setCategoryActive(active: Boolean!, id: ID!, version: Int!): Category!
-  """Gán toàn bộ tag cho sản phẩm; seller chỉ sửa sản phẩm của mình"""
   setProductTags(productId: ID!, tagIds: [Int!]!): [Tag!]!
+  updateBanner(id: ID!, input: BannerInput!, version: Int!): Banner!
   updateBrand(id: Int!, input: BrandInput!): Brand!
   updateCategory(input: UpdateCategoryInput!): Category!
   updateTag(id: Int!, name: String, status: TagStatus): Tag!
@@ -238,9 +236,10 @@ type Query {
   """Tồn kho theo danh sách sản phẩm (tối đa 200)"""
   inventoryLevels(productIds: [ID!]!): [StockLevel!]!
   promotion(code: String!): Promotion!
+  adminBanners: [Banner!]!
+  banners: [Banner!]!
   brand(id: Int!): Brand
   brands(includeInactive: Boolean! = false): [Brand!]!
-  """Danh mục con của parentId (bỏ trống = danh mục gốc)"""
   categories(includeInactive: Boolean! = false, parentId: ID): [Category!]!
   category(id: ID, slug: String): Category
   countries: [Country!]!
@@ -285,6 +284,29 @@ enum StockStatus {
   OUT_OF_STOCK
 }
 
+type Banner {
+  active: Boolean!
+  endsAt: DateTime
+  id: ID!
+  imageUrl: String!
+  linkUrl: String
+  sortOrder: Int!
+  startsAt: DateTime
+  title: String!
+  updatedAt: DateTime!
+  version: Int!
+}
+
+input BannerInput {
+  active: Boolean
+  endsAt: DateTime
+  imageUrl: String!
+  linkUrl: String
+  sortOrder: Int
+  startsAt: DateTime
+  title: String!
+}
+
 type Brand {
   active: Boolean!
   id: Int!
@@ -309,7 +331,6 @@ type Country {
   currencyCode: String
   currencySymbol: String
   id: Int!
-  """ISO 3166-1 alpha-2"""
   isoCode: String!
   isoCode3: String
   locale: String
@@ -330,7 +351,6 @@ input CreateCategoryInput {
 
 input MoveCategoryInput {
   id: ID!
-  """null = chuyển lên gốc"""
   parentId: ID
   version: Int!
 }

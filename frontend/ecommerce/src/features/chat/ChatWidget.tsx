@@ -30,7 +30,7 @@ export default function ChatWidget() {
       <ButtonCustom
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-5 end-5 z-50 h-14 w-14 rounded-full bg-yellow-400 text-black shadow-lg hover:bg-yellow-500"
+        className="fixed bottom-5 end-5 z-50 h-14 w-14 rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary/90"
         aria-label={t('open')}
       >
         <MessageCircle className="h-6 w-6" aria-hidden />
@@ -44,35 +44,22 @@ export default function ChatWidget() {
     <section
       role="dialog"
       aria-label={t('title')}
-      className="fixed bottom-5 end-5 z-50 flex h-[min(600px,80vh)] w-[min(400px,calc(100vw-2.5rem))] flex-col rounded-lg border bg-white shadow-xl"
+      className="fixed bottom-5 end-5 z-50 flex h-[min(600px,80vh)] w-[min(400px,calc(100vw-2.5rem))] flex-col rounded-lg border bg-card shadow-xl"
     >
       <header className="flex items-center justify-between border-b px-4 py-2">
         <h2 className="font-medium">{t('title')}</h2>
         <div className="flex gap-1">
-          <ButtonCustom
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={() => void reset()}
-            aria-label={t('new_chat')}
-            title={t('new_chat')}
-          >
+          <ButtonCustom type="button" variant="ghost" size="icon" onClick={() => void reset()} aria-label={t('new_chat')} title={t('new_chat')}>
             <RotateCcw className="h-4 w-4" aria-hidden />
           </ButtonCustom>
-          <ButtonCustom
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={() => setOpen(false)}
-            aria-label={t('close')}
-          >
+          <ButtonCustom type="button" variant="ghost" size="icon" onClick={() => setOpen(false)} aria-label={t('close')}>
             <X className="h-4 w-4" aria-hidden />
           </ButtonCustom>
         </div>
       </header>
 
       <ul ref={listRef} className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-3" aria-live="polite">
-        {messages.length === 0 && <li className="rounded-lg bg-gray-100 px-3 py-2 text-sm">{t('greeting')}</li>}
+        {messages.length === 0 && <li className="rounded-lg bg-muted px-3 py-2 text-sm">{t('greeting')}</li>}
         {messages.map((m) => (
           <ChatMessageItem key={m.id} message={m} streaming={pending && m.id === lastId} />
         ))}
@@ -94,7 +81,7 @@ export default function ChatWidget() {
           <Send className="h-4 w-4" aria-hidden />
         </ButtonCustom>
       </form>
-      <p className="px-3 pb-2 text-[11px] text-gray-400">{t('disclaimer')}</p>
+      <p className="px-3 pb-2 text-[11px] text-muted-foreground">{t('disclaimer')}</p>
     </section>
   );
 }

@@ -3,8 +3,10 @@ import { Inject } from "@nestjs/common";
 import { Args, Context, ID, Int, Mutation, Parent, Query, ResolveField, Resolver, ResolveReference } from "@nestjs/graphql";
 import { CatalogService } from "../../../application/catalog.service.js";
 import { PRODUCT_DIRECTORY, type ProductDirectory } from "../../../application/ports.js";
-import { type Loaders, loadersFor, toBrandModel, toCategoryModel, toTagModel } from "./mappers.js";
+import { type Loaders, loadersFor, toBannerModel, toBrandModel, toCategoryModel, toTagModel } from "./mappers.js";
 import {
+  BannerInput,
+  BannerModel,
   BrandInput,
   BrandModel,
   CategoryModel,
@@ -199,6 +201,46 @@ export class ProductTagsResolver {
   @ResolveField(() => [TagModel])
   async tags(@Parent() product: ProductRef, @Context() ctx: Ctx) {
     return (await loadersFor(ctx, this.catalog.read).productTags.load(product.id)).map(toTagModel);
+  }
+}
+
+@Resolver(() => BannerModel)
+export class BannerResolver {
+  constructor(private readonly catalog: CatalogService) {}
+
+  @Query(() => [BannerModel], { description: "Banner trang chủ đang hiển thị (đang bật, trong khung giờ), theo thứ tự" })
+  @Public()
+  async banners(): Promise<BannerModel[]> {
+    return (await this.catalog.visibleBanners()).map(toBannerModel);
+  }
+
+  @Query(() => [BannerModel], { description: "Mọi banner kể cả đang tắt hoặc ngoài khung giờ (ADMIN)" })
+  @Roles(Role.ADMIN)
+  async adminBanners(): Promise<BannerModel[]> {
+    return (await this.catalog.read.banners.list()).map(toBannerModel);
+  }
+
+  @Mutation(() => BannerModel)
+  @Roles(Role.ADMIN)
+  async createBanner(@Args("input") input: BannerInput): Promise<BannerModel> {
+    return toBannerModel(await this.catalog.createBanner(input));
+  }
+
+  @Mutation(() => BannerModel)
+  @Roles(Role.ADMIN)
+  async updateBanner(
+    @Args("id", { type: () => ID }) id: string,
+    @Args("version", { type: () => Int }) version: number,
+    @Args("input") input: BannerInput,
+  ): Promise<BannerModel> {
+    return toBannerModel(await this.catalog.updateBanner(id, version, input));
+  }
+
+  @Mutation(() => Boolean)
+  @Roles(Role.ADMIN)
+  async deleteBanner(@Args("id", { type: () => ID }) id: string): Promise<boolean> {
+    await this.catalog.deleteBanner(id);
+    return true;
   }
 }
 

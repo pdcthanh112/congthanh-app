@@ -103,6 +103,32 @@ export class MoveCategoryInput {
   @Field(() => ID, { nullable: true, description: "null = chuyển lên gốc" }) parentId?: string | null;
 }
 
+@ObjectType("Banner", { description: "Banner trang chủ storefront (ADR 0039)" })
+export class BannerModel {
+  @Field(() => ID) id!: string;
+  @Field({ description: "Tiêu đề, dùng làm alt text của ảnh" }) title!: string;
+  @Field() imageUrl!: string;
+  @Field(() => String, { nullable: true, description: "Đường dẫn trong app (/...) hoặc URL https; null = không bấm được" })
+  linkUrl!: string | null;
+  @Field(() => Int) sortOrder!: number;
+  @Field() active!: boolean;
+  @Field(() => GraphQLISODateTime, { nullable: true }) startsAt!: Date | null;
+  @Field(() => GraphQLISODateTime, { nullable: true }) endsAt!: Date | null;
+  @Field(() => Int, { description: "Gửi kèm khi sửa để chống ghi đè (optimistic locking)" }) version!: number;
+  @Field(() => GraphQLISODateTime) updatedAt!: Date;
+}
+
+@InputType()
+export class BannerInput {
+  @Field() title!: string;
+  @Field() imageUrl!: string;
+  @Field(() => String, { nullable: true }) linkUrl?: string | null;
+  @Field(() => Int, { nullable: true }) sortOrder?: number | null;
+  @Field(() => Boolean, { nullable: true }) active?: boolean | null;
+  @Field(() => GraphQLISODateTime, { nullable: true }) startsAt?: Date | null;
+  @Field(() => GraphQLISODateTime, { nullable: true }) endsAt?: Date | null;
+}
+
 @InputType()
 export class BrandInput {
   @Field() name!: string;

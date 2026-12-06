@@ -6,7 +6,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import type { CatalogEvents, ReadRepositories, TransactionScope, UnitOfWork } from "../../../application/ports.js";
 import type { BrandProps } from "../../../domain/brand.js";
 import type { Category } from "../../../domain/category.js";
-import { type Conn, DrizzleBrandRepository, DrizzleCategoryRepository, DrizzleCountryRepository, DrizzleTagRepository } from "./repositories.js";
+import { type Conn, DrizzleBannerRepository, DrizzleBrandRepository, DrizzleCategoryRepository, DrizzleCountryRepository, DrizzleTagRepository } from "./repositories.js";
 import type * as schema from "./schema.js";
 import { outbox } from "./schema.js";
 
@@ -74,6 +74,7 @@ export class DrizzleUnitOfWork implements UnitOfWork {
         categories: new DrizzleCategoryRepository(tx),
         brands: new DrizzleBrandRepository(tx),
         tags: new DrizzleTagRepository(tx),
+        banners: new DrizzleBannerRepository(tx),
         events: new OutboxCatalogEvents(tx, this.writer),
       }),
     );
@@ -85,6 +86,7 @@ export function readRepositories(db: Database<typeof schema>): ReadRepositories 
     categories: new DrizzleCategoryRepository(db),
     brands: new DrizzleBrandRepository(db),
     tags: new DrizzleTagRepository(db),
+    banners: new DrizzleBannerRepository(db),
     countries: new DrizzleCountryRepository(db),
   };
 }

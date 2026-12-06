@@ -1,109 +1,59 @@
-import 'package:mobile/constants/global_variables.dart';
-import 'package:mobile/features/home/widgets/address_box.dart';
-import 'package:mobile/features/home/widgets/carousel_image.dart';
-import 'package:mobile/features/home/widgets/deal_of_day.dart';
-import 'package:mobile/features/home/widgets/top_categories.dart';
-import 'package:mobile/features/search/screens/search_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
-class HomeScreen extends StatefulWidget {
-  static const String routeName = '/home';
-  const HomeScreen({Key? key}) : super(key: key);
+import '../../../common/widgets/async_view.dart';
+import '../../../common/widgets/bottom_bar.dart';
+import '../../../common/widgets/product_grid.dart';
+import '../../../constants/theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../auth/auth_provider.dart';
+import '../../catalog/services/catalog_service.dart';
+import '../widgets/carousel_image.dart';
+import '../widgets/deal_of_day.dart';
+import '../widgets/top_categories.dart';
 
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
+/// Trang chủ: banner, danh mục gốc, sản phẩm thịnh hành, gợi ý riêng khi đã đăng nhập.
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
 
-class _HomeScreenState extends State<HomeScreen> {
-  void navigateToSearchScreen(String query) {
-    Navigator.pushNamed(context, SearchScreen.routeName, arguments: query);
-  }
+  static const routeName = '/home';
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final catalog = context.read<CatalogService>();
+    final signedIn = context.select<AuthProvider, bool>((a) => a.isSignedIn);
     return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(60),
-        child: AppBar(
-          flexibleSpace: Container(
-            decoration: const BoxDecoration(
-              gradient: GlobalVariables.appBarGradient,
-            ),
+      appBar: AppBar(
+        title: Text(l10n.appName),
+        actions: [
+          IconButton(
+            tooltip: l10n.tabSearch,
+            icon: const Icon(Icons.search),
+            onPressed: () => context.read<TabSelection>().value = AppTab.search,
           ),
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Container(
-                  height: 42,
-                  margin: const EdgeInsets.only(left: 15),
-                  child: Material(
-                    borderRadius: BorderRadius.circular(7),
-                    elevation: 1,
-                    child: TextFormField(
-                      onFieldSubmitted: navigateToSearchScreen,
-                      decoration: InputDecoration(
-                        prefixIcon: InkWell(
-                          onTap: () {},
-                          child: const Padding(
-                            padding: EdgeInsets.only(
-                              left: 6,
-                            ),
-                            child: Icon(
-                              Icons.search,
-                              color: Colors.black,
-                              size: 23,
-                            ),
-                          ),
-                        ),
-                        filled: true,
-                        fillColor: Colors.white,
-                        contentPadding: const EdgeInsets.only(top: 10),
-                        border: const OutlineInputBorder(
-                          borderRadius: BorderRadius.all(
-                            Radius.circular(7),
-                          ),
-                          borderSide: BorderSide.none,
-                        ),
-                        enabledBorder: const OutlineInputBorder(
-                          borderRadius: BorderRadius.all(
-                            Radius.circular(7),
-                          ),
-                          borderSide: BorderSide(
-                            color: Colors.black38,
-                            width: 1,
-                          ),
-                        ),
-                        hintText: 'Search Amazon.in',
-                        hintStyle: const TextStyle(
-                          fontWeight: FontWeight.w500,
-                          fontSize: 17,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Container(
-                color: Colors.transparent,
-                height: 42,
-                margin: const EdgeInsets.symmetric(horizontal: 10),
-                child: const Icon(Icons.mic, color: Colors.black, size: 25),
-              ),
+        ],
+      ),
+      body: AsyncView(
+        load: catalog.home,
+        builder: (context, home, reload) => RefreshIndicator(
+          onRefresh: reload,
+          child: CustomScrollView(
+            slivers: [
+              if (home.banners.isNotEmpty) SliverToBoxAdapter(child: CarouselImage(banners: home.banners)),
+              if (home.rootCategories.isNotEmpty) ...[
+                SliverToBoxAdapter(child: SectionHeader(title: l10n.homeCategories)),
+                SliverToBoxAdapter(child: TopCategories(categories: home.rootCategories)),
+              ],
+              if (home.trending.isNotEmpty) ...[
+                SliverToBoxAdapter(child: SectionHeader(title: l10n.homeTrending)),
+                SliverToBoxAdapter(child: ProductStrip(products: home.trending)),
+              ],
+              // Đổi key theo trạng thái đăng nhập để gợi ý tải lại sau khi đăng nhập/đăng xuất.
+              if (signedIn) SliverToBoxAdapter(child: DealOfDay(key: ValueKey(signedIn))),
+              const SliverToBoxAdapter(child: SizedBox(height: Spacing.xxl)),
             ],
           ),
-        ),
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: const [
-            AddressBox(),
-            SizedBox(height: 10),
-            TopCategories(),
-            SizedBox(height: 10),
-            CarouselImage(),
-            DealOfDay(),
-          ],
         ),
       ),
     );

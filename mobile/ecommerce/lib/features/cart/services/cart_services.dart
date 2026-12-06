@@ -1,41 +1,25 @@
-import 'dart:convert';
+import '../../../graphql/client.dart';
+import '../../../graphql/documents.dart';
+import '../../../models/cart.dart';
+import '../../../models/json.dart';
 
-import 'package:mobile/constants/error_handling.dart';
-import 'package:mobile/constants/global_variables.dart';
-import 'package:mobile/constants/utils.dart';
-import 'package:mobile/models/product.dart';
-import 'package:mobile/models/user.dart';
-import 'package:mobile/providers/user_provider.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:http/http.dart' as http;
+/// Mọi mutation giỏ trả giỏ mới, nên không cần tải lại sau khi sửa.
+class CartService {
+  CartService(this._client);
 
-class CartServices {
-  void removeFromCart({
-    required BuildContext context,
-    required Product product,
-  }) async {
-    final userProvider = Provider.of<UserProvider>(context, listen: false);
+  final GraphQLClient _client;
 
-    try {
-      http.Response res = await http.delete(
-        Uri.parse('$uri/api/remove-from-cart/${product.id}'),
-        headers: {
-          'Content-Type': 'application/json; charset=UTF-8',
-          'x-auth-token': userProvider.user.token,
-        },
-      );
+  Future<Cart> myCart() async => Cart.fromJson((await _client.request(myCartQuery)).object('myCart'));
 
-      httpErrorHandle(
-        response: res,
-        context: context,
-        onSuccess: () {
-          User user = userProvider.user.copyWith(cart: jsonDecode(res.body)['cart']);
-          userProvider.setUserFromModel(user);
-        },
-      );
-    } catch (e) {
-      showSnackBar(context, e.toString());
-    }
-  }
+  Future<Cart> add(String productId, int quantity) async => Cart.fromJson(
+    (await _client.request(addToCartMutation, {'productId': productId, 'quantity': quantity})).object('addToCart'),
+  );
+
+  /// quantity = 0 thì server xoá dòng.
+  Future<Cart> update(String itemId, int quantity) async => Cart.fromJson(
+    (await _client.request(updateCartItemMutation, {'itemId': itemId, 'quantity': quantity})).object('updateCartItem'),
+  );
+
+  Future<Cart> remove(String itemId) async =>
+      Cart.fromJson((await _client.request(removeCartItemMutation, {'itemId': itemId})).object('removeCartItem'));
 }

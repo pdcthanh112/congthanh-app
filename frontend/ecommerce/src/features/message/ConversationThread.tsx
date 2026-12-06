@@ -72,7 +72,7 @@ export default function ConversationThread({ conversationId }: { conversationId:
           const mine = m.senderId === c.customerId;
           return (
             <div key={m.id} className={cn('flex', mine ? 'justify-end' : 'justify-start')}>
-              <div className={cn('max-w-[75%] rounded-lg px-3 py-2', mine ? 'bg-blue-500 text-white' : 'bg-muted')}>
+              <div className={cn('max-w-[75%] rounded-lg px-3 py-2', mine ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
                 <p className="whitespace-pre-line break-words">{m.body}</p>
                 <time dateTime={m.createdAt} className="block text-end text-xs opacity-70">
                   {formatDateTime(m.createdAt, locale, { dateStyle: 'short' })}

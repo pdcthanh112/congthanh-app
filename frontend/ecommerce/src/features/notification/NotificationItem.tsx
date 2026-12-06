@@ -39,14 +39,7 @@ export default function NotificationItem({ item }: { item: Notification }) {
         )}
       </div>
       {unread && (
-        <button
-          type="button"
-          disabled={isPending}
-          onClick={() => markRead(item.id)}
-          className="p-1 rounded hover:bg-gray-200"
-          aria-label={t('mark_read')}
-          title={t('mark_read')}
-        >
+        <button type="button" disabled={isPending} onClick={() => markRead(item.id)} className="p-1 rounded hover:bg-muted" aria-label={t('mark_read')} title={t('mark_read')}>
           <Check size={16} aria-hidden />
         </button>
       )}

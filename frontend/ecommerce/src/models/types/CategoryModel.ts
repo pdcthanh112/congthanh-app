@@ -5,6 +5,7 @@ type CategoryJson = {
   name: string
   slug: string
   description: string
+  image: string | null
   children: CategoryJson[]
 }
 

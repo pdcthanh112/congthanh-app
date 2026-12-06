@@ -31,9 +31,7 @@
       }
     ]
   },
-  "defaultRoles": [
-    "CUSTOMER"
-  ],
+  "defaultRoles": ["CUSTOMER"],
   "clientScopes": [
     {
       "name": "roles-claim",
@@ -134,9 +132,7 @@
       "standardFlowEnabled": false,
       "serviceAccountsEnabled": false,
       "directAccessGrantsEnabled": false,
-      "defaultClientScopes": [
-        "roles-claim"
-      ]
+      "defaultClientScopes": ["roles-claim"]
     },
     {
       "clientId": "storefront-web",
@@ -145,22 +141,27 @@
       "publicClient": true,
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
-      "redirectUris": [
-        "http://localhost:3000/*",
-        "https://shop.congthanh.vn/*"
-      ],
-      "webOrigins": [
-        "+"
-      ],
+      "redirectUris": ["http://localhost:3000/*", "https://shop.congthanh.com/*"],
+      "webOrigins": ["+"],
       "attributes": {
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "+"
       },
-      "defaultClientScopes": [
-        "roles-claim",
-        "profile",
-        "email"
-      ]
+      "defaultClientScopes": ["roles-claim", "profile", "email"]
+    },
+    {
+      "clientId": "storefront-mobile",
+      "name": "Storefront mobile app",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["congthanh://*", "exp://*"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "congthanh://*##exp://*"
+      },
+      "defaultClientScopes": ["roles-claim", "profile", "email"]
     },
     {
       "clientId": "backoffice-web",
@@ -169,22 +170,13 @@
       "publicClient": true,
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
-      "redirectUris": [
-        "http://localhost:3001/*",
-        "https://admin.congthanh.vn/*"
-      ],
-      "webOrigins": [
-        "+"
-      ],
+      "redirectUris": ["http://localhost:3001/*", "https://admin.congthanh.com/*"],
+      "webOrigins": ["+"],
       "attributes": {
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "+"
       },
-      "defaultClientScopes": [
-        "roles-claim",
-        "profile",
-        "email"
-      ]
+      "defaultClientScopes": ["roles-claim", "profile", "email"]
     },
     {
       "clientId": "order-service",
@@ -194,9 +186,7 @@
       "secret": "${ORDER_SERVICE_CLIENT_SECRET}",
       "standardFlowEnabled": false,
       "serviceAccountsEnabled": true,
-      "defaultClientScopes": [
-        "roles-claim"
-      ]
+      "defaultClientScopes": ["roles-claim"]
     },
     {
       "clientId": "notification-service",
@@ -206,9 +196,7 @@
       "secret": "${NOTIFICATION_SERVICE_CLIENT_SECRET}",
       "standardFlowEnabled": false,
       "serviceAccountsEnabled": true,
-      "defaultClientScopes": [
-        "roles-claim"
-      ]
+      "defaultClientScopes": ["roles-claim"]
     },
     {
       "clientId": "dev-cli",
@@ -217,16 +205,8 @@
       "publicClient": true,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": true,
-      "defaultClientScopes": [
-        "roles-claim",
-        "profile",
-        "email"
-      ],
-      "optionalClientScopes": [
-        "commerce:read",
-        "commerce:cart",
-        "commerce:orders.cancel"
-      ]
+      "defaultClientScopes": ["roles-claim", "profile", "email"],
+      "optionalClientScopes": ["commerce:read", "commerce:cart", "commerce:orders.cancel"]
     },
     {
       "clientId": "commerce-mcp-agent",
@@ -236,22 +216,12 @@
       "consentRequired": true,
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
-      "redirectUris": [
-        "http://127.0.0.1/*",
-        "http://localhost/*",
-        "https://claude.ai/api/mcp/auth_callback"
-      ],
+      "redirectUris": ["http://127.0.0.1/*", "http://localhost/*", "https://claude.ai/api/mcp/auth_callback"],
       "attributes": {
         "pkce.code.challenge.method": "S256"
       },
-      "defaultClientScopes": [
-        "roles-claim"
-      ],
-      "optionalClientScopes": [
-        "commerce:read",
-        "commerce:cart",
-        "commerce:orders.cancel"
-      ]
+      "defaultClientScopes": ["roles-claim"],
+      "optionalClientScopes": ["commerce:read", "commerce:cart", "commerce:orders.cancel"]
     },
     {
       "clientId": "privacy-service",
@@ -261,9 +231,7 @@
       "secret": "${PRIVACY_SERVICE_CLIENT_SECRET}",
       "standardFlowEnabled": false,
       "serviceAccountsEnabled": true,
-      "defaultClientScopes": [
-        "roles-claim"
-      ]
+      "defaultClientScopes": ["roles-claim"]
     },
     {
       "clientId": "backoffice-bff",
@@ -273,22 +241,18 @@
       "secret": "${BACKOFFICE_BFF_CLIENT_SECRET}",
       "standardFlowEnabled": false,
       "serviceAccountsEnabled": true,
-      "defaultClientScopes": [
-        "roles-claim"
-      ]
+      "defaultClientScopes": ["roles-claim"]
     }
   ],
   "users": [
     {
-      "username": "admin@congthanh.vn",
-      "email": "admin@congthanh.vn",
+      "username": "admin@congthanh.com",
+      "email": "admin@congthanh.com",
       "enabled": true,
       "emailVerified": true,
       "firstName": "Admin",
       "lastName": "Local",
-      "realmRoles": [
-        "ADMIN"
-      ],
+      "realmRoles": ["ADMIN"],
       "credentials": [
         {
           "type": "password",
@@ -298,15 +262,13 @@
       ]
     },
     {
-      "username": "customer@congthanh.vn",
-      "email": "customer@congthanh.vn",
+      "username": "customer@congthanh.com",
+      "email": "customer@congthanh.com",
       "enabled": true,
       "emailVerified": true,
       "firstName": "Khach",
       "lastName": "Local",
-      "realmRoles": [
-        "CUSTOMER"
-      ],
+      "realmRoles": ["CUSTOMER"],
       "credentials": [
         {
           "type": "password",
@@ -320,10 +282,7 @@
       "enabled": true,
       "serviceAccountClientId": "notification-service",
       "clientRoles": {
-        "realm-management": [
-          "view-users",
-          "query-users"
-        ]
+        "realm-management": ["view-users", "query-users"]
       }
     },
     {
@@ -331,10 +290,7 @@
       "enabled": true,
       "serviceAccountClientId": "privacy-service",
       "clientRoles": {
-        "realm-management": [
-          "view-users",
-          "manage-users"
-        ]
+        "realm-management": ["view-users", "manage-users"]
       }
     },
     {
@@ -342,10 +298,7 @@
       "enabled": true,
       "serviceAccountClientId": "backoffice-bff",
       "clientRoles": {
-        "realm-management": [
-          "view-users",
-          "query-users"
-        ]
+        "realm-management": ["view-users", "query-users"]
       }
     }
   ]

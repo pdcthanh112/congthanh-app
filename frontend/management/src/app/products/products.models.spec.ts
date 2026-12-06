@@ -3,7 +3,6 @@ import {
   emptyVariantDraft,
   toProductDraft,
   toVariantRequest,
-  validateImageFile,
   validateProductDraft,
   validateVariantDraft,
 } from './products.models';
@@ -60,13 +59,5 @@ describe('biến thể', () => {
     expect(validateVariantDraft(draft)).toEqual([]);
     expect(toVariantRequest(draft).options).toEqual([{ optionId: '1', value: 'Đỏ' }]);
     expect(toVariantRequest(draft).currency).toBe('VND');
-  });
-});
-
-describe('validateImageFile', () => {
-  it('từ chối file không phải ảnh và ảnh quá 10 MB', () => {
-    expect(validateImageFile({ type: 'application/pdf', size: 100 })).toBe('Chỉ nhận ảnh JPEG, PNG, WebP hoặc AVIF.');
-    expect(validateImageFile({ type: 'image/png', size: 11 * 1024 * 1024 })).toBe('Ảnh phải nhỏ hơn 10 MB.');
-    expect(validateImageFile({ type: 'image/webp', size: 2048 })).toBeNull();
   });
 });

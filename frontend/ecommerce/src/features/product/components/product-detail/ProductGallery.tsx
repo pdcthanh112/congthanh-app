@@ -44,11 +44,7 @@ export default function ProductGallery({ images, alt }: ProductGalleryProps) {
 
   return (
     <div className="w-full md:w-2/5 py-3">
-      <div
-        className="relative w-full pt-[100%] shadow-sm cursor-zoom-in overflow-hidden"
-        onMouseLeave={() => imageRef.current?.removeAttribute('style')}
-        onMouseMove={handleZoom}
-      >
+      <div className="relative w-full pt-[100%] shadow-sm cursor-zoom-in overflow-hidden" onMouseLeave={() => imageRef.current?.removeAttribute('style')} onMouseMove={handleZoom}>
         <ImageCustom
           src={current || DefaultImage}
           alt={alt}
@@ -56,7 +52,7 @@ export default function ProductGallery({ images, alt }: ProductGalleryProps) {
           height={600}
           priority
           ref={imageRef}
-          className="absolute pointer-events-none top-0 start-0 h-full w-full bg-white object-cover"
+          className="absolute pointer-events-none top-0 start-0 h-full w-full bg-card object-cover"
         />
       </div>
       {images.length > 1 && (

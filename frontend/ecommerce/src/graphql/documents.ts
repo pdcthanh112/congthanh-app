@@ -9,7 +9,7 @@ const doc = <TResult, TVariables = NoVars>(source: string) => source as TypedDoc
 
 const MONEY = 'amount currency formatted';
 const PRODUCT_CARD = `id name slug thumbnail price { ${MONEY} } originalPrice { ${MONEY} } discountPercent ratingSummary { average count } inWishlist`;
-const CATEGORY = 'id name slug description image parentId sortOrder children { id name slug }';
+const CATEGORY = 'id name slug description image parentId sortOrder children { id name slug image }';
 const CART = `id itemCount checkoutReady subtotal { ${MONEY} } lines { id quantity purchasable issue unitPrice { ${MONEY} } lineTotal { ${MONEY} } product { id name slug thumbnail } }`;
 const ADDRESS = 'id label fullName phoneNumber addressLine provinceCode districtCode wardCode postalCode countryCode isDefault';
 const REVIEW = 'id rating title content mediaUrls authorName verifiedPurchase helpfulCount sellerReply createdAt';
@@ -76,6 +76,8 @@ export const SearchCatalogQuery = doc<{ searchCatalog: T.ProductSearchResult }, 
 
 export const BrandsQuery = doc<{ brands: T.Brand[] }>(`query Brands { brands { id name slug image } }`);
 
+export const BannersQuery = doc<{ banners: T.Banner[] }>(`query Banners { banners { id title imageUrl linkUrl } }`);
+
 export const TrendingProductsQuery = doc<{ trendingProducts: T.Recommendation[] }, { categoryId?: T.ID | null; limit?: number }>(
   `query TrendingProducts($categoryId: ID, $limit: Int! = 12) {
     trendingProducts(categoryId: $categoryId, limit: $limit) { score reason product { ${PRODUCT_CARD} } }
@@ -128,6 +130,7 @@ export const RecentSearchesQuery = doc<{ me: { id: T.ID; recentSearches: T.Searc
   `query RecentSearches($limit: Int! = 10) { me { id recentSearches(limit: $limit) { keyword searchedAt } } }`
 );
 export const RecordSearchMutation = doc<{ recordSearch: boolean }, { keyword: string }>(`mutation RecordSearch($keyword: String!) { recordSearch(keyword: $keyword) }`);
+export const TrendingSearchesQuery = doc<{ trendingSearches: string[] }, { limit?: number }>(`query TrendingSearches($limit: Int! = 10) { trendingSearches(limit: $limit) }`);
 export const RemoveSearchMutation = doc<{ removeSearch: boolean }, { keyword: string }>(`mutation RemoveSearch($keyword: String!) { removeSearch(keyword: $keyword) }`);
 
 // ---------- đánh giá ----------

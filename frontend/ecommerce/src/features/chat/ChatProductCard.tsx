@@ -9,10 +9,7 @@ import { useLocale } from 'next-intl';
 export default function ChatProductCard({ product }: { product: ProductCard }) {
   const locale = useLocale();
   return (
-    <Link
-      href={PATH.PRODUCT_PATH_URL.PRODUCT_DETAIL + (product.slug ?? product.id)}
-      className="flex w-40 shrink-0 flex-col rounded border bg-white p-2 text-xs hover:shadow"
-    >
+    <Link href={PATH.PRODUCT_PATH_URL.PRODUCT_DETAIL + (product.slug ?? product.id)} className="flex w-40 shrink-0 flex-col rounded border bg-card p-2 text-xs hover:shadow">
       <span className="relative mb-1 block aspect-square w-full overflow-hidden rounded">
         <ImageCustom src={product.thumbnail || DefaultImage} alt={product.name} fill sizes="160px" className="object-cover" />
       </span>

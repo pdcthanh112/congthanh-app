@@ -1,40 +1,112 @@
+$sidebar-width: 248px;
+$sidebar-bg: #111827;
+$accent: #f59e0b;
+
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  flex: 0 0 $sidebar-width;
+  height: 100vh;
+  overflow-y: auto;
+  background: $sidebar-bg;
+  color: #d1d5db;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 20px;
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
+  color: #fff;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: $accent;
+  color: #111827;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.nav {
+  padding: 8px 12px 24px;
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: block;
+    margin: 1px 0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      background: rgb(255 255 255 / 6%);
+      color: #fff;
+    }
+
+    &.active {
+      background: rgb(245 158 11 / 15%);
+      color: #fbbf24;
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 $accent;
+    }
+  }
+}
+
+.nav-label {
+  margin: 18px 12px 6px;
+  color: #6b7280;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 10px 24px;
-  background: #1f2937;
-  color: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  background: #fff;
+
+  &.plain {
+    background: $sidebar-bg;
+    color: #fff;
+  }
 }
 
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin-bottom: 8px;
+.user {
+  color: #4b5563;
+}
 
-  &:last-of-type {
-    margin-bottom: 16px;
-  }
-
-  .tabs-label {
-    min-width: 90px;
-  }
-
-  a {
-    padding: 6px 12px;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    background: #fff;
-    color: inherit;
-    text-decoration: none;
-
-    &.active {
-      border-color: #f59e0b;
-      background: #fef3c7;
-    }
-  }
+.menu-toggle,
+.backdrop {
+  display: none;
 }
 
 .notice {
@@ -44,5 +116,37 @@
 
   &.error {
     background: #fee2e2;
+  }
+}
+
+// Màn hình hẹp: sidebar thành ngăn kéo trượt từ trái, mở bằng nút Menu.
+@media (max-width: 900px) {
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    width: $sidebar-width;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+
+  .menu-toggle {
+    display: inline-block;
+  }
+
+  .menu-open {
+    .sidebar {
+      transform: none;
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: block;
+      padding: 0;
+      border-radius: 0;
+      background: rgb(0 0 0 / 40%);
+    }
   }
 }

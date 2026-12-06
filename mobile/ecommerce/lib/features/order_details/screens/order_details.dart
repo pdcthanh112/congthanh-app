@@ -1,276 +1,168 @@
-import 'package:mobile/common/widgets/custom_button.dart';
-import 'package:mobile/constants/global_variables.dart';
-import 'package:mobile/features/admin/services/admin_services.dart';
-import 'package:mobile/features/search/screens/search_screen.dart';
-import 'package:mobile/models/order.dart';
-import 'package:mobile/providers/user_provider.dart';
-import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-class OrderDetailScreen extends StatefulWidget {
-  static const String routeName = '/order-details';
-  final Order order;
-  const OrderDetailScreen({
-    Key? key,
-    required this.order,
-  }) : super(key: key);
+import '../../../common/widgets/app_image.dart';
+import '../../../common/widgets/async_view.dart';
+import '../../../constants/status.dart';
+import '../../../constants/theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../../models/money.dart';
+import '../../../models/order.dart';
+import '../../../utils/errors.dart';
+import '../../../utils/format.dart';
+import '../../../utils/labels.dart';
+import '../services/order_services.dart';
+import '../widgets/order_status_chip.dart';
+
+const _thumbnailSize = 56.0;
+
+class OrderDetailScreen extends StatelessWidget {
+  const OrderDetailScreen({super.key, required this.orderCode});
+
+  static const routeName = '/order';
+
+  final String orderCode;
 
   @override
-  State<OrderDetailScreen> createState() => _OrderDetailScreenState();
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(AppLocalizations.of(context).orderTitle(orderCode))),
+    body: AsyncView<Order>(
+      load: () => context.read<OrderService>().order(orderCode),
+      builder: (context, order, reload) => RefreshIndicator(
+        onRefresh: reload,
+        child: _OrderBody(order: order, onChanged: reload),
+      ),
+    ),
+  );
 }
 
-class _OrderDetailScreenState extends State<OrderDetailScreen> {
-  int currentStep = 0;
-  final AdminServices adminServices = AdminServices();
+class _OrderBody extends StatefulWidget {
+  const _OrderBody({required this.order, required this.onChanged});
 
-  void navigateToSearchScreen(String query) {
-    Navigator.pushNamed(context, SearchScreen.routeName, arguments: query);
-  }
+  final Order order;
+  final Future<void> Function() onChanged;
 
   @override
-  void initState() {
-    super.initState();
-    currentStep = widget.order.status;
-  }
+  State<_OrderBody> createState() => _OrderBodyState();
+}
 
-  // !!! ONLY FOR ADMIN!!!
-  void changeOrderStatus(int status) {
-    adminServices.changeOrderStatus(
+class _OrderBodyState extends State<_OrderBody> {
+  bool _cancelling = false;
+
+  Future<void> _cancel() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final service = context.read<OrderService>();
+    final confirmed = await showDialog<bool>(
       context: context,
-      status: status + 1,
-      order: widget.order,
-      onSuccess: () {
-        setState(() {
-          currentStep += 1;
-        });
-      },
+      builder: (context) => AlertDialog(
+        content: Text(l10n.orderCancelConfirm),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.orderCancel)),
+        ],
+      ),
     );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _cancelling = true);
+    try {
+      await service.cancel(widget.order.orderCode);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.orderCancelled)));
+      await widget.onChanged();
+    } on Object catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMessage(e, l10n))));
+    } finally {
+      if (mounted) setState(() => _cancelling = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final user = Provider.of<UserProvider>(context).user;
-
-    return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(60),
-        child: AppBar(
-          flexibleSpace: Container(
-            decoration: const BoxDecoration(
-              gradient: GlobalVariables.appBarGradient,
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final muted = TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant);
+    final order = widget.order;
+    final address = order.shippingAddress;
+    return ListView(
+      padding: const EdgeInsets.all(Spacing.lg),
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(l10n.orderPlacedAt(formatDateTime(order.placedAt, locale)), style: muted)),
+            OrderStatusChip(status: order.status, label: l10n.orderStatusLabel(order.status)),
+          ],
+        ),
+        if (order.cancelReason != null) ...[
+          const SizedBox(height: Spacing.sm),
+          Text(
+            l10n.orderCancelReason(order.cancelReason!),
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        ],
+        const SizedBox(height: Spacing.lg),
+        for (final line in order.lines)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Spacing.md),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.small),
+                  child: SizedBox.square(
+                    dimension: _thumbnailSize,
+                    child: AppImage(url: line.product?.thumbnail),
+                  ),
+                ),
+                const SizedBox(width: Spacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(line.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+                      Text('${line.quantity} × ${formatMoney(line.unitPrice, locale)}', style: muted),
+                    ],
+                  ),
+                ),
+                Text(formatMoney(line.total, locale)),
+              ],
             ),
           ),
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Container(
-                  height: 42,
-                  margin: const EdgeInsets.only(left: 15),
-                  child: Material(
-                    borderRadius: BorderRadius.circular(7),
-                    elevation: 1,
-                    child: TextFormField(
-                      onFieldSubmitted: navigateToSearchScreen,
-                      decoration: InputDecoration(
-                        prefixIcon: InkWell(
-                          onTap: () {},
-                          child: const Padding(
-                            padding: EdgeInsets.only(
-                              left: 6,
-                            ),
-                            child: Icon(
-                              Icons.search,
-                              color: Colors.black,
-                              size: 23,
-                            ),
-                          ),
-                        ),
-                        filled: true,
-                        fillColor: Colors.white,
-                        contentPadding: const EdgeInsets.only(top: 10),
-                        border: const OutlineInputBorder(
-                          borderRadius: BorderRadius.all(
-                            Radius.circular(7),
-                          ),
-                          borderSide: BorderSide.none,
-                        ),
-                        enabledBorder: const OutlineInputBorder(
-                          borderRadius: BorderRadius.all(
-                            Radius.circular(7),
-                          ),
-                          borderSide: BorderSide(
-                            color: Colors.black38,
-                            width: 1,
-                          ),
-                        ),
-                        hintText: 'Search Amazon.in',
-                        hintStyle: const TextStyle(
-                          fontWeight: FontWeight.w500,
-                          fontSize: 17,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Container(
-                color: Colors.transparent,
-                height: 42,
-                margin: const EdgeInsets.symmetric(horizontal: 10),
-                child: const Icon(Icons.mic, color: Colors.black, size: 25),
-              ),
-            ],
+        const Divider(height: Spacing.xl),
+        _amount(l10n.subtotal, order.subtotal, locale),
+        if (order.discount.amount > 0) _amount(l10n.discount, order.discount, locale, negative: true),
+        _amount(l10n.total, order.total, locale, emphasized: true),
+        const Divider(height: Spacing.xl),
+        if (address != null) ...[
+          Text(l10n.orderShipTo, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: Spacing.xs),
+          Text('${address.fullName} · ${address.phone}'),
+          Text(address.lines, style: muted),
+          const SizedBox(height: Spacing.md),
+        ],
+        if (order.paymentMethod != null) Text(l10n.orderPayment(order.paymentMethod!), style: muted),
+        if (order.promotionCode != null) Text(l10n.orderPromotion(order.promotionCode!), style: muted),
+        if (order.note != null) Text(l10n.orderNote(order.note!), style: muted),
+        if (OrderStatus.cancellable.contains(order.status)) ...[
+          const SizedBox(height: Spacing.xl),
+          OutlinedButton(
+            onPressed: _cancelling ? null : _cancel,
+            style: OutlinedButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+            child: Text(l10n.orderCancel),
           ),
-        ),
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'View order details',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: Colors.black12,
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Order Date:      ${DateFormat().format(
-                      DateTime.fromMillisecondsSinceEpoch(widget.order.orderedAt),
-                    )}'),
-                    Text('Order ID:          ${widget.order.id}'),
-                    Text('Order Total:      \$${widget.order.totalPrice}'),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
-              const Text(
-                'Purchase Details',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              Container(
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: Colors.black12,
-                  ),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    for (int i = 0; i < widget.order.products.length; i++)
-                      Row(
-                        children: [
-                          Image.network(
-                            widget.order.products[i].images[0],
-                            height: 120,
-                            width: 120,
-                          ),
-                          const SizedBox(width: 5),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  widget.order.products[i].name,
-                                  style: const TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  'Qty: ${widget.order.quantity[i]}',
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
-              const Text(
-                'Tracking',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              Container(
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: Colors.black12,
-                  ),
-                ),
-                child: Stepper(
-                  currentStep: currentStep,
-                  controlsBuilder: (context, details) {
-                    if (user.type == 'admin') {
-                      return CustomButton(
-                        text: 'Done',
-                        onTap: () => changeOrderStatus(details.currentStep),
-                      );
-                    }
-                    return const SizedBox();
-                  },
-                  steps: [
-                    Step(
-                      title: const Text('Pending'),
-                      content: const Text(
-                        'Your order is yet to be delivered',
-                      ),
-                      isActive: currentStep > 0,
-                      state: currentStep > 0 ? StepState.complete : StepState.indexed,
-                    ),
-                    Step(
-                      title: const Text('Completed'),
-                      content: const Text(
-                        'Your order has been delivered, you are yet to sign.',
-                      ),
-                      isActive: currentStep > 1,
-                      state: currentStep > 1 ? StepState.complete : StepState.indexed,
-                    ),
-                    Step(
-                      title: const Text('Received'),
-                      content: const Text(
-                        'Your order has been delivered and signed by you.',
-                      ),
-                      isActive: currentStep > 2,
-                      state: currentStep > 2 ? StepState.complete : StepState.indexed,
-                    ),
-                    Step(
-                      title: const Text('Delivered'),
-                      content: const Text(
-                        'Your order has been delivered and signed by you!',
-                      ),
-                      isActive: currentStep >= 3,
-                      state: currentStep >= 3 ? StepState.complete : StepState.indexed,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+        ],
+      ],
+    );
+  }
+
+  Widget _amount(String label, Money money, String locale, {bool negative = false, bool emphasized = false}) {
+    final style = emphasized ? Theme.of(context).textTheme.titleMedium : null;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: style)),
+          Text('${negative ? '−' : ''}${formatMoney(money, locale)}', style: style),
+        ],
       ),
     );
   }

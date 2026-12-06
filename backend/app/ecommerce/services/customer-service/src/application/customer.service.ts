@@ -1,9 +1,16 @@
-import { DomainError } from "@ecommerce/platform/errors";
-import { Inject, Injectable } from "@nestjs/common";
-import { normalizeKeyword, SEARCH_HISTORY_LIMIT, type SearchEntry } from "../domain/search-history.js";
-import { type AddressDraft, MAX_ADDRESSES_PER_CUSTOMER, nextDefaultAfterDelete, normalizeAddress, type ShippingAddressProps } from "../domain/shipping-address.js";
-import { MAX_WISHLIST_ITEMS, type WishlistItem } from "../domain/wishlist.js";
-import { CLOCK, type Clock, ID_GENERATOR, type IdGenerator, READ_REPOSITORIES, type ReadRepositories, UNIT_OF_WORK, type UnitOfWork } from "./ports.js";
+import { DomainError } from '@ecommerce/platform/errors';
+import { Inject, Injectable } from '@nestjs/common';
+import {
+  normalizeKeyword,
+  SEARCH_HISTORY_LIMIT,
+  type SearchEntry,
+  TRENDING_SEARCH_LIMIT,
+  TRENDING_SEARCH_MIN_SEARCHERS,
+  TRENDING_SEARCH_WINDOW_MS,
+} from '../domain/search-history.js';
+import { type AddressDraft, MAX_ADDRESSES_PER_CUSTOMER, nextDefaultAfterDelete, normalizeAddress, type ShippingAddressProps } from '../domain/shipping-address.js';
+import { MAX_WISHLIST_ITEMS, type WishlistItem } from '../domain/wishlist.js';
+import { CLOCK, type Clock, ID_GENERATOR, type IdGenerator, READ_REPOSITORIES, type ReadRepositories, UNIT_OF_WORK, type UnitOfWork } from './ports.js';
 
 /** Số bản ghi tối đa mỗi trang khi liệt kê. */
 const MAX_PAGE_SIZE = 100;
@@ -23,7 +30,7 @@ export class CustomerService {
       await tx.addresses.lockCustomer(customerId);
       const count = await tx.addresses.count(customerId);
       if (count >= MAX_ADDRESSES_PER_CUSTOMER) {
-        throw DomainError.invalid(`at most ${MAX_ADDRESSES_PER_CUSTOMER} addresses`, "ADDRESS_LIMIT");
+        throw DomainError.invalid(`at most ${MAX_ADDRESSES_PER_CUSTOMER} addresses`, 'ADDRESS_LIMIT');
       }
       const now = this.clock.now();
       const address: ShippingAddressProps = {
@@ -84,10 +91,10 @@ export class CustomerService {
   }
 
   addToWishlist(customerId: string, productId: string): Promise<boolean> {
-    if (!productId?.trim()) throw DomainError.invalid("productId is required");
+    if (!productId?.trim()) throw DomainError.invalid('productId is required');
     return this.uow.run(async (tx) => {
       if ((await tx.wishlist.count(customerId)) >= MAX_WISHLIST_ITEMS) {
-        throw DomainError.invalid(`wishlist is limited to ${MAX_WISHLIST_ITEMS} items`, "WISHLIST_FULL");
+        throw DomainError.invalid(`wishlist is limited to ${MAX_WISHLIST_ITEMS} items`, 'WISHLIST_FULL');
       }
       const now = this.clock.now();
       const added = await tx.wishlist.add(customerId, productId, now);
@@ -106,6 +113,12 @@ export class CustomerService {
 
   recentSearches(userId: string, limit: number): Promise<SearchEntry[]> {
     return this.read.searches.recent(userId, Math.min(Math.max(limit, 1), SEARCH_HISTORY_LIMIT));
+  }
+
+  /** Từ khoá thịnh hành gần đây, công khai cho mọi khách; rỗng khi chưa đủ dữ liệu. */
+  trendingSearches(limit: number): Promise<string[]> {
+    const since = new Date(this.clock.now().getTime() - TRENDING_SEARCH_WINDOW_MS);
+    return this.read.searches.trending(since, TRENDING_SEARCH_MIN_SEARCHERS, Math.min(Math.max(limit, 1), TRENDING_SEARCH_LIMIT));
   }
 
   recordSearch(userId: string, keyword: string): Promise<void> {

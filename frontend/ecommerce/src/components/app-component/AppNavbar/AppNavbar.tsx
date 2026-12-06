@@ -19,7 +19,10 @@ const AppNavbar = () => {
   ];
 
   return (
-    <nav aria-label={t('header.main_navigation')} className="flex items-center bg-blue-300 text-white gap-4 sm:gap-6 p-2 ps-4 overflow-x-auto whitespace-nowrap">
+    <nav
+      aria-label={t('header.main_navigation')}
+      className="flex items-center gap-4 overflow-x-auto whitespace-nowrap border-b bg-background p-2 ps-4 text-sm text-foreground/80 sm:gap-6"
+    >
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <button type="button" className="flex items-center gap-1 font-medium" aria-label={t('common.open_menu')}>

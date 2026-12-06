@@ -1,6 +1,6 @@
-import type { SearchEntry } from "../domain/search-history.js";
-import type { ShippingAddressProps } from "../domain/shipping-address.js";
-import type { WishlistItem } from "../domain/wishlist.js";
+import type { SearchEntry } from '../domain/search-history.js';
+import type { ShippingAddressProps } from '../domain/shipping-address.js';
+import type { WishlistItem } from '../domain/wishlist.js';
 
 export interface AddressRepository {
   listByCustomer(customerId: string): Promise<ShippingAddressProps[]>;
@@ -27,6 +27,11 @@ export interface SearchHistoryRepository {
   record(userId: string, keyword: string, at: Date, keep: number): Promise<void>;
   remove(userId: string, keyword: string): Promise<void>;
   clear(userId: string): Promise<void>;
+  /**
+   * Từ khoá được nhiều khách tìm nhất từ `since`, không phân biệt hoa thường, xếp theo số khách giảm dần.
+   * Bỏ từ khoá có ít hơn `minSearchers` khách.
+   */
+  trending(since: Date, minSearchers: number, limit: number): Promise<string[]>;
 }
 
 export interface CustomerEvents {
@@ -45,7 +50,7 @@ export interface UnitOfWork {
   run<T>(work: (scope: TransactionScope) => Promise<T>): Promise<T>;
 }
 
-export type ReadRepositories = Omit<TransactionScope, "events">;
+export type ReadRepositories = Omit<TransactionScope, 'events'>;
 
 export interface Clock {
   now(): Date;
@@ -54,7 +59,7 @@ export interface IdGenerator {
   next(): string;
 }
 
-export const UNIT_OF_WORK = Symbol("UNIT_OF_WORK");
-export const READ_REPOSITORIES = Symbol("READ_REPOSITORIES");
-export const CLOCK = Symbol("CLOCK");
-export const ID_GENERATOR = Symbol("ID_GENERATOR");
+export const UNIT_OF_WORK = Symbol('UNIT_OF_WORK');
+export const READ_REPOSITORIES = Symbol('READ_REPOSITORIES');
+export const CLOCK = Symbol('CLOCK');
+export const ID_GENERATOR = Symbol('ID_GENERATOR');

@@ -71,7 +71,9 @@
     "go_to_slide": "الانتقال إلى الشريحة {index}",
     "wishlist": "قائمة الرغبات",
     "cancel": "إلغاء",
-    "confirm": "تأكيد"
+    "confirm": "تأكيد",
+    "pause_slideshow": "إيقاف العرض مؤقتًا",
+    "play_slideshow": "تشغيل العرض"
   },
   "manage": {
     "profile": "الملف الشخصي",
@@ -101,7 +103,7 @@
     "watchlist": "قائمة المتابعة",
     "account_and_info": "الحساب والمعلومات",
     "categories": "الفئات",
-    "login_or_register": "{login} أو {register}",
+    "login_or_register": "<login></login> أو <register></register>",
     "account_menu": "قائمة الحساب",
     "main_navigation": "التنقل الرئيسي"
   },
@@ -331,8 +333,6 @@
   "search": {
     "placeholder": "ابحث عن المنتجات...",
     "label": "البحث عن المنتجات",
-    "all_categories": "جميع الفئات",
-    "category": "فئة البحث",
     "trending": "عمليات البحث الرائجة",
     "recent": "عمليات البحث الأخيرة",
     "no_suggestion": "لا توجد اقتراحات لـ \"{term}\"",
@@ -363,7 +363,8 @@
     "actions": "إجراءات الإشعار"
   },
   "home": {
-    "recent_products": "منتجات مختارة لك"
+    "recent_products": "منتجات مختارة لك",
+    "popular_categories": "الفئات الشائعة"
   },
   "order": {
     "my_orders": "طلباتي",
@@ -429,5 +430,14 @@
     "tool_cart": "جارٍ تحديث سلتك...",
     "tool_orders": "جارٍ التحقق من طلباتك...",
     "disclaimer": "قد يخطئ مساعد الذكاء الاصطناعي. تحقق من الأسعار والمخزون في صفحة المنتج."
+  },
+  "footer": {
+    "about": "CongThanhApp مشروع شخصي لـ Cong Thanh يضم متجرًا إلكترونيًا وموقعًا رسميًا وصفحة لإدارة الموظفين ولوحة إدارة. التفاصيل على <github>GitHub</github>.",
+    "connect": "تواصل معي",
+    "backend": "الواجهة الخلفية",
+    "frontend": "الواجهة الأمامية والسحابة",
+    "contact": "تواصل",
+    "copyright": "© {year} CongThanhApp. جميع الحقوق محفوظة.",
+    "made_by": "تصميم وتطوير pdcthanh"
   }
 }

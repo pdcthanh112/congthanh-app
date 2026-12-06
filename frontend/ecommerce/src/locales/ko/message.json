@@ -78,7 +78,9 @@
     "enter_your_field": "${label} ${field}을(를) 입력하세요",
     "field_is_require": "${feild}은(는) 필수 항목입니다",
     "cancel": "취소",
-    "confirm": "확인"
+    "confirm": "확인",
+    "pause_slideshow": "슬라이드쇼 일시정지",
+    "play_slideshow": "슬라이드쇼 재생"
   },
   "manage": {
     "profile": "프로필",
@@ -108,7 +110,7 @@
     "watchlist": "감시 목록",
     "account_and_info": "계정 및 정보",
     "categories": "카테고리",
-    "login_or_register": "{login} 또는 {register}",
+    "login_or_register": "<login></login> 또는 <register></register>",
     "account_menu": "계정 메뉴",
     "main_navigation": "주요 메뉴"
   },
@@ -338,8 +340,6 @@
   "search": {
     "placeholder": "상품 검색...",
     "label": "상품 검색",
-    "all_categories": "전체 카테고리",
-    "category": "검색 카테고리",
     "trending": "인기 검색어",
     "recent": "최근 검색어",
     "no_suggestion": "\"{term}\"에 대한 추천 검색어가 없습니다",
@@ -370,7 +370,8 @@
     "actions": "알림 작업"
   },
   "home": {
-    "recent_products": "추천 상품"
+    "recent_products": "추천 상품",
+    "popular_categories": "인기 카테고리"
   },
   "order": {
     "my_orders": "내 주문",
@@ -461,5 +462,14 @@
     "at_least_1_uppercase_letter": "대문자 1자 이상",
     "at_least_1_numberic_character": "숫자 1자 이상",
     "at_least_1_special_character": "특수문자 1자 이상"
+  },
+  "footer": {
+    "about": "CongThanhApp은 Cong Thanh의 개인 프로젝트로 쇼핑몰, 공식 웹사이트, 직원 관리 페이지, 관리자 사이트를 포함합니다. 자세한 내용은 <github>GitHub</github>에서 확인하세요.",
+    "connect": "소셜 채널",
+    "backend": "백엔드",
+    "frontend": "프론트엔드 & 클라우드",
+    "contact": "연락처",
+    "copyright": "© {year} CongThanhApp. 모든 권리 보유.",
+    "made_by": "디자인 및 개발: pdcthanh"
   }
 }

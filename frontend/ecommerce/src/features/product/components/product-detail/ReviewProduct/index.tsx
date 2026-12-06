@@ -21,8 +21,7 @@ interface ReviewProductProps {
 
 const STARS = [5, 4, 3, 2, 1] as const;
 
-const chip = (active: boolean) =>
-  `rounded border-2 px-3 py-1.5 ${active ? 'border-green-500' : 'border-gray-300 hover:border-gray-400'}`;
+const chip = (active: boolean) => `rounded border-2 px-3 py-1.5 ${active ? 'border-green-500' : 'border-border hover:border-border'}`;
 
 export default function ReviewProduct({ productId, ratingSummary }: ReviewProductProps) {
   const t = useTranslations('review');
@@ -65,12 +64,7 @@ export default function ReviewProduct({ productId, ratingSummary }: ReviewProduc
               {t('star_label', { count: star })} ({ratingSummary.stars[star - 1] ?? 0})
             </button>
           ))}
-          <button
-            type="button"
-            aria-pressed={filter.withMedia}
-            className={chip(filter.withMedia)}
-            onClick={() => changeFilter({ withMedia: !filter.withMedia })}
-          >
+          <button type="button" aria-pressed={filter.withMedia} className={chip(filter.withMedia)} onClick={() => changeFilter({ withMedia: !filter.withMedia })}>
             {t('with_media')} ({withMediaCount ?? 0})
           </button>
         </div>

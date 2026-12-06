@@ -1,14 +1,7 @@
-import React from 'react';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
 import { Link } from '@/i18n/routing';
 import { Breadcrumb as BreadcrumbType } from '@/models/types';
+import React from 'react';
 
 export default function BreadcrumbComponent({ items }: { items: BreadcrumbType[] }) {
   return (

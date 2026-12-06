@@ -16,16 +16,12 @@ export default function MessageText({ text }: { text: string }) {
     parts.push(text.slice(last, index));
     const href = match[2] ?? match[3] ?? '';
     parts.push(
-      <Link key={index} href={href} className="text-blue-600 underline">
+      <Link key={index} href={href} className="text-primary underline">
         {match[1] ?? href}
       </Link>
     );
     last = index + match[0].length;
   }
   parts.push(text.slice(last));
-  return (
-    <p className="whitespace-pre-wrap break-words">
-      {parts.map((p) => (typeof p === 'string' ? p.replaceAll('**', '') : p))}
-    </p>
-  );
+  return <p className="whitespace-pre-wrap break-words">{parts.map((p) => (typeof p === 'string' ? p.replaceAll('**', '') : p))}</p>;
 }

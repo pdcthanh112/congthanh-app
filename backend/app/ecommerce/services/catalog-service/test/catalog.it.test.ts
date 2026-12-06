@@ -76,4 +76,21 @@ describe.skipIf(!url)('catalog-service + Postgres', () => {
     await service.setProductTags('p-1', [a.id, a.id]);
     expect((await service.read.tags.tagIdsOfProducts(['p-1'])).get('p-1')).toEqual([a.id]);
   });
+
+  it('storefront chỉ thấy banner đang bật trong khung giờ, theo thứ tự', async () => {
+    const image = 'https://cdn.example.com/banner.webp';
+    const second = await service.createBanner({ title: 'Thứ hai', imageUrl: image, sortOrder: 2 });
+    const first = await service.createBanner({ title: 'Thứ nhất', imageUrl: image, sortOrder: 1 });
+    await service.createBanner({ title: 'Đang tắt', imageUrl: image, active: false });
+    await service.createBanner({ title: 'Chưa tới giờ', imageUrl: image, startsAt: new Date(Date.now() + 86_400_000) });
+
+    expect((await service.visibleBanners()).map((b) => b.id)).toEqual([first.id, second.id]);
+
+    await service.updateBanner(first.id, 0, { title: 'Thứ nhất', imageUrl: image, sortOrder: 3 });
+    await expect(service.updateBanner(first.id, 0, { title: 'X', imageUrl: image })).rejects.toMatchObject({
+      code: 'STALE_VERSION',
+    });
+    await service.deleteBanner(second.id);
+    expect((await service.visibleBanners()).map((b) => b.title)).toEqual(['Thứ nhất']);
+  });
 });

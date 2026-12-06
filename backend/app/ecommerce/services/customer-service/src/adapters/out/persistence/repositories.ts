@@ -1,11 +1,11 @@
-import type { Database } from "@ecommerce/platform";
-import { and, count, desc, eq, inArray, lt, ne, sql } from "drizzle-orm";
-import type { AddressRepository, SearchHistoryRepository, WishlistRepository } from "../../../application/ports.js";
-import type { ShippingAddressProps } from "../../../domain/shipping-address.js";
-import type * as schema from "./schema.js";
-import { searchHistory, shippingAddresses, wishlistItems } from "./schema.js";
+import type { Database } from '@ecommerce/platform';
+import { and, count, countDistinct, desc, eq, gte, inArray, lt, max, ne, sql } from 'drizzle-orm';
+import type { AddressRepository, SearchHistoryRepository, WishlistRepository } from '../../../application/ports.js';
+import type { ShippingAddressProps } from '../../../domain/shipping-address.js';
+import type * as schema from './schema.js';
+import { searchHistory, shippingAddresses, wishlistItems } from './schema.js';
 
-export type Conn = Pick<Database<typeof schema>, "select" | "insert" | "update" | "delete" | "execute">;
+export type Conn = Pick<Database<typeof schema>, 'select' | 'insert' | 'update' | 'delete' | 'execute'>;
 
 export class DrizzleAddressRepository implements AddressRepository {
   constructor(private readonly db: Conn) {}
@@ -156,5 +156,19 @@ export class DrizzleSearchHistoryRepository implements SearchHistoryRepository {
 
   async clear(userId: string) {
     await this.db.delete(searchHistory).where(eq(searchHistory.userId, userId));
+  }
+
+  async trending(since: Date, minSearchers: number, limit: number) {
+    const key = sql`lower(${searchHistory.keyword})`;
+    const searchers = countDistinct(searchHistory.userId);
+    const rows = await this.db
+      .select({ keyword: sql<string>`min(${searchHistory.keyword})` })
+      .from(searchHistory)
+      .where(gte(searchHistory.searchedAt, since))
+      .groupBy(key)
+      .having(gte(searchers, minSearchers))
+      .orderBy(desc(searchers), desc(max(searchHistory.searchedAt)))
+      .limit(limit);
+    return rows.map((r) => r.keyword);
   }
 }

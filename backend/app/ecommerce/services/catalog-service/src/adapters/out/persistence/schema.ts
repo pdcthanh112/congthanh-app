@@ -60,6 +60,29 @@ export const productTags = catalogSchema.table(
   (t) => [primaryKey({ columns: [t.productId, t.tagId] }), index("product_tags_tag_idx").on(t.tagId)],
 );
 
+export const banners = catalogSchema.table(
+  "banners",
+  {
+    id: snowflakeId().primaryKey(),
+    title: varchar({ length: 120 }).notNull(),
+    imageUrl: varchar({ length: 1500 }).notNull(),
+    linkUrl: varchar({ length: 1500 }),
+    sortOrder: integer().notNull().default(0),
+    active: boolean().notNull().default(true),
+    startsAt: timestamp({ withTimezone: true }),
+    endsAt: timestamp({ withTimezone: true }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    version: integer().notNull().default(0),
+  },
+  (t) => [
+    index("banners_active_sort_order_idx").on(t.active, t.sortOrder),
+    check("banners_title_chk", sql`length(btrim(title)) > 0`),
+    check("banners_sort_order_chk", sql`sort_order >= 0`),
+    check("banners_ends_after_starts_chk", sql`ends_at IS NULL OR starts_at IS NULL OR ends_at > starts_at`),
+  ],
+);
+
 export const countries = catalogSchema.table(
   "countries",
   {

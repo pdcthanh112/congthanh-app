@@ -13,7 +13,7 @@ x-node-env: &node-env
   OIDC_ISSUER_URI: http://keycloak:8080/realms/ecommerce
   JWT_JWKS_URL: http://keycloak:8080/realms/ecommerce/protocol/openid-connect/certs
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
-  LOG_FORMAT: pretty
+  LOG_FORMAT: json
 x-python-env: &python-env
   JWT_JWKS_URL: http://keycloak:8080/realms/ecommerce/protocol/openid-connect/certs
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
@@ -85,8 +85,7 @@ services:
 
   connect-init:
     image: curlimages/curl:8.16.0
-    depends_on:
-      { connect: { condition: service_healthy }, inventory-service: { condition: service_started }, cart-service: { condition: service_started } }
+    depends_on: { connect: { condition: service_healthy }, inventory-service: { condition: service_started }, cart-service: { condition: service_started } }
     volumes: ["../../platform/messaging/debezium/local:/connectors:ro"]
     entrypoint: ["sh", "-c"]
 
@@ -361,13 +360,7 @@ services:
       MONGODB_URI: mongodb://mongo:27017/ecommerce_product
       REDIS_URL: redis://redis:6379/1
       CATALOG_GRPC_ADDR: catalog-service:19092
-    depends_on:
-      {
-        postgres: { condition: service_healthy },
-        redis: { condition: service_healthy },
-        mongo: { condition: service_started },
-        kafka: { condition: service_healthy },
-      }
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy }, mongo: { condition: service_started }, kafka: { condition: service_healthy } }
 
   order-service:
     profiles: [apps-java]
@@ -574,14 +567,7 @@ services:
     profiles: [apps-node]
     build: { <<: *node-build, args: { SERVICE: review-service } }
     ports: ["5010:5010"]
-    environment:
-      {
-        <<: *node-env,
-        PRODUCT_GRPC_ADDR: "product-service:29090",
-        KAFKA_BROKERS: "kafka:9092",
-        MODERATION_URL: "http://moderation-service:5039",
-        NODE_ID: "53",
-      }
+    environment: { <<: *node-env, PRODUCT_GRPC_ADDR: "product-service:29090", KAFKA_BROKERS: "kafka:9092", MODERATION_URL: "http://moderation-service:5039", NODE_ID: "53" }
     depends_on: { postgres: { condition: service_healthy }, kafka: { condition: service_healthy } }
 
   notification-service:
@@ -736,8 +722,7 @@ services:
     profiles: [apps-python]
     build: { <<: *python-build, args: { SERVICE: supplier-service } }
     ports: ["5019:5019"]
-    environment:
-      { <<: *python-env, HTTP_PORT: "5019", DATABASE_URL: "postgres://postgres:postgres@postgres:5432/ecommerce", DB_SCHEMA: supplier, NODE_ID: "60" }
+    environment: { <<: *python-env, HTTP_PORT: "5019", DATABASE_URL: "postgres://postgres:postgres@postgres:5432/ecommerce", DB_SCHEMA: supplier, NODE_ID: "60" }
     entrypoint: ["sh", "-c"]
     command: ["python manage.py migrate_schema && exec python -m gunicorn -c config/gunicorn.py config.wsgi"]
     depends_on: { postgres: { condition: service_healthy } }

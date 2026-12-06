@@ -37,4 +37,7 @@ include(":services:dispute-service")
 include(":services:loyalty-service")
 include(":services:subscription-service")
 
-include(":data:streaming:stream-processor")
+// Image Docker của service Java chỉ COPY thư mục của mình, không có data/; Gradle 9 cấm include project thiếu thư mục.
+if (file("data/streaming/stream-processor").isDirectory) {
+    include(":data:streaming:stream-processor")
+}

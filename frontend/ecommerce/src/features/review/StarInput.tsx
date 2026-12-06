@@ -30,10 +30,7 @@ export default function StarInput({ value, onChange, labelledBy }: StarInputProp
           <Star
             size={28}
             aria-hidden
-            className={cn(
-              'rounded peer-focus-visible:ring-2 peer-focus-visible:ring-ring',
-              star <= value ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'
-            )}
+            className={cn('rounded peer-focus-visible:ring-2 peer-focus-visible:ring-ring', star <= value ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground')}
           />
         </label>
       ))}

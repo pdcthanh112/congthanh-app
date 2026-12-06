@@ -78,7 +78,9 @@
     "not_found_title": "Không tìm thấy trang",
     "not_found_description": "Trang bạn tìm không tồn tại hoặc đã được chuyển đi.",
     "cancel": "Huỷ",
-    "confirm": "Xác nhận"
+    "confirm": "Xác nhận",
+    "pause_slideshow": "Tạm dừng trình chiếu",
+    "play_slideshow": "Tiếp tục trình chiếu"
   },
   "manage": {
     "profile": "Hồ sơ",
@@ -114,7 +116,7 @@
     "watchlist": "Đang theo dõi",
     "account_and_info": "Tài khoản & Thông tin",
     "categories": "Danh mục",
-    "login_or_register": "{login} hoặc {register}",
+    "login_or_register": "<login></login> hoặc <register></register>",
     "account_menu": "Menu tài khoản",
     "main_navigation": "Điều hướng chính"
   },
@@ -356,8 +358,6 @@
   "search": {
     "placeholder": "Tìm sản phẩm...",
     "label": "Tìm sản phẩm",
-    "all_categories": "Tất cả danh mục",
-    "category": "Danh mục tìm kiếm",
     "trending": "Tìm kiếm phổ biến",
     "recent": "Tìm kiếm gần đây",
     "no_suggestion": "Không có gợi ý cho \"{term}\"",
@@ -426,7 +426,8 @@
     "recent_products": "Sản phẩm dành cho bạn",
     "categories": "Mua theo danh mục",
     "trending": "Đang thịnh hành",
-    "for_you": "Gợi ý cho bạn"
+    "for_you": "Gợi ý cho bạn",
+    "popular_categories": "Danh mục phổ biến"
   },
   "order": {
     "my_orders": "Đơn hàng của tôi",
@@ -679,5 +680,14 @@
       "resume": "Đã tiếp tục gói.",
       "cancel": "Đã huỷ gói."
     }
+  },
+  "footer": {
+    "about": "CongThanhApp là dự án cá nhân của Công Thành, gồm trang thương mại điện tử, website chính thức, trang quản lý nhân viên và trang quản trị. Xem chi tiết trên <github>GitHub</github>.",
+    "connect": "Kết nối với tôi",
+    "backend": "Backend",
+    "frontend": "Frontend & Cloud",
+    "contact": "Liên hệ",
+    "copyright": "© {year} CongThanhApp. Bảo lưu mọi quyền.",
+    "made_by": "Thiết kế và phát triển bởi pdcthanh"
   }
 }

@@ -30,22 +30,17 @@ export default function ChatMessageItem({ message, streaming }: { message: ChatM
   return (
     <li className={cn('flex flex-col gap-2', isUser ? 'items-end' : 'items-start')}>
       {(message.text || isUser) && (
-        <div
-          className={cn(
-            'max-w-[85%] rounded-lg px-3 py-2 text-sm',
-            isUser ? 'bg-yellow-400 text-black' : 'bg-gray-100'
-          )}
-        >
+        <div className={cn('max-w-[85%] rounded-lg px-3 py-2 text-sm', isUser ? 'bg-primary text-primary-foreground' : 'bg-muted')}>
           <MessageText text={message.text} />
         </div>
       )}
       {running && (
-        <p className="text-xs text-gray-500" role="status">
+        <p className="text-xs text-muted-foreground" role="status">
           {t(TOOL_LABEL_KEYS[running.name] ?? 'thinking')}
         </p>
       )}
       {thinking && (
-        <p className="text-xs text-gray-500" role="status">
+        <p className="text-xs text-muted-foreground" role="status">
           {t('thinking')}
         </p>
       )}

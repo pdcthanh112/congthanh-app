@@ -1,12 +1,13 @@
 import type { Database } from "@ecommerce/platform";
-import { and, asc, count, eq, inArray, isNull, ne, sql } from "drizzle-orm";
-import type { BrandRepository, CategoryFilter, CategoryRepository, CountryRepository, Page, TagRepository } from "../../../application/ports.js";
+import { and, asc, count, eq, gt, inArray, isNull, lte, ne, or, sql } from "drizzle-orm";
+import type { BannerRepository, BrandRepository, CategoryFilter, CategoryRepository, CountryRepository, Page, TagRepository } from "../../../application/ports.js";
+import type { BannerProps } from "../../../domain/banner.js";
 import type { BrandProps } from "../../../domain/brand.js";
 import { Category } from "../../../domain/category.js";
 import type { Country } from "../../../domain/country.js";
 import type { TagProps, TagStatus } from "../../../domain/tag.js";
 import * as schema from "./schema.js";
-import { brands, categories, countries, productTags, tags } from "./schema.js";
+import { banners, brands, categories, countries, productTags, tags } from "./schema.js";
 
 export type Conn = Pick<Database<typeof schema>, "select" | "insert" | "update" | "delete" | "execute">;
 
@@ -197,6 +198,53 @@ export class DrizzleTagRepository implements TagRepository {
     if (tagIds.length > 0) {
       await this.db.insert(productTags).values(tagIds.map((tagId) => ({ productId, tagId })));
     }
+  }
+}
+
+export class DrizzleBannerRepository implements BannerRepository {
+  constructor(private readonly db: Conn) {}
+
+  list(): Promise<BannerProps[]> {
+    return this.db.select().from(banners).orderBy(asc(banners.sortOrder), asc(banners.createdAt));
+  }
+
+  listVisible(now: Date, limit: number): Promise<BannerProps[]> {
+    return this.db
+      .select()
+      .from(banners)
+      .where(
+        and(
+          eq(banners.active, true),
+          or(isNull(banners.startsAt), lte(banners.startsAt, now)),
+          or(isNull(banners.endsAt), gt(banners.endsAt, now)),
+        ),
+      )
+      .orderBy(asc(banners.sortOrder), asc(banners.createdAt))
+      .limit(limit);
+  }
+
+  async findById(id: string) {
+    const [row] = await this.db.select().from(banners).where(eq(banners.id, id));
+    return row;
+  }
+
+  async insert(banner: BannerProps) {
+    await this.db.insert(banners).values(banner);
+  }
+
+  async update(banner: BannerProps, expectedVersion: number) {
+    const { id, createdAt: _c, version: _v, ...rest } = banner;
+    const rows = await this.db
+      .update(banners)
+      .set({ ...rest, version: expectedVersion + 1 })
+      .where(and(eq(banners.id, id), eq(banners.version, expectedVersion)))
+      .returning({ id: banners.id });
+    return rows.length === 1;
+  }
+
+  async delete(id: string) {
+    const rows = await this.db.delete(banners).where(eq(banners.id, id)).returning({ id: banners.id });
+    return rows.length === 1;
   }
 }
 

@@ -22,6 +22,13 @@
       "when": 1794850677237,
       "tag": "0002_seed_currencies",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796465799492,
+      "tag": "0003_banners",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,109 @@
+openapi: 3.1.0
+info:
+  title: image-service
+  version: 1.0.0
+  description: >-
+    Trả ảnh đã upload qua media-service, thu nhỏ hoặc đổi định dạng lúc đọc (ADR 0038). Chỉ lưu ảnh gốc trên S3;
+    không truyền tham số nào thì trả nguyên file gốc, không giải mã. Response có `Cache-Control` immutable để CDN
+    giữ lâu, nên mỗi tổ hợp tham số là một URL riêng.
+servers:
+  - url: https://api.congthanh.vn
+  - url: http://localhost:9080
+security:
+  - {}
+tags:
+  - name: image
+paths:
+  /api/ecommerce/images/{key}:
+    get:
+      operationId: getImage
+      summary: Lấy ảnh, có thể thu nhỏ hoặc đổi định dạng
+      description: >-
+        Thu nhỏ chỉ áp dụng cho JPEG, PNG, WebP; ảnh khác (ví dụ AVIF) chỉ trả nguyên bản. Không bao giờ phóng to:
+        khung lớn hơn ảnh gốc thì giữ cỡ gốc. Khi không chỉ định `format`, server chọn WebP nếu header `Accept` có
+        `image/webp`, ngược lại giữ PNG cho ảnh PNG và JPEG cho phần còn lại, rồi trả kèm `Vary: Accept`.
+      tags: [image]
+      parameters:
+        - name: key
+          in: path
+          required: true
+          description: >-
+            Khoá object trên S3, có thể chứa `/` (ví dụ `products/2026/12/abc.jpg`). Không được rỗng, bắt đầu bằng
+            `/`, có đoạn rỗng, `.`, `..` hay ký tự điều khiển.
+          schema: {type: string}
+          example: products/2026/12/abc.jpg
+        - name: width
+          in: query
+          description: >-
+            Chiều rộng tối đa (px). Phải thuộc danh sách cho phép (biến `ALLOWED_SIZES`), mặc định bằng các cỡ của
+            next/image.
+          schema: {$ref: '#/components/schemas/AllowedSize'}
+        - name: height
+          in: query
+          description: Chiều cao tối đa (px), cùng danh sách cho phép với `width`.
+          schema: {$ref: '#/components/schemas/AllowedSize'}
+        - name: fit
+          in: query
+          description: >-
+            Cách đưa ảnh vào khung khi có cả `width` và `height`. `inside` thu nhỏ để nằm trọn trong khung, giữ tỉ lệ;
+            `cover` phủ kín khung rồi cắt phần thừa ở giữa.
+          schema: {type: string, enum: [inside, cover], default: inside}
+        - name: format
+          in: query
+          description: Định dạng đầu ra; `jpg` được chấp nhận như `jpeg`.
+          schema: {type: string, enum: [webp, jpeg, jpg, png]}
+        - name: quality
+          in: query
+          description: Chất lượng khi mã hoá lại (WebP/JPEG).
+          schema: {type: integer, minimum: 1, maximum: 100, default: 80}
+        - name: If-None-Match
+          in: header
+          description: ETag đã nhận trước đó; trùng thì trả 304.
+          schema: {type: string}
+      responses:
+        '200':
+          description: Ảnh
+          headers:
+            Cache-Control:
+              schema: {type: string, example: 'public, max-age=31536000, immutable'}
+            ETag:
+              schema: {type: string}
+            Vary:
+              description: '`Accept` khi định dạng được chọn theo header Accept.'
+              schema: {type: string}
+          content:
+            image/*:
+              schema: {type: string, contentMediaType: image/*}
+        '304':
+          description: Không đổi so với `If-None-Match`
+        '400': {$ref: '#/components/responses/Error'}
+        '404':
+          description: Không có object với khoá này, hoặc object không phải ảnh
+          content:
+            text/plain:
+              schema: {type: string}
+        '413': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+        '502': {$ref: '#/components/responses/Error'}
+        '503':
+          description: Hàng đợi thu nhỏ đầy, thử lại sau
+          headers:
+            Retry-After:
+              schema: {type: integer, example: 1}
+          content:
+            text/plain:
+              schema: {type: string}
+components:
+  schemas:
+    AllowedSize:
+      type: integer
+      enum: [16, 32, 48, 64, 96, 128, 256, 384, 640, 750, 828, 1080, 1200, 1920, 2048, 3840]
+  responses:
+    Error:
+      description: >-
+        Lỗi dạng text: 400 tham số hoặc khoá sai (`size 500 is not allowed`); 413 ảnh gốc quá lớn (quá 50 triệu
+        điểm ảnh hoặc 50 MB); 422 kiểu ảnh không thu nhỏ được; 502 không đọc được kho ảnh.
+      content:
+        text/plain:
+          schema: {type: string}
+          example: size 500 is not allowed

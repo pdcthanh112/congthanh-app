@@ -1,0 +1,5 @@
+{
+  "GATEWAY_URL": "http://localhost:9080",
+  "KEYCLOAK_ISSUER": "http://localhost:8180/realms/ecommerce",
+  "KEYCLOAK_CLIENT_ID": "storefront-mobile"
+}

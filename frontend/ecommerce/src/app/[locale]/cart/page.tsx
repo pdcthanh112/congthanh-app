@@ -9,7 +9,7 @@ export default async function CartPage({ params }: { params: Promise<{ locale: L
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 py-4">
-      <h1 className="px-5 py-2 mb-3 text-2xl sm:text-3xl bg-white rounded">{t('your_cart')}</h1>
+      <h1 className="px-5 py-2 mb-3 text-2xl sm:text-3xl bg-card rounded">{t('your_cart')}</h1>
       <CartView />
     </div>
   );

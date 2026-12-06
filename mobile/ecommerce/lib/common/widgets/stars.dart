@@ -1,25 +1,28 @@
-import 'package:mobile/constants/global_variables.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_rating_bar/flutter_rating_bar.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../constants/theme.dart';
 
 class Stars extends StatelessWidget {
-  final double rating;
-  const Stars({
-    Key? key,
-    required this.rating,
-  }) : super(key: key);
+  const Stars({super.key, required this.average, required this.count, this.size = 14});
+
+  final double average;
+  final int count;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
-    return RatingBarIndicator(
-      direction: Axis.horizontal,
-      itemCount: 5,
-      rating: rating,
-      itemSize: 15,
-      itemBuilder: (context, _) => const Icon(
-        Icons.star,
-        color: GlobalVariables.secondaryColor,
-      ),
+    if (count == 0) return const SizedBox.shrink();
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.star_rounded, size: size, color: AppColors.rating),
+        const SizedBox(width: 2),
+        Text(
+          '${average.toStringAsFixed(1)} ($count)',
+          style: TextStyle(fontSize: size - 2, color: muted),
+        ),
+      ],
     );
   }
 }

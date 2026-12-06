@@ -25,7 +25,7 @@ export default function AppSidebar({ onNavigate }: { onNavigate?: () => void }) 
   });
 
   return (
-    <div className="w-80 max-w-[85vw] h-full bg-white overflow-y-auto relative">
+    <div className="w-80 max-w-[85vw] h-full bg-card overflow-y-auto relative">
       <div className="bg-green-500 flex px-6 py-3 items-center gap-3">
         <Avatar>
           {user?.image && <AvatarImage src={user.image} alt="" />}
@@ -44,29 +44,17 @@ export default function AppSidebar({ onNavigate }: { onNavigate?: () => void }) 
 
       {selected ? (
         <div>
-          <button
-            type="button"
-            className="w-full flex items-center gap-2 px-4 py-2 hover:bg-gray-100 border-b border-gray-300"
-            onClick={() => setSelected(null)}
-          >
+          <button type="button" className="w-full flex items-center gap-2 px-4 py-2 hover:bg-muted border-b border-border" onClick={() => setSelected(null)}>
             <ArrowLeft size={18} aria-hidden />
             {t('common.back')}
           </button>
-          <Link
-            href={`/category/${selected.slug}`}
-            onClick={onNavigate}
-            className="block px-6 py-2 font-semibold hover:bg-gray-100"
-          >
+          <Link href={`/category/${selected.slug}`} onClick={onNavigate} className="block px-6 py-2 font-semibold hover:bg-muted">
             {selected.name}
           </Link>
           <ul>
             {selected.children.map((child) => (
               <li key={child.id}>
-                <Link
-                  href={`/category/${selected.slug}/${child.slug}`}
-                  onClick={onNavigate}
-                  className="block px-6 py-2 hover:bg-gray-100 truncate"
-                >
+                <Link href={`/category/${selected.slug}/${child.slug}`} onClick={onNavigate} className="block px-6 py-2 hover:bg-muted truncate">
                   {child.name}
                 </Link>
               </li>
@@ -75,16 +63,12 @@ export default function AppSidebar({ onNavigate }: { onNavigate?: () => void }) 
         </div>
       ) : (
         <>
-          <div className="border-b border-gray-300">
+          <div className="border-b border-border">
             <h2 className="font-semibold text-lg px-6 pt-2">{t('common.Category')}</h2>
             <ul>
               {categories?.map((item) => (
                 <li key={item.id}>
-                  <button
-                    type="button"
-                    className="w-full hover:bg-gray-100 px-6 py-2 flex justify-between items-center text-start"
-                    onClick={() => setSelected(item)}
-                  >
+                  <button type="button" className="w-full hover:bg-muted px-6 py-2 flex justify-between items-center text-start" onClick={() => setSelected(item)}>
                     <span className="truncate">{item.name}</span>
                     <ChevronRight size={16} aria-hidden />
                   </button>
@@ -94,14 +78,10 @@ export default function AppSidebar({ onNavigate }: { onNavigate?: () => void }) 
           </div>
           <div>
             <h2 className="font-semibold text-lg px-6 pt-2">{t('sidebar.help_and_settings')}</h2>
-            <Link
-              href={PATH.MANAGE_PATH_URL.PROFILE}
-              onClick={onNavigate}
-              className="block hover:bg-gray-100 px-6 py-2"
-            >
+            <Link href={PATH.MANAGE_PATH_URL.PROFILE} onClick={onNavigate} className="block hover:bg-muted px-6 py-2">
               {t('sidebar.your_account')}
             </Link>
-            <span className="block px-6 py-2 text-gray-500">{t('sidebar.customer_service')}</span>
+            <span className="block px-6 py-2 text-muted-foreground">{t('sidebar.customer_service')}</span>
           </div>
         </>
       )}

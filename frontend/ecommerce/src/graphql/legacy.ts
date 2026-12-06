@@ -77,5 +77,6 @@ export const toCategory = (c: G.Category): Category => ({
   name: c.name,
   slug: c.slug,
   description: c.description ?? '',
+  image: c.image,
   children: c.children.map((x) => ({ ...x, description: '', children: [] })),
 });

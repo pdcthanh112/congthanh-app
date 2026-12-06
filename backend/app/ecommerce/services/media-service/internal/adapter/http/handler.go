@@ -56,12 +56,12 @@ func (h *Handler) requestUpload(w http.ResponseWriter, r *http.Request) error {
 	if err := httpx.Decode(r, &b); err != nil {
 		return err
 	}
-	sub, _, seller := h.who(r)
+	sub, admin, seller := h.who(r)
 	if sub == "" {
 		return apperr.Invalid("missing user")
 	}
 	up, err := h.svc.RequestUpload(r.Context(), domain.UploadRequest{
-		OwnerID: sub, IsSeller: seller, Purpose: b.Purpose, FileName: b.FileName, ContentType: b.ContentType, SizeBytes: b.SizeBytes,
+		OwnerID: sub, IsSeller: seller, IsAdmin: admin, Purpose: b.Purpose, FileName: b.FileName, ContentType: b.ContentType, SizeBytes: b.SizeBytes,
 	})
 	if err != nil {
 		return err

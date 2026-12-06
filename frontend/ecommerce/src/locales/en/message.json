@@ -76,7 +76,9 @@
     "not_found_title": "Page not found",
     "not_found_description": "The page you are looking for doesn't exist or has been moved.",
     "cancel": "Cancel",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "pause_slideshow": "Pause slideshow",
+    "play_slideshow": "Play slideshow"
   },
   "manage": {
     "profile": "Profile",
@@ -112,7 +114,7 @@
     "watchlist": "Watchlist",
     "account_and_info": "Account & Info",
     "categories": "Categories",
-    "login_or_register": "{login} or {register}",
+    "login_or_register": "<login></login> or <register></register>",
     "account_menu": "Account menu",
     "main_navigation": "Main navigation"
   },
@@ -350,8 +352,6 @@
   "search": {
     "placeholder": "Search products...",
     "label": "Search products",
-    "all_categories": "All categories",
-    "category": "Search category",
     "trending": "Trending searches",
     "recent": "Recent searches",
     "no_suggestion": "No suggestions found for \"{term}\"",
@@ -420,7 +420,8 @@
     "recent_products": "Products for you",
     "categories": "Shop by category",
     "trending": "Trending now",
-    "for_you": "Recommended for you"
+    "for_you": "Recommended for you",
+    "popular_categories": "Popular categories"
   },
   "order": {
     "my_orders": "My orders",
@@ -673,5 +674,14 @@
       "resume": "Your subscription has resumed.",
       "cancel": "Your subscription has been cancelled."
     }
+  },
+  "footer": {
+    "about": "CongThanhApp is Cong Thanh's personal project, including an e-commerce site, an official website, an employee management page and an admin site. See details on <github>GitHub</github>.",
+    "connect": "Connect with me",
+    "backend": "Backend",
+    "frontend": "Frontend & Cloud",
+    "contact": "Contact",
+    "copyright": "© {year} CongThanhApp. All rights reserved.",
+    "made_by": "Designed and built by pdcthanh"
   }
 }

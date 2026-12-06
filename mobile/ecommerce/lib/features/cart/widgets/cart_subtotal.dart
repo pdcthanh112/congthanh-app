@@ -1,34 +1,49 @@
-import 'package:mobile/providers/user_provider.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../constants/theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../../models/cart.dart';
+import '../../../utils/format.dart';
+import '../../checkout/screens/checkout_screen.dart';
+
+/// Thanh dưới giỏ hàng: tạm tính và nút đặt hàng; giỏ có dòng lỗi thì chặn đặt hàng và nói lý do.
 class CartSubtotal extends StatelessWidget {
-  const CartSubtotal({Key? key}) : super(key: key);
+  const CartSubtotal({super.key, required this.cart});
+
+  final Cart cart;
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<UserProvider>().user;
-    int sum = 0;
-    user.cart.map((e) => sum += e['quantity'] * e['product']['price'] as int).toList();
-
-    return Container(
-      margin: const EdgeInsets.all(10),
-      child: Row(
-        children: [
-          const Text(
-            'Subtotal ',
-            style: TextStyle(
-              fontSize: 20,
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final subtotal = cart.subtotal;
+    return SafeArea(
+      child: Container(
+        padding: const EdgeInsets.all(Spacing.lg),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(l10n.subtotal)),
+                if (subtotal != null)
+                  Text(formatMoney(subtotal, locale), style: Theme.of(context).textTheme.titleMedium),
+              ],
             ),
-          ),
-          Text(
-            '\$$sum',
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+            if (!cart.checkoutReady) ...[
+              const SizedBox(height: Spacing.sm),
+              Text(l10n.cartNotReady, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            ],
+            const SizedBox(height: Spacing.md),
+            FilledButton(
+              onPressed: cart.checkoutReady ? () => Navigator.pushNamed(context, CheckoutScreen.routeName) : null,
+              child: Text(l10n.checkout),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -13,7 +13,7 @@ import { type DynamicModule, Module } from "@nestjs/common";
 import { GraphQLModule } from "@nestjs/graphql";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BrandResolver, CategoryResolver, CountryResolver, ProductTagsResolver, TagResolver } from "./adapters/in/graphql/catalog.resolver.js";
+import { BannerResolver, BrandResolver, CategoryResolver, CountryResolver, ProductTagsResolver, TagResolver } from "./adapters/in/graphql/catalog.resolver.js";
 import { ProductRef } from "./adapters/in/graphql/types.js";
 import { catalogGrpcRoutes } from "./adapters/in/grpc/catalog.grpc.js";
 import * as schema from "./adapters/out/persistence/schema.js";
@@ -62,6 +62,7 @@ export class AppModule {
         TagResolver,
         ProductTagsResolver,
         CountryResolver,
+        BannerResolver,
         { provide: UNIT_OF_WORK, useClass: DrizzleUnitOfWork },
         { provide: READ_REPOSITORIES, inject: [DB], useFactory: (db: Database<typeof schema>) => readRepositories(db) },
         { provide: CLOCK, useValue: { now: () => new Date() } },

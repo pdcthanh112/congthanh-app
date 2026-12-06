@@ -51,7 +51,7 @@ const QuantitySelector = ({ initialValue, min = 1, max = 99, onChange }: PropsTy
     <div className={'flex items-center'}>
       <button
         type="button"
-        className="p-2 bg-[#f3f3f3] flex h-8 w-8 items-center justify-center rounded-s-sm border border-gray-300 text-gray-600 cursor-pointer"
+        className="p-2 bg-muted flex h-8 w-8 items-center justify-center rounded-s-sm border border-border text-muted-foreground cursor-pointer"
         onClick={handleDecrease}
         disabled={quantity <= min}
         aria-label="Decrease quantity"
@@ -68,12 +68,12 @@ const QuantitySelector = ({ initialValue, min = 1, max = 99, onChange }: PropsTy
         onBlur={handleInputBlur}
         min={min}
         max={max}
-        className="w-16 h-10 text-center border-0 focus:outline-none text-gray-800 font-medium"
+        className="w-16 h-10 text-center border-0 focus:outline-none text-foreground font-medium"
         aria-label="Số lượng"
       />
       <button
         type="button"
-        className="p-2 bg-[#f3f3f3] flex h-8 w-8 items-center justify-center rounded-e-sm border border-gray-300 text-gray-600 cursor-pointer"
+        className="p-2 bg-muted flex h-8 w-8 items-center justify-center rounded-e-sm border border-border text-muted-foreground cursor-pointer"
         onClick={handleIncrease}
         disabled={quantity >= max}
         aria-label="Increase quantity"

@@ -39,9 +39,7 @@ export default function ProductDetail({ product, pvid }: ProductDetailProps) {
   const openModalAuth = useAppModalStore((state) => state.openModalAuth);
   const isAuthenticated = status === 'authenticated';
 
-  const [selection, setSelection] = useState<OptionSelection>(() =>
-    selectionOf(product.variants.find((v) => v.id === pvid))
-  );
+  const [selection, setSelection] = useState<OptionSelection>(() => selectionOf(product.variants.find((v) => v.id === pvid)));
   const [quantity, setQuantity] = useState(1);
 
   const { mutate: addProductToCart, isPending: adding } = useAddProductToCart();
@@ -75,10 +73,7 @@ export default function ProductDetail({ product, pvid }: ProductDetailProps) {
       return;
     }
     requireLogin(() =>
-      addProductToCart(
-        { productId: variant?.id ?? product.id, quantity: Math.min(quantity, maxQuantity) },
-        { onSuccess: onAdded, onError: (e) => toast.error(errorMessage(e)) }
-      )
+      addProductToCart({ productId: variant?.id ?? product.id, quantity: Math.min(quantity, maxQuantity) }, { onSuccess: onAdded, onError: (e) => toast.error(errorMessage(e)) })
     );
   };
 
@@ -108,11 +103,11 @@ export default function ProductDetail({ product, pvid }: ProductDetailProps) {
 
   return (
     <div className="w-full max-w-6xl mx-auto px-4 my-3">
-      <div className="bg-white flex flex-col md:flex-row gap-5 px-3 py-2">
+      <div className="bg-card flex flex-col md:flex-row gap-5 px-3 py-2">
         <ProductGallery images={images} alt={product.name} />
 
         <div className="w-full md:w-3/5 p-3">
-          <h1 className="font-medium text-2xl bg-gray-200 px-3 py-2 mb-3">{product.name}</h1>
+          <h1 className="font-medium text-2xl bg-muted px-3 py-2 mb-3">{product.name}</h1>
           <div className="flex flex-wrap items-center justify-between gap-2 my-3">
             <RatingBreakdown rating={product.ratingSummary} />
             <button
@@ -123,11 +118,7 @@ export default function ProductDetail({ product, pvid }: ProductDetailProps) {
               title={inWishlist ? t('common.remove_from_wishlist') : t('common.add_to_wishlist')}
               className="text-red-600"
             >
-              {inWishlist ? (
-                <HeartFull width={24} height={24} aria-hidden />
-              ) : (
-                <HeartEmpty width={24} height={24} aria-hidden />
-              )}
+              {inWishlist ? <HeartFull width={24} height={24} aria-hidden /> : <HeartEmpty width={24} height={24} aria-hidden />}
             </button>
           </div>
 
@@ -135,42 +126,27 @@ export default function ProductDetail({ product, pvid }: ProductDetailProps) {
             <span className="font-semibold text-3xl text-yellow-500">{formatMoney(price, locale)}</span>
             {showOriginalPrice && (
               <>
-                <span className="text-gray-400 line-through">{formatMoney(product.originalPrice, locale)}</span>
+                <span className="text-muted-foreground line-through">{formatMoney(product.originalPrice, locale)}</span>
                 <span className="text-sm text-red-500">-{product.discountPercent}%</span>
               </>
             )}
           </div>
 
-          <VariantPicker
-            options={product.options}
-            variants={product.variants}
-            selection={selection}
-            onToggle={toggleOption}
-          />
+          <VariantPicker options={product.options} variants={product.variants} selection={selection} onToggle={toggleOption} />
 
           <div className="flex flex-wrap items-center gap-4 sm:gap-10 mt-8">
             <span>{t('product.Quantity')}</span>
             <QuantitySelector initialValue={quantity} max={maxQuantity} onChange={setQuantity} />
             {stock !== null && (
-              <span className={soldOut ? 'text-red-500' : undefined}>
-                {soldOut ? t('common.out_of_stock') : t('product.stock_left', { count: stock.available })}
-              </span>
+              <span className={soldOut ? 'text-red-500' : undefined}>{soldOut ? t('common.out_of_stock') : t('product.stock_left', { count: stock.available })}</span>
             )}
           </div>
           <div className="flex flex-wrap gap-3 mt-8">
-            <ButtonCustom
-              className="bg-yellow-50 border-yellow-300 border-2 text-yellow-600 hover:bg-yellow-100"
-              onClick={handleAddToCart}
-              disabled={adding || soldOut}
-            >
+            <ButtonCustom className="bg-yellow-50 border-yellow-300 border-2 text-yellow-600 hover:bg-yellow-100" onClick={handleAddToCart} disabled={adding || soldOut}>
               <AddToCartIcon width={28} height={28} aria-hidden />
               {t('common.add_to_cart')}
             </ButtonCustom>
-            <ButtonCustom
-              className="bg-yellow-400 text-white hover:bg-yellow-500"
-              onClick={handleBuyNow}
-              disabled={adding || soldOut}
-            >
+            <ButtonCustom className="bg-primary text-primary-foreground hover:bg-primary/90" onClick={handleBuyNow} disabled={adding || soldOut}>
               {t('product.buy_now')}
             </ButtonCustom>
             <StartConversationDialog target="seller" productId={product.id} />
@@ -178,7 +154,7 @@ export default function ProductDetail({ product, pvid }: ProductDetailProps) {
         </div>
       </div>
 
-      <section className="bg-white mt-6 p-5">
+      <section className="bg-card mt-6 p-5">
         <h2 className="bg-yellow-100 px-2 py-1 rounded-sm uppercase">{t('product.product_detail')}</h2>
         <dl className="grid grid-cols-4 gap-y-2 mt-3">
           <dt className="col-span-1">{t('common.Category')}</dt>
@@ -196,7 +172,7 @@ export default function ProductDetail({ product, pvid }: ProductDetailProps) {
 
       <ProductSpecifications attributes={product.attributes} specifications={product.specifications} />
 
-      <section className="bg-white mt-6 p-5">
+      <section className="bg-card mt-6 p-5">
         <h2 className="bg-yellow-100 px-2 py-1 rounded-sm uppercase">{t('product.product_description')}</h2>
         <div dangerouslySetInnerHTML={{ __html: product.description ?? '' }} className="prose max-w-none mt-3" />
       </section>

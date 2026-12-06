@@ -63,6 +63,8 @@ type Product @key(fields: "id") {
 type Query {
   """Khách đang đăng nhập"""
   me: Customer!
+  """Từ khoá được nhiều khách tìm trong 7 ngày gần nhất"""
+  trendingSearches(limit: Int! = 10): [String!]!
 }
 
 type SearchEntry {

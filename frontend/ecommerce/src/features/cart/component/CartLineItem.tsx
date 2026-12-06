@@ -37,28 +37,18 @@ export default function CartLineItem({ line }: { line: CartLine }) {
 
   return (
     <div className="grid grid-cols-[4rem_1fr_auto] sm:grid-cols-[6rem_1fr_auto_auto_auto] gap-3 items-center py-3">
-      <span className="relative w-16 h-16 sm:w-24 sm:h-24 border border-gray-200 rounded">
-        <ImageCustom
-          src={line.product?.thumbnail || IMAGE.defaultImage}
-          alt=""
-          fill
-          sizes="96px"
-          className="object-cover rounded"
-        />
+      <span className="relative w-16 h-16 sm:w-24 sm:h-24 border border-border rounded">
+        <ImageCustom src={line.product?.thumbnail || IMAGE.defaultImage} alt="" fill sizes="96px" className="object-cover rounded" />
       </span>
       <div className="min-w-0">
         {line.product?.slug ? (
-          <Link
-            href={`${PATH.PRODUCT_PATH_URL.PRODUCT_DETAIL}${line.product.slug}`}
-            className="line-clamp-2 hover:underline"
-            aria-label={t('cart.view_detail_of', { name })}
-          >
+          <Link href={`${PATH.PRODUCT_PATH_URL.PRODUCT_DETAIL}${line.product.slug}`} className="line-clamp-2 hover:underline" aria-label={t('cart.view_detail_of', { name })}>
             {name}
           </Link>
         ) : (
           <span className="line-clamp-2">{name}</span>
         )}
-        <div className="text-sm text-gray-600">{line.unitPrice?.formatted}</div>
+        <div className="text-sm text-muted-foreground">{line.unitPrice?.formatted}</div>
         {!line.purchasable && (
           <p role="alert" className="text-sm text-red-600">
             {line.issue ?? t('cart.line_issue')}
@@ -73,7 +63,7 @@ export default function CartLineItem({ line }: { line: CartLine }) {
         <button
           type="button"
           disabled={deleting}
-          className="row-start-1 col-start-3 sm:row-auto sm:col-auto justify-self-end p-2 rounded opacity-60 hover:opacity-100 hover:bg-gray-100"
+          className="row-start-1 col-start-3 sm:row-auto sm:col-auto justify-self-end p-2 rounded opacity-60 hover:opacity-100 hover:bg-muted"
           aria-label={t('common.remove_this_item')}
           title={t('common.remove_this_item')}
         >

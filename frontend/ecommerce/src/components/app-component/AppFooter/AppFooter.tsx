@@ -1,88 +1,123 @@
-import type { StaticImageData } from 'next/image';
+import type { ReactNode } from 'react';
+import { Facebook, Github, Globe, Linkedin, type LucideIcon, Mail, MapPin, Phone } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
+import AppLogo from '@/assets/images/app-logo-removebg.png';
 import { ImageCustom } from '@/components/custom';
-import AppLogo from '@/assets/images/app-logo.png';
-import FacebookIcon from '@/assets/icons/facebook-icon.svg';
-import TwitterIcon from '@/assets/icons/twitter-icon.svg';
-import LinkedInIcon from '@/assets/icons/linkedin-icon.svg';
-import InstagramIcon from '@/assets/icons/instagram-icon.svg';
-import YoutubeIcon from '@/assets/icons/youtube-icon.svg';
-import GitHubIcon from '@/assets/icons/github-icon.svg';
-import LocationIcon from '@/assets/icons/location-icon.svg';
-import PhoneIcon from '@/assets/icons/phone-icon.svg';
-import WebsiteIcon from '@/assets/icons/website-icon.svg';
-import EmailIcon from '@/assets/icons/email-icon.svg';
+import { FOOTER_BACKEND_STACK, FOOTER_CONTACT, FOOTER_FRONTEND_STACK, FOOTER_REPOSITORY_URL, FOOTER_SOCIAL_LINKS, type FooterSocialKey } from '@/utils/constants/footer';
 
-const FieldSocialNetwork = ({ url, image, alt }: { url: string; image: StaticImageData; alt: string }) => (
-  <a href={url} target="_blank" rel="noopener noreferrer" aria-label={alt}>
-    <ImageCustom src={image} alt="" style={{ width: '2rem', height: 'auto' }} className="mx-2" />
-  </a>
-);
+// Icon lucide vẽ bằng currentColor nên tự đổi màu theo theme, không bị đen trên nền tối như SVG cũ.
+const SOCIAL_ICONS: Record<FooterSocialKey, LucideIcon> = { facebook: Facebook, linkedin: Linkedin, github: Github };
 
-const FieldInfomation = ({ image, title }: { image: StaticImageData; title: string }) => (
-  <div className="flex items-center py-2">
-    <ImageCustom src={image} alt="" style={{ width: '1.2rem', height: '1.2rem' }} />
-    <span className="ms-2">{title}</span>
-  </div>
-);
+function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div>
+      <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-foreground">{title}</h2>
+      {children}
+    </div>
+  );
+}
 
-const AppFooter = (): React.ReactElement => {
+function ContactItem({ icon: Icon, href, children }: { icon: LucideIcon; href?: string; children: ReactNode }) {
+  const body = (
+    <>
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
+        <Icon className="h-4 w-4" aria-hidden />
+      </span>
+      <span className="[overflow-wrap:anywhere]">{children}</span>
+    </>
+  );
+  if (!href) return <li className="flex items-center gap-3">{body}</li>;
+  return (
+    <li>
+      <a href={href} className="flex items-center gap-3 transition-colors hover:text-foreground">
+        {body}
+      </a>
+    </li>
+  );
+}
+
+export default async function AppFooter() {
+  const t = await getTranslations('footer');
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="grid grid-cols-12 px-1 md:px-3 lg:px-5 py-4 md:py-2 lg:py-3 bg-[rgba(20,177,231,.1)]">
-      <div className="col-span-12 md:col-span-5">
-        <div className="px-2 md:px-8 lg:px-16">
-          DreamHigh is a Cong Thanh&apos;s personal project, including an e-commerce site, official website, employee management page and administrator&apos;s site. Specific
-          description at &nbsp;
-          <a href="https://github.com/pdcthanh112/CongThanhApp.git" target="_blank" rel="noopener noreferrer" className="underline">
-            GitHub
-          </a>
+    <footer className="border-t bg-card text-sm text-muted-foreground">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 md:grid-cols-2 lg:grid-cols-12">
+        <div className="space-y-5 lg:col-span-4">
+          <ImageCustom src={AppLogo} alt="CongThanhApp" width={120} className="h-auto w-28 invert dark:invert-0" />
+          <p className="max-w-sm leading-relaxed">
+            {t.rich('about', {
+              github: (chunks) => (
+                <a href={FOOTER_REPOSITORY_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-foreground underline underline-offset-4 hover:text-primary">
+                  {chunks}
+                </a>
+              ),
+            })}
+          </p>
+          <div>
+            <p className="mb-3 font-medium text-foreground">{t('connect')}</p>
+            <ul className="flex gap-2">
+              {FOOTER_SOCIAL_LINKS.map((s) => {
+                const Icon = SOCIAL_ICONS[s.key];
+                return (
+                  <li key={s.key}>
+                    <a
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={s.label}
+                      className="flex h-10 w-10 items-center justify-center rounded-full border text-foreground transition-colors hover:border-transparent hover:bg-primary hover:text-primary-foreground"
+                    >
+                      <Icon className="h-4 w-4" aria-hidden />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
-        <div className="flex justify-center">
-          <ImageCustom src={AppLogo} alt="App logo" style={{ width: '30%', height: 'auto' }} className="flex justify-center" />
+
+        <div className="grid grid-cols-2 gap-8 lg:col-span-5">
+          <FooterColumn title={t('backend')}>
+            <ul className="space-y-2.5">
+              {FOOTER_BACKEND_STACK.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+          </FooterColumn>
+          <FooterColumn title={t('frontend')}>
+            <ul className="space-y-2.5">
+              {FOOTER_FRONTEND_STACK.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+          </FooterColumn>
         </div>
-        <div className="flex justify-center">Connect to me</div>
-        <div className="w-full inline-flex justify-center">
-          <FieldSocialNetwork url="https://www.facebook.com/pdcthanh112/" image={FacebookIcon} alt="Facebook" />
-          <FieldSocialNetwork url="https://www.linkedin.com/in/pdcthanh112dev/" image={LinkedInIcon} alt="LinkedIn" />
-          <FieldSocialNetwork url="https://www.linkedin.com/in/pdcthanh112dev/" image={TwitterIcon} alt="Twitter" />
-          <FieldSocialNetwork url="https://www.linkedin.com/in/pdcthanh112dev/" image={InstagramIcon} alt="Instagram" />
-          <FieldSocialNetwork url="https://www.linkedin.com/in/pdcthanh112dev/" image={YoutubeIcon} alt="Youtube" />
-          <FieldSocialNetwork url="https://www.linkedin.com/in/pdcthanh112dev/" image={GitHubIcon} alt="GitHub" />
+
+        <div className="lg:col-span-3">
+          <FooterColumn title={t('contact')}>
+            <ul className="space-y-3">
+              <ContactItem icon={MapPin}>{FOOTER_CONTACT.address}</ContactItem>
+              <ContactItem icon={Phone} href={FOOTER_CONTACT.phoneHref}>
+                {FOOTER_CONTACT.phone}
+              </ContactItem>
+              <ContactItem icon={Globe} href={FOOTER_CONTACT.websiteHref}>
+                {FOOTER_CONTACT.website}
+              </ContactItem>
+              <ContactItem icon={Mail} href={`mailto:${FOOTER_CONTACT.email}`}>
+                {FOOTER_CONTACT.email}
+              </ContactItem>
+            </ul>
+          </FooterColumn>
         </div>
-        <div className="flex justify-center">&copy;{currentYear} by pdcthanh</div>
       </div>
-      <div className="col-span-6 md:col-span-2">
-        <ul className="text-[#626d79]">
-          <li>Java Spring framework</li>
-          <li>NodeJS Express</li>
-          <li>Python Django</li>
-          <li>PostgreSQL</li>
-          <li>MySQL</li>
-          <li>MongoDB</li>
-          <li>Redis</li>
-          <li>Elasticsearch</li>
-        </ul>
-      </div>
-      <div className="col-span-6 md:col-span-2">
-        <ul className="text-[#626d79]">
-          <li>React</li>
-          <li>NextJS</li>
-          <li>Angular</li>
-          <li>Flutter</li>
-          <li>React Native</li>
-          <li>AWS</li>
-          <li>Firebase</li>
-        </ul>
-      </div>
-      <div className="col-span-12 md:col-span-3">
-        <FieldInfomation image={LocationIcon} title="Silicon Valley, San Francisco, California, US" />
-        <FieldInfomation image={PhoneIcon} title="(+84) 382-722-849" />
-        <FieldInfomation image={WebsiteIcon} title="congthanhapp.com" />
-        <FieldInfomation image={EmailIcon} title="pdcthanh112.dev@gmail.com" />
+
+      <div className="border-t">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-5 text-xs sm:flex-row sm:items-center sm:justify-between">
+          <p>{t('copyright', { year: currentYear })}</p>
+          <p>{t('made_by')}</p>
+        </div>
       </div>
     </footer>
   );
-};
-
-export default AppFooter;
+}

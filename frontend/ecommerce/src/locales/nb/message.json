@@ -71,7 +71,9 @@
     "go_to_slide": "Gå til lysbilde {index}",
     "wishlist": "Ønskeliste",
     "cancel": "Avbryt",
-    "confirm": "Bekreft"
+    "confirm": "Bekreft",
+    "pause_slideshow": "Sett lysbildefremvisning på pause",
+    "play_slideshow": "Spill av lysbildefremvisning"
   },
   "manage": {
     "profile": "Profil",
@@ -101,7 +103,7 @@
     "watchlist": "Overvåkningsliste",
     "account_and_info": "Konto og info",
     "categories": "Kategorier",
-    "login_or_register": "{login} eller {register}",
+    "login_or_register": "<login></login> eller <register></register>",
     "account_menu": "Kontomeny",
     "main_navigation": "Hovednavigasjon"
   },
@@ -331,8 +333,6 @@
   "search": {
     "placeholder": "Søk etter produkter...",
     "label": "Søk etter produkter",
-    "all_categories": "Alle kategorier",
-    "category": "Søkekategori",
     "trending": "Populære søk",
     "recent": "Nylige søk",
     "no_suggestion": "Fant ingen forslag for «{term}»",
@@ -363,7 +363,8 @@
     "actions": "Varselhandlinger"
   },
   "home": {
-    "recent_products": "Produkter for deg"
+    "recent_products": "Produkter for deg",
+    "popular_categories": "Populære kategorier"
   },
   "order": {
     "my_orders": "Mine bestillinger",
@@ -429,5 +430,14 @@
     "tool_cart": "Oppdaterer handlekurven din...",
     "tool_orders": "Sjekker bestillingene dine...",
     "disclaimer": "AI-assistenten kan gjøre feil. Sjekk priser og lagerstatus på produktsiden."
+  },
+  "footer": {
+    "about": "CongThanhApp er Cong Thanhs personlige prosjekt: nettbutikk, offisiell nettside, ansattadministrasjon og adminside. Detaljer på <github>GitHub</github>.",
+    "connect": "Følg meg",
+    "backend": "Backend",
+    "frontend": "Frontend og sky",
+    "contact": "Kontakt",
+    "copyright": "© {year} CongThanhApp. Med enerett.",
+    "made_by": "Designet og utviklet av pdcthanh"
   }
 }

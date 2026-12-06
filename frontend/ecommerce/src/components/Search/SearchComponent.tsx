@@ -1,22 +1,29 @@
 'use client';
 
-import { getAllCategoryJson } from '@/api/categoryApi';
-import { addSearchHistoryItem, getSearchHistory, getSearchRecommend, removeSearchHistoryItem } from '@/api/searchApi';
+import { addSearchHistoryItem, getSearchHistory, getSearchRecommend, getTrendingSearches, removeSearchHistoryItem } from '@/api/searchApi';
 import { Input } from '@/components/ui';
 import useDebounce from '@/hooks/useDebounce';
 import { useRouter } from '@/i18n/routing';
 import { cn } from '@/lib/utils';
+import { SEARCH_TRENDING_LIMIT } from '@/utils/constants/limits';
 import { PATH } from '@/utils/constants/path';
-import { CATEGORY_KEY, SEARCH_KEY } from '@/utils/constants/queryKey';
+import { SEARCH_KEY } from '@/utils/constants/queryKey';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Clock, Loader2, Search, TrendingUp, X } from 'lucide-react';
+import { ArrowRight, Clock, Loader2, Search, TrendingUp, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
 import React, { useEffect, useId, useRef, useState } from 'react';
 
-const searchTrending = ['lajlfjasl ajfls alsjfl', 'asjljas asjlsf', 'aloijasdl aljlfdjl akjflda sdjdis', 'ljlkjajldsjfjdslj'];
+/** Từ khoá thịnh hành đổi chậm nên giữ 5 phút, không gọi lại mỗi lần mở khung tìm. */
+const TRENDING_STALE_MS = 5 * 60 * 1000;
 
-export default function SearchComponent({ className }: { className?: string }) {
+interface SearchComponentProps {
+  className?: string;
+  variant?: 'header' | 'hero';
+}
+
+export default function SearchComponent({ className, variant = 'header' }: SearchComponentProps) {
+  const isHero = variant === 'hero';
   const t = useTranslations('search');
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -25,21 +32,22 @@ export default function SearchComponent({ className }: { className?: string }) {
 
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [category, setCategory] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const debounced = useDebounce(searchTerm, 300);
 
-  const { data: categories } = useQuery({
-    queryKey: [CATEGORY_KEY],
-    queryFn: async () => (await getAllCategoryJson()).data,
-  });
-
   const { data: history = [] } = useQuery({
     queryKey: [SEARCH_KEY, 'history'],
     queryFn: async () => (await getSearchHistory()).data,
     enabled: status === 'authenticated',
+  });
+
+  const { data: trending = [] } = useQuery({
+    queryKey: [SEARCH_KEY, 'trending'],
+    queryFn: () => getTrendingSearches(SEARCH_TRENDING_LIMIT),
+    staleTime: TRENDING_STALE_MS,
+    enabled: open,
   });
 
   const { data: recommend = [], isFetching } = useQuery({
@@ -86,7 +94,7 @@ export default function SearchComponent({ className }: { className?: string }) {
     if (status === 'authenticated') recordSearch(keyword);
     setSearchTerm(keyword);
     setOpen(false);
-    router.push({ pathname: PATH.PRODUCT_PATH_URL.PRODUCT, query: category ? { keyword, category } : { keyword } });
+    router.push({ pathname: PATH.PRODUCT_PATH_URL.PRODUCT, query: { keyword } });
   };
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
@@ -120,42 +128,32 @@ export default function SearchComponent({ className }: { className?: string }) {
 
   const optionId = (i: number) => `${listboxId}-opt-${i}`;
   const showSuggestions = open && searchTerm.trim().length > 0;
+  // Chưa gõ gì mà không có từ khoá thịnh hành lẫn lịch sử thì không mở khung rỗng.
+  const showIdlePanel = open && !showSuggestions && (trending.length > 0 || history.length > 0);
 
   return (
-    <div className={cn('flex items-center h-10 rounded-md grow relative', className)} ref={containerRef}>
-      <label className="sr-only" htmlFor={`${listboxId}-category`}>
-        {t('category')}
-      </label>
-      <select
-        id={`${listboxId}-category`}
-        value={category}
-        onChange={(e) => setCategory(e.target.value)}
-        className="hidden md:block bg-gray-300 h-10 max-w-36 rounded-s-md px-2 text-sm text-black"
-      >
-        <option value="">{t('all_categories')}</option>
-        {categories?.map((c) => (
-          <option key={c.id} value={c.slug}>
-            {c.name}
-          </option>
-        ))}
-      </select>
-      <div className="relative w-full h-full bg-white rounded-s-md md:rounded-none">
+    <div
+      className={cn('relative flex grow items-center border bg-background', isHero ? 'h-14 rounded-xl p-1.5 shadow-sm' : 'h-10 rounded-full bg-muted/60', className)}
+      ref={containerRef}
+    >
+      <div className="relative h-full w-full">
+        <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         {completion && (
-          <div className="absolute inset-0 ps-4 pointer-events-none flex items-center text-sm" aria-hidden>
+          <div className="absolute inset-0 ps-9 pointer-events-none flex items-center text-sm" aria-hidden>
             <span className="invisible whitespace-pre">{searchTerm}</span>
-            <span className="text-gray-400 bg-gray-100 px-0.5 rounded">{completion}</span>
+            <span className="text-muted-foreground bg-muted px-0.5 rounded">{completion}</span>
           </div>
         )}
         <Input
           ref={inputRef}
           role="combobox"
           aria-label={t('label')}
-          aria-expanded={showSuggestions || (open && !searchTerm)}
+          aria-expanded={showSuggestions || showIdlePanel}
           aria-controls={listboxId}
           aria-autocomplete="both"
           aria-activedescendant={selectedIndex >= 0 ? optionId(selectedIndex) : undefined}
           placeholder={t('placeholder')}
-          className="h-full w-full ps-4 pe-16 rounded-none text-black border-0"
+          className="h-full w-full rounded-none border-0 bg-transparent ps-9 pe-16 shadow-none focus-visible:ring-0 dark:bg-transparent"
           onFocus={() => setOpen(true)}
           value={searchTerm}
           onChange={(e) => {
@@ -165,7 +163,7 @@ export default function SearchComponent({ className }: { className?: string }) {
           onKeyDown={handleKeyDown}
         />
         <div className="absolute inset-y-0 end-0 pe-3 flex items-center gap-2">
-          {isFetching && <Loader2 className="h-5 w-5 text-blue-500 animate-spin" aria-hidden />}
+          {isFetching && <Loader2 className="h-5 w-5 text-primary animate-spin" aria-hidden />}
           {searchTerm && !isFetching && (
             <button
               type="button"
@@ -173,20 +171,36 @@ export default function SearchComponent({ className }: { className?: string }) {
                 setSearchTerm('');
                 inputRef.current?.focus();
               }}
-              className="p-1 hover:bg-gray-100 rounded-full"
+              className="p-1 hover:bg-muted rounded-full"
               aria-label={t('clear')}
             >
-              <X className="h-4 w-4 text-gray-400" aria-hidden />
+              <X className="h-4 w-4 text-muted-foreground" aria-hidden />
             </button>
           )}
         </div>
       </div>
-      <button type="button" onClick={() => handleSearch(searchTerm)} className="h-10 px-3 bg-yellow-400 hover:bg-yellow-500 rounded-e-md text-black" aria-label={t('submit')}>
-        <Search className="h-5 w-5" aria-hidden />
-      </button>
+      {isHero ? (
+        <button
+          type="button"
+          onClick={() => handleSearch(searchTerm)}
+          className="flex h-full shrink-0 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 sm:px-6"
+        >
+          <span className="hidden sm:inline">{t('submit')}</span>
+          <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => handleSearch(searchTerm)}
+          className="flex h-full shrink-0 items-center rounded-e-full px-4 text-muted-foreground hover:text-foreground"
+          aria-label={t('submit')}
+        >
+          <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
+        </button>
+      )}
 
-      {open && (
-        <div className="absolute top-full start-0 w-full mt-2 bg-white text-black rounded-lg shadow-lg border border-gray-200 z-50">
+      {(showSuggestions || showIdlePanel) && (
+        <div className="absolute top-full start-0 w-full mt-2 bg-popover text-popover-foreground rounded-lg shadow-lg border z-50">
           {showSuggestions ? (
             <>
               <ul id={listboxId} role="listbox" aria-label={t('label')} className="p-2 max-h-80 overflow-y-auto">
@@ -198,11 +212,11 @@ export default function SearchComponent({ className }: { className?: string }) {
                     aria-selected={selectedIndex === index}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => handleSearch(item)}
-                    className={cn('px-3 py-2 rounded cursor-pointer truncate hover:bg-gray-100', selectedIndex === index && 'bg-blue-50 text-blue-700')}
+                    className={cn('px-3 py-2 rounded cursor-pointer truncate hover:bg-muted', selectedIndex === index && 'bg-accent text-accent-foreground')}
                   >
                     {item.toLowerCase().startsWith(searchTerm.toLowerCase()) ? (
                       <>
-                        <span className="font-medium text-blue-600">{item.slice(0, searchTerm.length)}</span>
+                        <span className="font-medium text-primary">{item.slice(0, searchTerm.length)}</span>
                         {item.slice(searchTerm.length)}
                       </>
                     ) : (
@@ -211,39 +225,41 @@ export default function SearchComponent({ className }: { className?: string }) {
                   </li>
                 ))}
               </ul>
-              {!isFetching && recommend.length === 0 && <p className="p-6 text-center text-sm text-gray-500">{t('no_suggestion', { term: searchTerm })}</p>}
-              {recommend.length > 0 && <p className="px-4 py-2 bg-gray-50 text-xs text-gray-500 border-t border-gray-100">{t('keyboard_hint')}</p>}
+              {!isFetching && recommend.length === 0 && <p className="p-6 text-center text-sm text-muted-foreground">{t('no_suggestion', { term: searchTerm })}</p>}
+              {recommend.length > 0 && <p className="px-4 py-2 bg-muted text-xs text-muted-foreground border-t border-border">{t('keyboard_hint')}</p>}
             </>
           ) : (
             <div id={listboxId}>
-              <div className="p-4">
-                <h3 className="flex items-center gap-2 text-sm text-gray-500 mb-2">
-                  <TrendingUp className="w-4 h-4" aria-hidden />
-                  {t('trending')}
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {searchTrending.map((term) => (
-                    <button type="button" key={term} className="py-1 px-2 border border-gray-200 hover:bg-gray-100 rounded text-sm" onClick={() => handleSearch(term)}>
-                      # {term}
-                    </button>
-                  ))}
+              {trending.length > 0 && (
+                <div className="p-4">
+                  <h3 className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+                    <TrendingUp className="w-4 h-4" aria-hidden />
+                    {t('trending')}
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {trending.map((term) => (
+                      <button type="button" key={term} className="py-1 px-2 border border-border hover:bg-muted rounded text-sm" onClick={() => handleSearch(term)}>
+                        # {term}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
               {history.length > 0 && (
-                <div className="p-4 border-t border-gray-100">
-                  <h3 className="flex items-center gap-2 text-sm text-gray-500 mb-2">
+                <div className="p-4 border-t border-border first:border-t-0">
+                  <h3 className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
                     <Clock className="w-4 h-4" aria-hidden />
                     {t('recent')}
                   </h3>
                   <ul>
                     {history.map((entry) => (
-                      <li key={entry.keyword} className="flex items-center justify-between rounded hover:bg-gray-100">
+                      <li key={entry.keyword} className="flex items-center justify-between rounded hover:bg-muted">
                         <button type="button" className="flex-1 text-start py-2 px-2" onClick={() => handleSearch(entry.keyword)}>
                           {entry.keyword}
                         </button>
                         <button
                           type="button"
-                          className="p-2 text-gray-400 hover:text-gray-600"
+                          className="p-2 text-muted-foreground hover:text-muted-foreground"
                           aria-label={t('remove', { term: entry.keyword })}
                           onClick={() => removeSearch(entry.keyword)}
                         >

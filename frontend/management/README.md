@@ -4,14 +4,15 @@ Trang quản trị của CongThanh Shop, Angular 17 (standalone component, khôn
 Gồm ba nhóm màn hình:
 
 - Catalog: sản phẩm (tạo, sửa, mở/ngừng bán, xoá, gán tag, ảnh, biến thể), danh mục (cây, chuyển nhánh, bật/tắt), thương hiệu, tag,
-  và quản trị thông số sản phẩm (ADR 0033): thuộc tính, nhóm hiển thị, mẫu theo danh mục, thông số tự do.
+  và quản trị thông số sản phẩm (ADR 0033): thuộc tính, nhóm hiển thị, mẫu theo danh mục, thông số tự do; banner
+  trang chủ (ADR 0039).
 - Bán hàng: danh sách đơn (lọc theo trạng thái/khách), chi tiết đơn kèm thanh toán, huỷ đơn, tồn kho (nhập/trừ kho kèm
   lý do), mã khuyến mãi (danh sách, tạo, sửa, ngừng), trả hàng (duyệt, nhận hàng, hoàn tiền lại), tranh chấp thanh toán,
   duyệt/khoá gian hàng người bán, sổ cái (cân đối thử, bút toán, duyệt bút toán tay, đề nghị đảo).
 - Khách hàng: hàng chờ hỗ trợ (hội thoại), tìm khách theo email/tên (Keycloak qua backoffice-bff), giỏ hàng và đơn của
   khách, gửi thông báo riêng, kiểm duyệt đánh giá, thông báo hàng loạt (ADR 0034).
 
-Ảnh sản phẩm upload thẳng lên object storage bằng URL ký sẵn của media-service, nên bucket phải cho phép CORS từ origin
+Ảnh sản phẩm và banner upload thẳng lên object storage bằng URL ký sẵn của media-service, nên bucket phải cho phép CORS từ origin
 của backoffice. Tìm khách cần client Keycloak `backoffice-bff` (service account, quyền `view-users`, `query-users`).
 
 ## Chạy local
@@ -43,6 +44,6 @@ npx ng test --watch=false --browsers=ChromeHeadless
   GraphQL backoffice (`admin-graphql.service.ts`, gọi `/admin/graphql`), định dạng tiền/giờ.
 - `src/app/catalog`: gọi API product-service (`catalog-api.service.ts`) và các trang quản trị thông số.
 - Mỗi miền một thư mục (`products`, `categories`, `brands`, `tags`, `inventory`, `orders`, `promotions`, `returns`,
-  `disputes`, `suppliers`, `ledger`, `support`, `customers`, `reviews`, `notifications`). Đọc/ghi qua supergraph
+  `disputes`, `suppliers`, `ledger`, `banners`, `support`, `customers`, `reviews`, `notifications`). Đọc/ghi qua supergraph
   backoffice khi có, còn lại qua REST của service (product, media, order, payment, promotion, returns, dispute, supplier,
   ledger) dưới `/api/ecommerce`.

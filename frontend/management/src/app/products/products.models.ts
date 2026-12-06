@@ -77,17 +77,6 @@ export interface ProductImage {
   isDefault: boolean;
 }
 
-/** Ảnh sản phẩm phải là ảnh, tối đa 10 MB (luật PRODUCT_IMAGE của media-service). */
-export const IMAGE_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'] as const;
-export const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
-
-/** Kiểm file ảnh trước khi xin URL upload; trả null khi hợp lệ. */
-export function validateImageFile(file: { type: string; size: number }): string | null {
-  if (!(IMAGE_CONTENT_TYPES as readonly string[]).includes(file.type.toLowerCase())) return 'Chỉ nhận ảnh JPEG, PNG, WebP hoặc AVIF.';
-  if (file.size <= 0 || file.size > IMAGE_MAX_BYTES) return 'Ảnh phải nhỏ hơn 10 MB.';
-  return null;
-}
-
 export interface VariantOption {
   id: string;
   name: string;

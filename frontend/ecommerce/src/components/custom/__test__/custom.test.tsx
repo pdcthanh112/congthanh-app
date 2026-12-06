@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import BadgeCustom from '../BadgeCustom';
 import ButtonCustom from '../ButtonCustom';
 import InputCustom from '../InputCustom';
-import PaginationCustom from '../PaginationCustom';
+import PaginationCustom, { pageRange } from '../PaginationCustom';
 import SelectCustom from '../SelectCustom';
 import TextareaCustom from '../TextareaCustom';
 
@@ -65,6 +65,13 @@ describe('ô nhập custom', () => {
     fireEvent.change(screen.getByLabelText('Sort'), { target: { value: 'B' } });
 
     expect(onValueChange).toHaveBeenCalledWith('B');
+  });
+});
+
+describe('pageRange', () => {
+  it('rút gọn bằng dấu …', () => {
+    expect(pageRange(5, 10)).toEqual([1, '…', 4, 5, 6, '…', 10]);
+    expect(pageRange(1, 3)).toEqual([1, 2, 3]);
   });
 });
 

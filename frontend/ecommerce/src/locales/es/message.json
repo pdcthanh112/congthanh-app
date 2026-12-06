@@ -78,7 +78,9 @@
     "enter_your_field": "${label} Ingresa tu ${field}",
     "field_is_require": "${feild} es obligatorio",
     "cancel": "Cancelar",
-    "confirm": "Confirmar"
+    "confirm": "Confirmar",
+    "pause_slideshow": "Pausar presentación",
+    "play_slideshow": "Reanudar presentación"
   },
   "manage": {
     "profile": "Perfil",
@@ -108,7 +110,7 @@
     "watchlist": "Lista de seguimiento",
     "account_and_info": "Cuenta e información",
     "categories": "Categorías",
-    "login_or_register": "{login} o {register}",
+    "login_or_register": "<login></login> o <register></register>",
     "account_menu": "Menú de la cuenta",
     "main_navigation": "Navegación principal"
   },
@@ -338,8 +340,6 @@
   "search": {
     "placeholder": "Buscar productos...",
     "label": "Buscar productos",
-    "all_categories": "Todas las categorías",
-    "category": "Categoría de búsqueda",
     "trending": "Búsquedas populares",
     "recent": "Búsquedas recientes",
     "no_suggestion": "No hay sugerencias para \"{term}\"",
@@ -370,7 +370,8 @@
     "actions": "Acciones de la notificación"
   },
   "home": {
-    "recent_products": "Productos para ti"
+    "recent_products": "Productos para ti",
+    "popular_categories": "Categorías populares"
   },
   "order": {
     "my_orders": "Mis pedidos",
@@ -461,5 +462,14 @@
     "at_least_1_uppercase_letter": "al menos 1 letra mayúscula",
     "at_least_1_numberic_character": "al menos 1 caracter numérico",
     "at_least_1_special_character": "al menos 1 caracter especial"
+  },
+  "footer": {
+    "about": "CongThanhApp es el proyecto personal de Cong Thanh: tienda online, web oficial, gestión de empleados y panel de administración. Más detalles en <github>GitHub</github>.",
+    "connect": "Conecta conmigo",
+    "backend": "Backend",
+    "frontend": "Frontend y Cloud",
+    "contact": "Contacto",
+    "copyright": "© {year} CongThanhApp. Todos los derechos reservados.",
+    "made_by": "Diseñado y desarrollado por pdcthanh"
   }
 }

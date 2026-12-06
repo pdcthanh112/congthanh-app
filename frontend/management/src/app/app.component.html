@@ -1,24 +1,61 @@
-<header class="topbar">
-  <strong>CongThanh Backoffice</strong>
-  <span class="grow"></span>
-  @if (auth.username(); as name) {
-    <span>{{ name }}</span>
-  }
-  <button type="button" class="secondary" (click)="auth.logout()">Đăng xuất</button>
-</header>
-<main class="page">
-  @if (auth.isAdmin()) {
-    @for (group of navGroups; track group.label) {
-      <nav class="tabs" [attr.aria-label]="group.label">
-        <strong class="tabs-label">{{ group.label }}</strong>
-        @for (item of group.items; track item.path) {
-          <a [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
+@if (auth.isAdmin()) {
+  <div class="shell" [class.menu-open]="menuOpen()">
+    <aside class="sidebar" id="admin-sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">CT</span>
+        <strong>CongThanh Backoffice</strong>
+      </div>
+      <nav class="nav" aria-label="Menu quản trị">
+        @for (group of navGroups; track group.label) {
+          <p class="nav-label">{{ group.label }}</p>
+          <ul>
+            @for (item of group.items; track item.path) {
+              <li>
+                <a [routerLink]="item.path" routerLinkActive="active" (click)="menuOpen.set(false)">{{ item.label }}</a>
+              </li>
+            }
+          </ul>
         }
       </nav>
-    }
-  }
+    </aside>
+    <button type="button" class="backdrop" aria-label="Đóng menu" (click)="menuOpen.set(false)"></button>
+
+    <div class="content">
+      <header class="topbar">
+        <button
+          type="button"
+          class="menu-toggle secondary"
+          aria-controls="admin-sidebar"
+          [attr.aria-expanded]="menuOpen()"
+          (click)="menuOpen.set(!menuOpen())"
+        >
+          Menu
+        </button>
+        <span class="grow"></span>
+        @if (auth.username(); as name) {
+          <span class="user">{{ name }}</span>
+        }
+        <button type="button" class="secondary" (click)="auth.logout()">Đăng xuất</button>
+      </header>
+      <main class="page">
+        <ng-container [ngTemplateOutlet]="body" />
+      </main>
+    </div>
+  </div>
+} @else {
+  <header class="topbar plain">
+    <strong>CongThanh Backoffice</strong>
+    <span class="grow"></span>
+    <button type="button" class="secondary" (click)="auth.logout()">Đăng xuất</button>
+  </header>
+  <main class="page">
+    <ng-container [ngTemplateOutlet]="body" />
+  </main>
+}
+
+<ng-template #body>
   @if (notices.notice(); as n) {
     <p class="notice" [class.error]="n.kind === 'error'" role="status">{{ n.text }}</p>
   }
   <router-outlet />
-</main>
+</ng-template>

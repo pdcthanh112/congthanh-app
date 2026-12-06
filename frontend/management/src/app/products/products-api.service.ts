@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, from, map, switchMap } from 'rxjs';
+import { Observable, map, switchMap } from 'rxjs';
 import { AdminGraphqlService } from '../core/admin-graphql.service';
 import { APP_CONFIG } from '../core/config';
+import { MediaUploadService } from '../core/media-upload.service';
 import {
   AdjustmentKind,
   ProductDetail,
@@ -19,18 +20,6 @@ import {
 
 interface Envelope<T> {
   data: T;
-}
-
-/** Vé upload của media-service: PUT file thẳng lên object storage bằng URL ký sẵn kèm header bắt buộc. */
-interface UploadTicket {
-  media: { id: string };
-  uploadUrl: string;
-  headers: Record<string, string> | null;
-}
-
-interface Media {
-  id: string;
-  url: string;
 }
 
 const LIST = `query AdminProducts($categoryId: ID, $page: Int!, $limit: Int!) {
@@ -53,6 +42,7 @@ const ADJUST = `mutation AdjustInventory($input: AdjustInventoryInput!) {
 export class ProductsApiService {
   private readonly http = inject(HttpClient);
   private readonly gql = inject(AdminGraphqlService);
+  private readonly media = inject(MediaUploadService);
   private readonly base = `${APP_CONFIG.apiBase}/products`;
 
   list(categoryId: string | null, page: number, limit: number): Observable<ProductListPage> {
@@ -107,33 +97,20 @@ export class ProductsApiService {
     return this.gql.request(SET_TAGS, { productId, tagIds });
   }
 
-  /**
-   * Upload một ảnh rồi gắn vào sản phẩm: xin URL ký sẵn (media-service), PUT file lên object storage bằng `fetch` (không
-   * gắn Bearer token vì đó là host khác), báo hoàn tất để lấy URL công khai, rồi tạo ProductImage với id = media id.
-   */
+  /** Upload một ảnh qua media-service rồi gắn vào sản phẩm (ProductImage có id = media id, imagePath = URL công khai). */
   uploadImage(productId: string, file: File, displayOrder: number, isDefault: boolean): Observable<ProductImage> {
-    const media = `${APP_CONFIG.apiBase}/media`;
-    return this.http
-      .post<Envelope<UploadTicket>>(`${media}/uploads`, {
-        purpose: 'PRODUCT_IMAGE',
-        fileName: file.name,
-        contentType: file.type,
-        sizeBytes: file.size,
-      })
-      .pipe(
-        switchMap((r) => from(putObject(r.data, file)).pipe(map(() => r.data.media.id))),
-        switchMap((id) => this.http.post<Envelope<Media>>(`${media}/${encodeURIComponent(id)}/complete`, {})),
-        switchMap((r) =>
-          this.http.post<Envelope<ProductImage>>(`${APP_CONFIG.apiBase}/product-image/create`, {
-            id: r.data.id,
-            product: productId,
-            imagePath: r.data.url,
-            displayOrder,
-            isDefault,
-          })
-        ),
-        map((r) => r.data)
-      );
+    return this.media.upload('PRODUCT_IMAGE', file).pipe(
+      switchMap((media) =>
+        this.http.post<Envelope<ProductImage>>(`${APP_CONFIG.apiBase}/product-image/create`, {
+          id: media.id,
+          product: productId,
+          imagePath: media.url,
+          displayOrder,
+          isDefault,
+        })
+      ),
+      map((r) => r.data)
+    );
   }
 
   removeImage(productId: string, imageId: string): Observable<void> {
@@ -168,10 +145,4 @@ export class ProductsApiService {
       .request<{ adjustInventory: { stock: StockLevel | null } }>(ADJUST, { input: { productId, change, kind, reason } })
       .pipe(map((r) => r.adjustInventory.stock));
   }
-}
-
-/** PUT file lên URL ký sẵn; lỗi HTTP đổi thành Error để observer chung báo lỗi. */
-async function putObject(ticket: UploadTicket, file: File): Promise<void> {
-  const res = await fetch(ticket.uploadUrl, { method: 'PUT', headers: { ...(ticket.headers ?? {}), 'Content-Type': file.type }, body: file });
-  if (!res.ok) throw new Error(`upload failed with status ${res.status}`);
 }

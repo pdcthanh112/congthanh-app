@@ -111,6 +111,11 @@ export const routes: Routes = [
         loadComponent: () => import('./notifications/broadcasts-page.component').then((m) => m.BroadcastsPageComponent),
       },
       {
+        path: 'banners',
+        title: 'Banner',
+        loadComponent: () => import('./banners/banners-page.component').then((m) => m.BannersPageComponent),
+      },
+      {
         path: 'suppliers',
         title: 'Gian hàng',
         loadComponent: () => import('./suppliers/suppliers-page.component').then((m) => m.SuppliersPageComponent),

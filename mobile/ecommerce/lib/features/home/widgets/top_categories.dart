@@ -1,54 +1,48 @@
-import 'package:mobile/constants/global_variables.dart';
-import 'package:mobile/features/home/screens/category_deals_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../common/widgets/app_image.dart';
+import '../../../constants/theme.dart';
+import '../../../models/catalog.dart';
+import '../screens/category_deals_screen.dart';
+
+const _tileSize = 64.0;
+
+/// Danh mục gốc dạng ô tròn cuộn ngang.
 class TopCategories extends StatelessWidget {
-  const TopCategories({Key? key}) : super(key: key);
+  const TopCategories({super.key, required this.categories});
 
-  void navigateToCategoryPage(BuildContext context, String category) {
-    Navigator.pushNamed(context, CategoryDealsScreen.routeName, arguments: category);
-  }
+  final List<CategoryRef> categories;
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 60,
-      child: ListView.builder(
-        itemCount: GlobalVariables.categoryImages.length,
-        scrollDirection: Axis.horizontal,
-        itemExtent: 75,
-        itemBuilder: (context, index) {
-          return GestureDetector(
-            onTap: () => navigateToCategoryPage(
-              context,
-              GlobalVariables.categoryImages[index]['title']!,
-            ),
+  Widget build(BuildContext context) => SizedBox(
+    height: _tileSize + 48,
+    child: ListView.separated(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: Spacing.lg),
+      itemCount: categories.length,
+      separatorBuilder: (_, _) => const SizedBox(width: Spacing.md),
+      itemBuilder: (context, i) {
+        final category = categories[i];
+        return InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.medium),
+          onTap: () => Navigator.pushNamed(context, CategoryDealsScreen.routeName, arguments: category.id),
+          child: SizedBox(
+            width: _tileSize + Spacing.lg,
             child: Column(
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(50),
-                    child: Image.asset(
-                      GlobalVariables.categoryImages[index]['image']!,
-                      fit: BoxFit.cover,
-                      height: 40,
-                      width: 40,
-                    ),
+                ClipOval(
+                  child: SizedBox.square(
+                    dimension: _tileSize,
+                    child: AppImage(url: category.image),
                   ),
                 ),
-                Text(
-                  GlobalVariables.categoryImages[index]['title']!,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
+                const SizedBox(height: Spacing.xs),
+                Text(category.name, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis),
               ],
             ),
-          );
-        },
-      ),
-    );
-  }
+          ),
+        );
+      },
+    ),
+  );
 }

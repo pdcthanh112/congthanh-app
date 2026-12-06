@@ -91,4 +91,18 @@ describe.skipIf(!url)('customer-service + Postgres', () => {
     expect(recent).toHaveLength(30);
     expect(recent[0]?.keyword).toBe('kw 0');
   });
+
+  it('từ khoá thịnh hành: đếm số khách không phân biệt hoa thường, bỏ từ khoá chỉ một khách tìm', async () => {
+    await service.recordSearch('t1', 'Áo khoác');
+    await service.recordSearch('t1', 'áo khoác');
+    await service.recordSearch('t2', 'áo khoác');
+    await service.recordSearch('t3', 'ÁO KHOÁC');
+    await service.recordSearch('t2', 'giày chạy');
+    await service.recordSearch('t3', 'giày chạy');
+    await service.recordSearch('t1', 'chỉ một người');
+
+    const trending = await service.trendingSearches(10);
+
+    expect(trending.map((k) => k.toLowerCase())).toEqual(['áo khoác', 'giày chạy']);
+  });
 });

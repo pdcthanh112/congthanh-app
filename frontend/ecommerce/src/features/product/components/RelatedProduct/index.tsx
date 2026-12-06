@@ -21,7 +21,7 @@ export default function RelatedProduct({ productId }: { productId: string }) {
 
   return (
     <section className="w-full max-w-6xl mx-auto px-4 my-3">
-      <div className="bg-white p-5">
+      <div className="bg-card p-5">
         <h2 className="bg-yellow-100 px-2 py-1 rounded-sm uppercase mb-4">{t('product.related_products')}</h2>
         <ShowListProduct loading={isPending} skeletonCount={5} listProduct={data?.map((r) => toProduct(r.product))} />
       </div>

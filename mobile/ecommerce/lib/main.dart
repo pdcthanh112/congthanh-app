@@ -1,61 +1,81 @@
-import 'package:mobile/common/widgets/bottom_bar.dart';
-import 'package:mobile/constants/global_variables.dart';
-import 'package:mobile/features/admin/screens/admin_screen.dart';
-import 'package:mobile/features/auth/screens/auth_screen.dart';
-import 'package:mobile/features/auth/services/auth_service.dart';
-import 'package:mobile/providers/user_provider.dart';
-import 'package:mobile/router.dart';
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-void main() {
-  runApp(MultiProvider(providers: [
-    ChangeNotifierProvider(
-      create: (context) => UserProvider(),
+import 'common/widgets/bottom_bar.dart';
+import 'config/env.dart';
+import 'constants/theme.dart';
+import 'features/address/services/address_services.dart';
+import 'features/auth/auth_provider.dart';
+import 'features/auth/keycloak.dart';
+import 'features/auth/token_store.dart';
+import 'features/cart/services/cart_services.dart';
+import 'features/catalog/services/catalog_service.dart';
+import 'features/checkout/services/checkout_service.dart';
+import 'features/order_details/services/order_services.dart';
+import 'features/wishlist/services/wishlist_service.dart';
+import 'graphql/client.dart';
+import 'l10n/generated/app_localizations.dart';
+import 'providers/cart_provider.dart';
+import 'router.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  Env.validate();
+
+  final auth = AuthProvider(keycloak: KeycloakAuth(), store: TokenStore());
+  final client = GraphQLClient(auth: auth);
+  final cart = CartProvider(CartService(client));
+  auth.onSessionChanged = () {
+    if (auth.isSignedIn) {
+      unawaited(cart.refresh());
+    } else {
+      cart.clear();
+    }
+  };
+
+  await auth.restore();
+  if (auth.isSignedIn) unawaited(cart.refresh());
+
+  runApp(
+    MultiProvider(
+      providers: [
+        Provider.value(value: client),
+        Provider(create: (_) => CatalogService(client)),
+        Provider(create: (_) => WishlistService(client)),
+        Provider(create: (_) => AddressService(client)),
+        Provider(create: (_) => OrderService(client)),
+        Provider(create: (_) => CheckoutService(client)),
+        ChangeNotifierProvider.value(value: auth),
+        ChangeNotifierProvider.value(value: cart),
+        ChangeNotifierProvider(create: (_) => TabSelection()),
+      ],
+      child: const StorefrontApp(),
     ),
-  ], child: const MyApp()));
+  );
 }
 
-class MyApp extends StatefulWidget {
-  const MyApp({Key? key}) : super(key: key);
+class StorefrontApp extends StatelessWidget {
+  const StorefrontApp({super.key});
 
   @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  final AuthService authService = AuthService();
-
-  @override
-  void initState() {
-    super.initState();
-    authService.getUserData(context);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'CongThanh Ecommerce',
-      theme: ThemeData(
-        scaffoldBackgroundColor: GlobalVariables.backgroundColor,
-        colorScheme: const ColorScheme.light(
-          primary: GlobalVariables.secondaryColor,
-        ),
-        appBarTheme: const AppBarTheme(
-          elevation: 0,
-          iconTheme: IconThemeData(
-            color: Colors.black,
-          ),
-        ),
-        useMaterial3: true, // can remove this line
-      ),
-      onGenerateRoute: (settings) => generateRoute(settings),
-      home: Provider.of<UserProvider>(context).user.token.isNotEmpty
-          ? Provider.of<UserProvider>(context).user.type == 'user'
-              ? const BottomBar()
-              : const AdminScreen()
-          : const AuthScreen(),
-    );
-  }
+  Widget build(BuildContext context) => MaterialApp(
+    debugShowCheckedModeBanner: false,
+    onGenerateTitle: (context) => AppLocalizations.of(context).appName,
+    theme: buildTheme(Brightness.light),
+    darkTheme: buildTheme(Brightness.dark),
+    localizationsDelegates: const [
+      AppLocalizations.delegate,
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    supportedLocales: AppLocalizations.supportedLocales,
+    initialRoute: BottomBar.routeName,
+    onGenerateRoute: generateRoute,
+  );
 }

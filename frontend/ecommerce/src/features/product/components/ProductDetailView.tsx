@@ -1,19 +1,17 @@
-import React from 'react';
-import { getTranslations } from 'next-intl/server';
 import BreadcrumbComponent from '@/components/Breadcrumb';
 import type { ProductDetail as ProductDetailData } from '@/graphql/types';
 import { Breadcrumb } from '@/models/types';
+import { getTranslations } from 'next-intl/server';
+import React from 'react';
 import ProductDetail from './product-detail';
 import ReviewProduct from './product-detail/ReviewProduct';
 import RelatedProduct from './RelatedProduct';
 
 interface ProductDetailViewProps {
   product: ProductDetailData;
-  /** Id biến thể chọn sẵn (từ query `pvid`), null khi không có. */
   pvid: string | null;
 }
 
-/** Trang chi tiết sản phẩm (Server Component): ghép breadcrumb, khối mua hàng, đánh giá và sản phẩm liên quan. */
 export default async function ProductDetailView({ product, pvid }: ProductDetailViewProps) {
   const t = await getTranslations();
 
@@ -28,7 +26,7 @@ export default async function ProductDetailView({ product, pvid }: ProductDetail
       <BreadcrumbComponent items={crumb} />
       <ProductDetail product={product} pvid={pvid} />
       <section className="w-full max-w-6xl mx-auto px-4 my-3">
-        <div className="bg-white p-5">
+        <div className="bg-card p-5">
           <h2 className="bg-yellow-100 px-2 py-1 rounded-sm uppercase">{t('product.product_review')}</h2>
           <ReviewProduct productId={product.id} ratingSummary={product.ratingSummary} />
         </div>
