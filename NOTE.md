@@ -28,13 +28,13 @@ File ghi chú cá nhân để bật lại project trên máy local. Mọi lệnh
    docker stop congthanhapp-{fraud,ledger,loyalty,dispute,moderation,supplier,privacy,webhook,stored-value,subscription,returns}-service-1 congthanhapp-otel-collector-1
    ```
 
-4. Storefront, tab terminal riêng, để mở: <http://localhost:3000>
+4. Storefront, tab terminal riêng, để mở: [http://localhost:3000](http://localhost:3000)
 
    ```bash
    cd frontend/ecommerce && npm run dev
    ```
 
-5. Admin, tab terminal riêng, để mở: <http://localhost:3001>
+5. Admin, tab terminal riêng, để mở: [http://localhost:3001](http://localhost:3001)
 
    ```bash
    cd frontend/management && npm start
@@ -43,7 +43,7 @@ File ghi chú cá nhân để bật lại project trên máy local. Mọi lệnh
 6. Tài khoản (Keycloak realm `ecommerce`, seed trong `backend/app/ecommerce/platform/identity/keycloak/realms/ecommerce-realm.json`):
    - Admin: `admin@congthanh.vn` / `admin` (lần đầu bắt đổi mật khẩu).
    - Khách: `customer@congthanh.vn` (mật khẩu ở cùng file).
-   - Keycloak console: <http://localhost:8180> (admin/admin).
+   - Keycloak console: [http://localhost:8180](http://localhost:8180) (admin/admin).
 
 Kiểm tra container nào đang tắt:
 
@@ -70,6 +70,7 @@ Desktop, mở lại rồi làm lại.
 3. Tạo file môi trường:
    - Backend: `cd backend/app/ecommerce && cp .env.example .env` (Makefile tự làm nếu chưa có).
    - Storefront: `frontend/ecommerce/.env.local` theo `.env.example` (đã có trên máy này).
+
 4. Cài dependency frontend:
 
    ```bash
@@ -86,18 +87,18 @@ Desktop, mở lại rồi làm lại.
 
 Một Postgres, mỗi service một schema. Bật theo profile của `deploy/local/docker-compose.yaml`:
 
-| Profile | Gồm | Cổng chính |
-|---|---|---|
-| (luôn bật) | postgres, redis, kafka, schema-registry, kafka connect + Debezium, keycloak, apisix (gateway), api-docs, unleash, openfga, inventory, cart, otel-collector | 5432, 6379, 29092, 8180, 9080, 8099, 4242, 8089 |
-| `apps-go` | tax, shipping, webhook, privacy, pricing, search (+ elasticsearch), media, image (Rust), minio | 9200, 9000/9001 |
-| `apps-java` | product, order, payment, promotion, ledger, returns, stored-value, dispute, loyalty, subscription, checkout, mongo | 5006 đến 5038 |
-| `apps-node` | catalog, customer, review, notification, message, storefront-bff, backoffice-bff, 2 GraphQL router, mailpit | 4000, 4001, 8025 (mail) |
-| `apps-python` | translate, chatbot, commerce-mcp, supplier (Django), reconciliation, moderation, fraud, recommendation | 5017 đến 5039 |
-| `workflow` | temporal (saga checkout), temporal-ui | 7233, 8233 |
-| `streaming` | Flink jobmanager/taskmanager | 8091 |
-| `analytics` | clickhouse, scylla | 8123, 9042 |
-| `observability` | prometheus, tempo, loki, pyroscope, grafana | 9090, 4040, **3000** |
-| `ollama` | LLM local cho chatbot | 11434 |
+| Profile         | Gồm                                                                                                                                                        | Cổng chính                                      |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| (luôn bật)      | postgres, redis, kafka, schema-registry, kafka connect + Debezium, keycloak, apisix (gateway), api-docs, unleash, openfga, inventory, cart, otel-collector | 5432, 6379, 29092, 8180, 9080, 8099, 4242, 8089 |
+| `apps-go`       | tax, shipping, webhook, privacy, pricing, search (+ elasticsearch), media, image (Rust), minio                                                             | 9200, 9000/9001                                 |
+| `apps-java`     | product, order, payment, promotion, ledger, returns, stored-value, dispute, loyalty, subscription, checkout, mongo                                         | 5006 đến 5038                                   |
+| `apps-node`     | catalog, customer, review, notification, message, storefront-bff, backoffice-bff, 2 GraphQL router, mailpit                                                | 4000, 4001, 8025 (mail)                         |
+| `apps-python`   | translate, chatbot, commerce-mcp, supplier (Django), reconciliation, moderation, fraud, recommendation                                                     | 5017 đến 5039                                   |
+| `workflow`      | temporal (saga checkout), temporal-ui                                                                                                                      | 7233, 8233                                      |
+| `streaming`     | Flink jobmanager/taskmanager                                                                                                                               | 8091                                            |
+| `analytics`     | clickhouse, scylla                                                                                                                                         | 8123, 9042                                      |
+| `observability` | prometheus, tempo, loki, pyroscope, grafana                                                                                                                | 9090, 4040, **3000**                            |
+| `ollama`        | LLM local cho chatbot                                                                                                                                      | 11434                                           |
 
 Bật tất cả:
 
@@ -107,6 +108,7 @@ make up PROFILES="apps-go apps-java apps-node apps-python workflow streaming ana
 ```
 
 Lưu ý:
+
 - Grafana (`observability`) dùng cổng 3000, trùng storefront. Bật observability thì chạy storefront ở cổng khác:
   `npm run dev -- -p 3002` (khi đó đăng nhập báo sai redirect URI vì client `storefront-web` chỉ khai `localhost:3000`; thêm cổng mới vào Valid Redirect URIs trong Keycloak console).
 - Chỉ hạ tầng, không build service: `make infra`.
@@ -124,14 +126,14 @@ cd backend/app/ecommerce
 make lakehouse-up LAKEHOUSE_PROFILES="lakehouse airflow bi lineage ml catalog"
 ```
 
-| Profile | Gồm | Cổng |
-|---|---|---|
+| Profile     | Gồm                                                                                        | Cổng                    |
+| ----------- | ------------------------------------------------------------------------------------------ | ----------------------- |
 | `lakehouse` | MinIO, Polaris (Iceberg catalog), Spark Connect, lake-stream, Trino, clickstream-collector | 8181, 15002, 8088, 5029 |
-| `airflow` | Airflow điều phối | 8090 |
-| `bi` | Superset | 8092 |
-| `lineage` | Marquez + web | 5100, 3100 |
-| `ml` | Feast | 6566 |
-| `catalog` | OpenMetadata | 8585 |
+| `airflow`   | Airflow điều phối                                                                          | 8090                    |
+| `bi`        | Superset                                                                                   | 8092                    |
+| `lineage`   | Marquez + web                                                                              | 5100, 3100              |
+| `ml`        | Feast                                                                                      | 6566                    |
+| `catalog`   | OpenMetadata                                                                               | 8585                    |
 
 Lệnh hay dùng: `make lakehouse-batch` (dbt silver/gold một lần), `make lakehouse-cdc` (đăng ký lại connector),
 `make lakehouse-simulate SESSIONS=200` (clickstream giả), `make lakehouse-sql` (Trino CLI), `make lakehouse-stop`.
@@ -140,16 +142,16 @@ Lệnh hay dùng: `make lakehouse-batch` (dbt silver/gold một lần), `make la
 
 ## 3. Các frontend khác
 
-| Thư mục | Lệnh | Ghi chú |
-|---|---|---|
-| `frontend/ecommerce` | `npm run dev` | storefront, cổng 3000 |
-| `frontend/management` | `npm start` | admin Angular, cổng 3001, proxy `/api` `/graphql` sang APISIX 9080 |
-| `frontend/microfrontend/app-shell` | `npm install && npm run dev` | Next.js, mặc định cổng 3000 (trùng storefront, thêm `-- -p 3010`) |
-| `frontend/microfrontend/blog-app` | `npm install && npm run dev -- -p 3011` | Next.js |
-| `frontend/microfrontend/store-app` | `npm install && npm run dev` | Vite |
-| `desktop/staff` | `npm install && npm start` | Electron (POS nhân viên) |
-| `mobile/shipping` | `npm install && npm start` | Expo (React Native) |
-| `mobile/ecommerce` | `flutter pub get && flutter run` | Flutter |
+| Thư mục                            | Lệnh                                    | Ghi chú                                                            |
+| ---------------------------------- | --------------------------------------- | ------------------------------------------------------------------ |
+| `frontend/ecommerce`               | `npm run dev`                           | storefront, cổng 3000                                              |
+| `frontend/management`              | `npm start`                             | admin Angular, cổng 3001, proxy `/api` `/graphql` sang APISIX 9080 |
+| `frontend/microfrontend/app-shell` | `npm install && npm run dev`            | Next.js, mặc định cổng 3000 (trùng storefront, thêm `-- -p 3010`)  |
+| `frontend/microfrontend/blog-app`  | `npm install && npm run dev -- -p 3011` | Next.js                                                            |
+| `frontend/microfrontend/store-app` | `npm install && npm run dev`            | Vite                                                               |
+| `desktop/staff`                    | `npm install && npm start`              | Electron (POS nhân viên)                                           |
+| `mobile/shipping`                  | `npm install && npm start`              | Expo (React Native)                                                |
+| `mobile/ecommerce`                 | `flutter pub get && flutter run`        | Flutter                                                            |
 
 ---
 
@@ -157,19 +159,19 @@ Lệnh hay dùng: `make lakehouse-batch` (dbt silver/gold một lần), `make la
 
 Không có trong CI. Mỗi thư mục có cách chạy riêng, xem README của nó nếu có.
 
-| Thư mục | Cách chạy |
-|---|---|
-| `ai/chatbot` | Notebook `PreTrain.ipynb`, `LLM_LangChain`, `rag-langchain` (`pip install -r rag-langchain/requirments.txt`, chạy code trong `src`) |
-| `ai/face-recognition` | Thư viện deepface: `pip install -e .`, test bằng `make test` |
-| `ai/resume-screening` | `python Complete_Code.py` hoặc notebook `Resume_Screening.ipynb` |
+| Thư mục                                         | Cách chạy                                                                                                                                                                                                               |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ai/chatbot`                                    | Notebook `PreTrain.ipynb`, `LLM_LangChain`, `rag-langchain` (`pip install -r rag-langchain/requirments.txt`, chạy code trong `src`)                                                                                     |
+| `ai/face-recognition`                           | Thư viện deepface: `pip install -e .`, test bằng `make test`                                                                                                                                                            |
+| `ai/resume-screening`                           | `python Complete_Code.py` hoặc notebook `Resume_Screening.ipynb`                                                                                                                                                        |
 | `machine-learning/customer-purchase-prediction` | Có Makefile và nhiều docker-compose (kafka, cdc, data lake, dwh, model registry, grafana): `make up-network` rồi `make up-kafka`, `up-cdc`, `up-data-lake`, `up-dwh`, `up-orchestration`, `up-online-store` theo README |
-| `machine-learning/product-recommend` | `python ecommerce_product_recommendation.py` hoặc notebook |
-| `machine-learning/sales-forecast-prediction` | `python sales_forecasting_with_machine_learning.py` hoặc notebook |
-| `data-analysis/data-crawling` | Notebook `main.ipynb`, script `sync.py`, `id.py` |
-| `data-analysis/data-preprocessing` | Notebook `main.ipynb` |
-| `data-analysis/visualazation` | `docker-compose up --build` (README hướng dẫn deploy Heroku) |
-| `blockchain/loyalty-points` | Truffle: `truffle compile && truffle migrate` (cần Ganache) |
-| `blockchain/cryptocurrency-payment` | Chỉ có `contracts/`, biên dịch bằng Truffle/Hardhat |
+| `machine-learning/product-recommend`            | `python ecommerce_product_recommendation.py` hoặc notebook                                                                                                                                                              |
+| `machine-learning/sales-forecast-prediction`    | `python sales_forecasting_with_machine_learning.py` hoặc notebook                                                                                                                                                       |
+| `data-analysis/data-crawling`                   | Notebook `main.ipynb`, script `sync.py`, `id.py`                                                                                                                                                                        |
+| `data-analysis/data-preprocessing`              | Notebook `main.ipynb`                                                                                                                                                                                                   |
+| `data-analysis/visualazation`                   | `docker-compose up --build` (README hướng dẫn deploy Heroku)                                                                                                                                                            |
+| `blockchain/loyalty-points`                     | Truffle: `truffle compile && truffle migrate` (cần Ganache)                                                                                                                                                             |
+| `blockchain/cryptocurrency-payment`             | Chỉ có `contracts/`, biên dịch bằng Truffle/Hardhat                                                                                                                                                                     |
 
 `Dockerfile` và `docker-compose.yml` ở gốc repo là đồ cũ, không dùng.
 

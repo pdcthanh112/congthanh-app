@@ -1,118 +1,159 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:mobile/common/widgets/custom_textfield.dart';
+import 'package:mobile/constants/global_variables.dart';
+import 'package:mobile/constants/utils.dart';
+import 'package:mobile/features/address/services/address_services.dart';
+import 'package:mobile/providers/user_provider.dart';
+import 'package:pay/pay.dart';
 import 'package:provider/provider.dart';
 
-import '../../../common/widgets/async_view.dart';
-import '../../../common/widgets/state_views.dart';
-import '../../../l10n/generated/app_localizations.dart';
-import '../../../models/address.dart';
-import '../../../utils/errors.dart';
-import '../../../utils/labels.dart';
-import '../services/address_services.dart';
-import 'address_form_screen.dart';
-
-enum _AddressAction { setDefault, edit, delete }
-
-/// Sổ địa chỉ; ở chế độ [selecting] (từ trang đặt hàng) bấm một địa chỉ để trả về nơi gọi.
 class AddressScreen extends StatefulWidget {
-  const AddressScreen({super.key, this.selecting = false});
-
-  static const routeName = '/addresses';
-
-  final bool selecting;
+  static const String routeName = '/address';
+  final String totalAmount;
+  const AddressScreen({Key? key, required this.totalAmount}) : super(key: key);
 
   @override
   State<AddressScreen> createState() => _AddressScreenState();
 }
 
 class _AddressScreenState extends State<AddressScreen> {
-  /// Đổi key để AsyncView tải lại sau khi thêm/sửa/xoá.
-  int _version = 0;
+  final TextEditingController flatBuildingController = TextEditingController();
+  final TextEditingController areaController = TextEditingController();
+  final TextEditingController pincodeController = TextEditingController();
+  final TextEditingController cityController = TextEditingController();
+  final _addressFormKey = GlobalKey<FormState>();
 
-  void _reload() => setState(() => _version++);
+  String addressToBeUsed = '';
+  List<PaymentItem> paymentItems = [];
+  final AddressServices addressServices = AddressServices();
 
-  Future<void> _openForm([ShippingAddress? address]) async {
-    final saved = await Navigator.pushNamed<bool>(context, AddressFormScreen.routeName, arguments: address);
-    if (saved == true) _reload();
+  @override
+  void initState() {
+    super.initState();
+    paymentItems.add(
+      PaymentItem(amount: widget.totalAmount, label: 'Total Amount', status: PaymentItemStatus.final_price),
+    );
   }
 
-  Future<void> _handle(_AddressAction action, ShippingAddress address) async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final service = context.read<AddressService>();
-    try {
-      switch (action) {
-        case _AddressAction.edit:
-          await _openForm(address);
-          return;
-        case _AddressAction.setDefault:
-          await service.setDefault(address.id);
-        case _AddressAction.delete:
-          final confirmed = await showDialog<bool>(
-            context: context,
-            builder: (context) => AlertDialog(
-              content: Text(l10n.addressDeleteConfirm),
-              actions: [
-                TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-                FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.delete)),
-              ],
-            ),
-          );
-          if (confirmed != true) return;
-          await service.delete(address.id);
+  @override
+  void dispose() {
+    super.dispose();
+    flatBuildingController.dispose();
+    areaController.dispose();
+    pincodeController.dispose();
+    cityController.dispose();
+  }
+
+  void onApplePayResult(res) {
+    if (Provider.of<UserProvider>(context, listen: false).user.address.isEmpty) {
+      addressServices.saveUserAddress(context: context, address: addressToBeUsed);
+    }
+    addressServices.placeOrder(context: context, address: addressToBeUsed, totalSum: double.parse(widget.totalAmount));
+  }
+
+  void onGooglePayResult(res) {
+    if (Provider.of<UserProvider>(context, listen: false).user.address.isEmpty) {
+      addressServices.saveUserAddress(context: context, address: addressToBeUsed);
+    }
+    addressServices.placeOrder(context: context, address: addressToBeUsed, totalSum: double.parse(widget.totalAmount));
+  }
+
+  void payPressed(String addressFromProvider) {
+    addressToBeUsed = '';
+
+    final bool isForm =
+        flatBuildingController.text.isNotEmpty ||
+        areaController.text.isNotEmpty ||
+        pincodeController.text.isNotEmpty ||
+        cityController.text.isNotEmpty;
+
+    if (isForm) {
+      if (_addressFormKey.currentState!.validate()) {
+        addressToBeUsed =
+            '${flatBuildingController.text}, ${areaController.text}, ${cityController.text} - ${pincodeController.text}';
+      } else {
+        throw Exception('Please enter all the values!');
       }
-      _reload();
-    } on Object catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(errorMessage(e, l10n))));
+    } else if (addressFromProvider.isNotEmpty) {
+      addressToBeUsed = addressFromProvider;
+    } else {
+      showSnackBar(context, 'ERROR');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final address = context.watch<UserProvider>().user.address;
+
     return Scaffold(
-      appBar: AppBar(title: Text(widget.selecting ? l10n.shippingAddress : l10n.addressBook)),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _openForm,
-        icon: const Icon(Icons.add),
-        label: Text(l10n.addressAdd),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(60),
+        child: AppBar(
+          flexibleSpace: Container(decoration: const BoxDecoration(gradient: GlobalVariables.appBarGradient)),
+        ),
       ),
-      body: AsyncView<List<ShippingAddress>>(
-        key: ValueKey(_version),
-        load: context.read<AddressService>().myAddresses,
-        builder: (context, addresses, reload) => addresses.isEmpty
-            ? MessageView(icon: Icons.location_on_outlined, message: l10n.addressEmpty)
-            : RefreshIndicator(
-                onRefresh: reload,
-                child: ListView.separated(
-                  padding: const EdgeInsets.only(bottom: 96),
-                  itemCount: addresses.length,
-                  separatorBuilder: (_, _) => const Divider(),
-                  itemBuilder: (context, i) {
-                    final address = addresses[i];
-                    return ListTile(
-                      leading: const Icon(Icons.location_on_outlined),
-                      title: Text('${address.fullName} · ${address.phoneNumber}'),
-                      subtitle: Text(
-                        [
-                          l10n.addressLabel(address.label),
-                          if (address.isDefault) l10n.addressDefault,
-                          address.oneLine,
-                        ].join(' · '),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Column(
+            children: [
+              if (address.isNotEmpty)
+                Column(
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(border: Border.all(color: Colors.black12)),
+                      child: Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Text(address, style: const TextStyle(fontSize: 18)),
                       ),
-                      onTap: widget.selecting ? () => Navigator.pop(context, address) : () => _openForm(address),
-                      trailing: PopupMenuButton<_AddressAction>(
-                        onSelected: (action) => _handle(action, address),
-                        itemBuilder: (_) => [
-                          if (!address.isDefault)
-                            PopupMenuItem(value: _AddressAction.setDefault, child: Text(l10n.addressSetDefault)),
-                          PopupMenuItem(value: _AddressAction.edit, child: Text(l10n.edit)),
-                          PopupMenuItem(value: _AddressAction.delete, child: Text(l10n.delete)),
-                        ],
-                      ),
-                    );
-                  },
+                    ),
+                    const SizedBox(height: 20),
+                    const Text('OR', style: TextStyle(fontSize: 18)),
+                    const SizedBox(height: 20),
+                  ],
+                ),
+              Form(
+                key: _addressFormKey,
+                child: Column(
+                  children: [
+                    CustomTextField(controller: flatBuildingController, hintText: 'Flat, House no, Building'),
+                    const SizedBox(height: 10),
+                    CustomTextField(controller: areaController, hintText: 'Area, Street'),
+                    const SizedBox(height: 10),
+                    CustomTextField(controller: pincodeController, hintText: 'Pincode'),
+                    const SizedBox(height: 10),
+                    CustomTextField(controller: cityController, hintText: 'Town/City'),
+                    const SizedBox(height: 10),
+                  ],
                 ),
               ),
+              ApplePayButton(
+                width: double.infinity,
+                style: ApplePayButtonStyle.whiteOutline,
+                type: ApplePayButtonType.buy,
+                paymentConfigurationAsset: 'applepay.json',
+                onPaymentResult: onApplePayResult,
+                paymentItems: paymentItems,
+                margin: const EdgeInsets.only(top: 15),
+                height: 50,
+                onPressed: () => payPressed(address),
+              ),
+              const SizedBox(height: 10),
+              GooglePayButton(
+                onPressed: () => payPressed(address),
+                paymentConfigurationAsset: 'gpay.json',
+                onPaymentResult: onGooglePayResult,
+                paymentItems: paymentItems,
+                height: 50,
+                // style: GooglePayButtonStyle.black,
+                type: GooglePayButtonType.buy,
+                margin: const EdgeInsets.only(top: 15),
+                loadingIndicator: const Center(child: CircularProgressIndicator()),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
