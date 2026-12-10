@@ -187,6 +187,31 @@ export type ReviewPage = {
   items: Review[];
 };
 
+export type AnswerRole = 'CUSTOMER' | 'SELLER' | 'STAFF';
+
+export type ProductAnswer = {
+  id: ID;
+  content: string;
+  authorName: string;
+  role: AnswerRole;
+  verifiedBuyer: boolean;
+  createdAt: string;
+};
+
+export type ProductQuestion = {
+  id: ID;
+  content: string;
+  authorName: string;
+  answerCount: number;
+  answers: ProductAnswer[];
+  createdAt: string;
+};
+
+export type ProductQuestionPage = {
+  total: number;
+  items: ProductQuestion[];
+};
+
 export type NotificationCategory = 'INVENTORY' | 'MESSAGE' | 'ORDER' | 'PAYMENT' | 'PROMOTION' | 'REVIEW' | 'SYSTEM' | 'WISHLIST';
 
 export type Notification = {
@@ -245,7 +270,7 @@ export type Order = {
   }[];
 };
 
-export type PaymentMethod = 'CASH_ON_DELIVERY' | 'CREDIT_CARD' | 'MOMO' | 'PAYPAL' | 'STRIPE' | 'VN_PAY';
+export type PaymentMethod = 'CARD' | 'APPLE_PAY' | 'GOOGLE_PAY' | 'PAYPAL' | 'AFFIRM' | 'KLARNA' | 'AFTERPAY';
 
 export type CheckoutInput = {
   idempotencyKey: string;
@@ -255,15 +280,62 @@ export type CheckoutInput = {
   note?: string | null;
   returnUrl?: string | null;
   paymentToken?: string | null;
+  expectedTotal?: number | null;
+};
+
+export type OpenCheckoutInput = {
+  idempotencyKey: string;
+  shippingAddressId?: ID | null;
+  promotionCode?: string | null;
+  note?: string | null;
+};
+
+export type UpdateCheckoutInput = {
+  shippingAddressId?: ID | null;
+  promotionCode?: string | null;
+  removePromotion?: boolean | null;
+  carrier?: string | null;
+  serviceCode?: string | null;
+  note?: string | null;
+};
+
+export type PlaceCheckoutInput = {
+  idempotencyKey: string;
+  paymentMethod: PaymentMethod;
+  paymentToken?: string | null;
+  returnUrl?: string | null;
+  expectedTotal?: number | null;
+  storeCredit?: number | null;
+  loyaltyPoints?: number | null;
+  deviceId?: string | null;
+};
+
+export type CheckoutShippingOption = {
+  carrier: string;
+  serviceCode: string;
+  serviceName: string | null;
+  fee: Money;
+  estimatedDaysMin: number;
+  estimatedDaysMax: number;
+  selected: boolean;
 };
 
 export type CheckoutResult = {
-  orderId: ID;
-  orderCode: string;
+  checkoutSessionId: ID;
   status: string;
-  total: Money;
+  orderId: ID | null;
+  orderCode: string | null;
+  subtotal: Money;
   discount: Money;
-  checkoutUrl: string;
+  shippingFee: Money;
+  tax: Money;
+  total: Money;
+  failureReason: string | null;
+  checkoutUrl: string | null;
+  shippingOptions: CheckoutShippingOption[];
+  promotionCode: string | null;
+  promotionError: string | null;
+  expiresAt: DateTime | null;
 };
 
 export type CheckoutProgress = {
@@ -287,14 +359,20 @@ export type SearchEntry = {
   searchedAt: DateTime;
 };
 
-export type ProductSort = 'RELEVANCE' | 'NEWEST' | 'PRICE_ASC' | 'PRICE_DESC';
+export type ProductSort = 'RELEVANCE' | 'NEWEST' | 'PRICE_ASC' | 'PRICE_DESC' | 'DISCOUNT';
 
 export type FacetBucket = {
   value: string;
   count: number;
 };
 
+export type FacetFilterInput = { key: string; values: string[] };
+
+export type FacetGroup = { key: string; values: FacetBucket[] };
+
 export type ProductSearchInput = {
+  attributes?: FacetFilterInput[] | null;
+  options?: FacetFilterInput[] | null;
   text?: string | null;
   categoryId?: ID | null;
   brandIds?: ID[] | null;
@@ -302,6 +380,7 @@ export type ProductSearchInput = {
   minPrice?: number | null;
   maxPrice?: number | null;
   sort?: ProductSort | null;
+  onSale?: boolean | null;
   page?: number;
   limit?: number;
 };
@@ -313,6 +392,8 @@ export type ProductSearchResult = {
   total: number;
   brands: FacetBucket[];
   categories: FacetBucket[];
+  attributes: FacetGroup[];
+  options: FacetGroup[];
 };
 
 export type Brand = {

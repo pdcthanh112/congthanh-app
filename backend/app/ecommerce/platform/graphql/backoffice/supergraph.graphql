@@ -110,10 +110,16 @@ type Mutation {
   updateBrand(id: Int!, input: BrandInput!): Brand!
   updateCategory(input: UpdateCategoryInput!): Category!
   updateTag(id: Int!, name: String, status: TagStatus): Tag!
+  """Trả lời câu hỏi; người bán và nhân viên được gắn nhãn"""
+  answerProductQuestion(content: String!, questionId: ID!): ProductAnswer!
+  """Đặt câu hỏi về sản phẩm (cần đăng nhập)"""
+  askProductQuestion(content: String!, productId: ID!): ProductQuestion!
   deleteMyReview(id: ID!): Boolean!
   editReview(id: ID!, input: EditReviewInput!, version: Int!): Review!
   """Đánh dấu "hữu ích" (mỗi người một lần)"""
   markReviewHelpful(id: ID!): Boolean!
+  moderateProductAnswer(id: ID!, status: ReviewStatus!): ProductAnswer!
+  moderateProductQuestion(id: ID!, status: ReviewStatus!): ProductQuestion!
   moderateReview(id: ID!, reason: String, status: ReviewStatus!, version: Int!): Review!
   replyToReview(id: ID!, reply: String!, version: Int!): Review!
   submitReview(input: SubmitReviewInput!): Review!
@@ -132,8 +138,11 @@ type Mutation {
   registerWebPush(subscription: WebPushInput!): Boolean!
   """CSKH/Admin gửi thông báo cho một người dùng"""
   sendNotification(input: SendNotificationInput!): Notification
+  """Báo một lần khi sản phẩm có hàng lại"""
+  subscribeStockAlert(productId: ID!): Boolean!
   """Gỡ thiết bị khi đăng xuất"""
   unregisterDevice(fcmToken: String, webPushEndpoint: String): Boolean!
+  unsubscribeStockAlert(productId: ID!): Boolean!
   updateNotificationPreferences(clearQuietHours: Boolean! = false, quietHours: QuietHoursInput, settings: [SettingInput!]! = []): NotificationPreferences!
   """Hỏi người bán về sản phẩm (mở hội thoại hoặc dùng lại hội thoại cũ)"""
   contactSeller(message: MessageInput!, productId: ID!): StartConversationResult!
@@ -199,6 +208,8 @@ type Product {
   stock: StockLevel
   thumbnail: String
   tags: [Tag!]!
+  """Hỏi đáp về sản phẩm, câu nhiều trả lời trước"""
+  questions(page: Int! = 1, size: Int! = 10): ProductQuestionPage!
   ratingSummary: RatingSummary!
   reviews(page: Int! = 1, rating: Int, size: Int! = 10, sort: ReviewSort! = HELPFUL, withMedia: Boolean! = false): ReviewPage!
 }
@@ -245,6 +256,8 @@ type Query {
   countries: [Country!]!
   country(isoCode: String!): Country
   tags(page: Int! = 1, size: Int! = 20, status: TagStatus): TagPage!
+  """Backoffice: lọc câu hỏi để kiểm duyệt (gồm cả nội dung đã ẩn)"""
+  adminQuestions(page: Int! = 1, productId: ID, size: Int! = 20, status: ReviewStatus): ProductQuestionPage!
   """Backoffice: lọc đánh giá để kiểm duyệt"""
   adminReviews(page: Int! = 1, productId: ID, rating: Int, size: Int! = 20, status: ReviewStatus): ReviewPage!
   """Sản phẩm đã mua đang chờ khách đánh giá"""
@@ -252,6 +265,8 @@ type Query {
   myReviews(page: Int! = 1, size: Int! = 10): ReviewPage!
   broadcast(id: ID!): Broadcast!
   broadcasts(page: Int! = 1, size: Int! = 20): BroadcastPage!
+  """Người dùng đã đăng ký báo khi sản phẩm có hàng lại chưa"""
+  hasStockAlert(productId: ID!): Boolean!
   myNotificationPreferences: NotificationPreferences!
   myNotifications(page: Int! = 1, size: Int! = 20, unreadOnly: Boolean! = false): NotificationPage!
   unreadNotificationCount: Int!
@@ -383,6 +398,12 @@ input UpdateCategoryInput {
   version: Int!
 }
 
+enum AnswerRole {
+  CUSTOMER
+  SELLER
+  STAFF
+}
+
 input EditReviewInput {
   content: String
   mediaUrls: [String!]! = []
@@ -395,6 +416,37 @@ type PendingReview {
   orderId: ID!
   product: Product!
   purchasedAt: DateTime
+}
+
+type ProductAnswer {
+  """
+  Tên người trả lời (khách khác bị che bớt, người bán và nhân viên giữ nguyên)
+  """
+  authorName: String!
+  content: String!
+  createdAt: DateTime!
+  id: ID!
+  role: AnswerRole!
+  status: ReviewStatus!
+  """Khách trả lời đã mua sản phẩm"""
+  verifiedBuyer: Boolean!
+}
+
+type ProductQuestion {
+  answerCount: Int!
+  answers: [ProductAnswer!]!
+  """Tên người hỏi (đã che bớt với người khác)"""
+  authorName: String!
+  content: String!
+  createdAt: DateTime!
+  id: ID!
+  product: Product!
+  status: ReviewStatus!
+}
+
+type ProductQuestionPage {
+  items: [ProductQuestion!]!
+  total: Int!
 }
 
 type RatingSummary {

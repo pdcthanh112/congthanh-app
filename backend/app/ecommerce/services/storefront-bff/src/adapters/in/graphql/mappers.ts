@@ -1,7 +1,7 @@
-import type { OrderDto, OrderSummaryDto, Recommendation, StockLevel } from "@ecommerce/clients";
-import { formatMoney, fromDecimal, type Money, toDecimal } from "@ecommerce/shared";
-import type { CartSnapshot, CheckoutOutcome } from "../../../application/storefront.service.js";
-import type { CartModel, CheckoutResultModel, MoneyModel, OrderModel, OrderSummaryModel, RecommendationModel, StockModel, StockStatusGql } from "./types.js";
+import type { OrderDto, OrderSummaryDto, Recommendation, StockLevel } from '@ecommerce/clients';
+import { formatMoney, fromDecimal, type Money, toDecimal } from '@ecommerce/shared';
+import type { CartSnapshot, CheckoutOutcome } from '../../../application/storefront.service.js';
+import type { CartModel, CheckoutResultModel, MoneyModel, OrderModel, OrderSummaryModel, RecommendationModel, StockModel, StockStatusGql } from './types.js';
 
 export function money(m: Money): MoneyModel {
   return { amount: toDecimal(m), currency: m.currency, formatted: formatMoney(m) };
@@ -30,7 +30,7 @@ export function cart(c: CartSnapshot): CartModel {
       unitPrice: l.unitPrice ? money(l.unitPrice) : null,
       lineTotal: l.lineTotal ? money(l.lineTotal) : null,
       purchasable: l.purchasable,
-      issue: l.issue as CartModel["lines"][number]["issue"],
+      issue: l.issue as CartModel['lines'][number]['issue'],
       addedAt: l.addedAt,
     })),
     subtotal: c.subtotal ? money(c.subtotal) : null,
@@ -53,6 +53,18 @@ export function checkoutResult(o: CheckoutOutcome): CheckoutResultModel {
     total: decimalMoney(t.total),
     failureReason: o.session.failureReason ?? null,
     checkoutUrl: o.checkoutUrl,
+    shippingOptions: (o.session.shippingOptions ?? []).map((s) => ({
+      carrier: s.carrier,
+      serviceCode: s.serviceCode,
+      serviceName: s.serviceName ?? null,
+      fee: decimalMoney(s.fee),
+      estimatedDaysMin: s.estimatedDaysMin,
+      estimatedDaysMax: s.estimatedDaysMax,
+      selected: s.selected,
+    })),
+    promotionCode: o.session.promotionCode ?? null,
+    promotionError: o.session.promotionError ?? null,
+    expiresAt: o.session.expiresAt ?? null,
   };
 }
 

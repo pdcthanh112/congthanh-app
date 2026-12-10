@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"sort"
 	"strings"
 	"time"
 
@@ -124,10 +125,31 @@ func (s *Service) StartFlashSale(ctx context.Context, in FlashSaleInput) (domain
 	}
 	s.activeSales.Store(-1) // có sale mới: chưa quét lại thì coi như chưa biết
 	return res, s.flash.Load(ctx, in.SaleID, in.ProductID, FlashSaleConfig{
-		Quantity: in.Quantity, PerCustomerLimit: in.PerCustomerLimit, OpensAt: in.OpensAt,
+		Quantity: in.Quantity, PerCustomerLimit: in.PerCustomerLimit, OpensAt: in.OpensAt, EndsAt: in.EndsAt,
 		AdmitPerSecond: in.AdmitPerSecond, AdmitBurst: in.AdmitBurst,
 		TTL: in.EndsAt.Sub(now) + 2*time.Hour + s.opt.FlashClaimTTL,
 	})
+}
+
+// ActiveFlashSales liệt kê sale chưa đóng, sắp theo giờ mở; sale đã qua giờ đóng nhưng chưa End thì bỏ.
+func (s *Service) ActiveFlashSales(ctx context.Context) ([]FlashSaleListing, error) {
+	if err := s.flashEnabled(); err != nil {
+		return []FlashSaleListing{}, nil
+	}
+	sales, err := s.flash.Active(ctx)
+	if err != nil {
+		return nil, err
+	}
+	now := s.now()
+	out := make([]FlashSaleListing, 0, len(sales))
+	for _, l := range sales {
+		if l.EndsAt != nil && !l.EndsAt.After(now) {
+			continue
+		}
+		out = append(out, l)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].OpensAt.Before(out[j].OpensAt) })
+	return out, nil
 }
 
 // FlashSaleQueue trả vị trí của khách trong phòng chờ; join = true thì xếp hàng nếu chưa có.

@@ -36,7 +36,20 @@ const ProductItemCard = ({ product, priority = false }: ProductItemProps) => {
 
   const requireAuth = (action: () => void) => (status === 'authenticated' ? action() : openModalAuth());
 
-  const handleAddToCart = () => requireAuth(() => addToCart.mutate({ productId: product.id, quantity: 1 }, { onSuccess: () => toast.success(t('cart.add_item_successfully')) }));
+  const handleAddToCart = () =>
+    addToCart.mutate(
+      {
+        productId: product.id,
+        quantity: 1,
+        snapshot: {
+          name: product.name,
+          slug: product.slug,
+          thumbnail: product.thumbnail?.imagePath ?? null,
+          unitPrice: product.price ?? null,
+        },
+      },
+      { onSuccess: () => toast.success(t('cart.add_item_successfully')) }
+    );
 
   const handleToggleWishlist = () =>
     requireAuth(() =>

@@ -12,7 +12,10 @@ export class GraphQLRequestError extends Error {
     message: string,
     readonly code: GraphQLErrorCode | undefined,
     readonly status: number,
-    readonly errors: { message: string; extensions?: { code?: string } }[] = []
+    readonly errors: {
+      message: string;
+      extensions?: { code?: string; reason?: string };
+    }[] = []
   ) {
     super(message);
     this.name = 'GraphQLRequestError';
@@ -39,7 +42,16 @@ export type GqlOptions = {
   anonymous?: boolean;
 };
 
-type Body<T> = { data?: T; errors?: { message: string; extensions?: { code?: string } }[] };
+type Body<T> = {
+  data?: T;
+  errors?: {
+    message: string;
+    extensions?: {
+      code?: string;
+      reason?: string;
+    };
+  }[];
+};
 
 async function send<TResult>(query: string, variables: unknown, opts: GqlOptions): Promise<[Response, Body<TResult>]> {
   const headers: Record<string, string> = {

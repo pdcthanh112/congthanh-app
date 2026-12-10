@@ -73,7 +73,17 @@
     "cancel": "Annuleren",
     "confirm": "Bevestigen",
     "pause_slideshow": "Diavoorstelling pauzeren",
-    "play_slideshow": "Diavoorstelling afspelen"
+    "play_slideshow": "Diavoorstelling afspelen",
+    "load_error": "We konden deze inhoud niet laden.",
+    "retry": "Opnieuw proberen",
+    "page_error": "Er ging iets mis bij het laden van deze pagina.",
+    "not_found_title": "Pagina niet gevonden",
+    "not_found_description": "De pagina die je zoekt bestaat niet of is verplaatst.",
+    "subtotal": "Subtotaal",
+    "remove": "Verwijderen",
+    "upload_too_many": "Je kunt maximaal {max} bestanden bijvoegen",
+    "upload_type_not_allowed": "{name}: dit bestandstype is niet toegestaan",
+    "upload_too_large": "{name} is groter dan {max} MB"
   },
   "manage": {
     "profile": "Profiel",
@@ -88,7 +98,14 @@
     "profile_subtitle": "Beheer je profielgegevens om je account veilig te houden",
     "name": "Naam",
     "phone": "Telefoon",
-    "dob": "Geboortedatum"
+    "dob": "Geboortedatum",
+    "notification_settings": "Meldingsinstellingen",
+    "wallet": "Punten & tegoed",
+    "return": "Retouren",
+    "review": "Mijn reviews",
+    "subscription": "Abonnementen",
+    "messages": "Berichten",
+    "privacy": "Privacy & gegevens"
   },
   "header": {
     "your_shopping": "Jouw aankopen",
@@ -214,7 +231,31 @@
     "related_products": "Vergelijkbare producten",
     "choose_options": "Selecteer alle productopties",
     "stock_left": "Nog {count} op voorraad",
-    "sku": "Artikelnummer (SKU)"
+    "sku": "Artikelnummer (SKU)",
+    "sort_by": "Sorteren op",
+    "sort": {
+      "DEFAULT": "Standaard",
+      "RELEVANCE": "Relevantie",
+      "NEWEST": "Nieuwste",
+      "PRICE_ASC": "Prijs: laag naar hoog",
+      "PRICE_DESC": "Prijs: hoog naar laag",
+      "DISCOUNT": "Grootste korting"
+    },
+    "share": "Delen",
+    "link_copied": "Link gekopieerd",
+    "add_to_compare": "Vergelijken",
+    "remove_from_compare": "Uit vergelijking verwijderen",
+    "view_compare": "Vergelijking bekijken ({count})",
+    "compare_full": "Je kunt maximaal {max} producten vergelijken",
+    "compare_title": "Producten vergelijken",
+    "compare_empty": "Nog geen producten om te vergelijken",
+    "browse_products": "Producten bekijken",
+    "clear_compare": "Alles wissen",
+    "availability": "Beschikbaarheid",
+    "stock_alert": "Laat het me weten als het beschikbaar is",
+    "stock_alert_cancel": "Niet meer laten weten",
+    "stock_alert_on": "We laten het je weten zodra het weer op voorraad is",
+    "stock_alert_off": "Voorraadmelding verwijderd"
   },
   "cart": {
     "your_cart": "Je winkelwagen",
@@ -239,7 +280,10 @@
     "view_detail_of": "Details van {name} bekijken",
     "login_to_view": "Nu inloggen",
     "quantity_of": "Aantal van {name}",
-    "add_item_successfully": "Toegevoegd aan winkelwagen"
+    "add_item_successfully": "Toegevoegd aan winkelwagen",
+    "shipping_at_checkout": "Berekend bij het afrekenen",
+    "guest_notice": "Je winkelwagen is op dit apparaat opgeslagen. Log in om af te rekenen; de artikelen gaan mee naar je account.",
+    "login_to_checkout": "Inloggen om af te rekenen"
   },
   "wishlist": {
     "add_item_to_wishlist_successfully": "Artikel toegevoegd",
@@ -328,7 +372,24 @@
     "payment_failed": "Betaling mislukt",
     "payment_pending": "Je betaling is nog niet voltooid.",
     "continue_payment": "Doorgaan met betalen",
-    "processing": "Je bestelling wordt verwerkt..."
+    "processing": "Je bestelling wordt verwerkt...",
+    "shipping_method": "Verzendmethode",
+    "no_shipping_options": "Er is geen verzendmethode beschikbaar voor dit adres",
+    "delivery_days": "Bezorgd in {count, plural, one {# dag} other {# dagen}}",
+    "delivery_days_range": "Bezorgd in {min}–{max} dagen",
+    "free_shipping": "Gratis",
+    "use_wallet": "Je tegoed gebruiken",
+    "store_credit_label": "Tegoed / cadeaukaart (beschikbaar {available})",
+    "loyalty_points_label": "In te wisselen punten (beschikbaar {available})",
+    "calculated_after_address": "Berekend nadat je een adres kiest",
+    "voucher_applied_code": "Kortingscode {code} toegepast",
+    "amount_due": "Te betalen na tegoed",
+    "pay_with_stripe": "Kaart, Apple Pay, Google Pay of achteraf betalen",
+    "stripe_not_ready": "Het betaalformulier wordt nog geladen, probeer het opnieuw",
+    "payment_method_unsupported": "Deze betaalmethode wordt niet ondersteund",
+    "pending_review": "Je bestelling wordt gecontroleerd. We laten het je weten zodra ze bevestigd is.",
+    "price_changed": "De prijzen zijn gewijzigd. Controleer het nieuwe totaal en plaats de bestelling opnieuw.",
+    "session_expired": "Je afrekensessie is verlopen en vernieuwd. Controleer en probeer het opnieuw."
   },
   "search": {
     "placeholder": "Producten zoeken...",
@@ -360,11 +421,49 @@
     "mark_all_read": "Alles markeren als gelezen",
     "unread_count": "{count} ongelezen",
     "need_signin": "Log in om je meldingen te zien.",
-    "actions": "Meldingsacties"
+    "actions": "Meldingsacties",
+    "settings": {
+      "title": "Meldingsinstellingen",
+      "table_caption": "Kies welke meldingen je per kanaal ontvangt",
+      "category": "Type",
+      "channel": {
+        "EMAIL": "E-mail",
+        "FCM": "Mobiele app",
+        "IN_APP": "In de app",
+        "SMS": "Sms",
+        "WEB_PUSH": "Browser"
+      },
+      "category_name": {
+        "INVENTORY": "Weer op voorraad",
+        "MESSAGE": "Berichten",
+        "ORDER": "Bestellingen",
+        "PAYMENT": "Betalingen",
+        "PROMOTION": "Acties",
+        "REVIEW": "Reviews",
+        "SYSTEM": "Systeem",
+        "WISHLIST": "Verlanglijst"
+      },
+      "locked_hint": "Meldingen over bestellingen en betalingen in de app en per e-mail kunnen niet worden uitgezet.",
+      "quiet_hours": "Stille uren",
+      "quiet_hours_enable": "Geen meldingen sturen tijdens stille uren",
+      "from": "Van",
+      "to": "tot",
+      "save": "Instellingen opslaan",
+      "saved": "Je meldingsinstellingen zijn opgeslagen.",
+      "push_title": "Browsermeldingen",
+      "push_description": "Ontvang meldingen op dit apparaat, ook als de winkel niet open is.",
+      "push_enable": "Aanzetten",
+      "push_disable": "Uitzetten",
+      "push_enabled": "Browsermeldingen staan aan.",
+      "push_denied": "Meldingen zijn geblokkeerd in je browserinstellingen."
+    }
   },
   "home": {
     "recent_products": "Producten voor jou",
-    "popular_categories": "Populaire categorieën"
+    "popular_categories": "Populaire categorieën",
+    "categories": "Winkelen per categorie",
+    "trending": "Populair nu",
+    "for_you": "Aanbevolen voor jou"
   },
   "order": {
     "my_orders": "Mijn bestellingen",
@@ -407,7 +506,38 @@
         "delivery_too_long": "Levering duurt te lang",
         "other": "Anders"
       }
-    }
+    },
+    "write_review": "Reviews schrijven",
+    "shipment": {
+      "title": "Zending",
+      "load_error": "We konden de track & trace niet laden.",
+      "carrier": "Vervoerder",
+      "tracking_number": "Trackingnummer",
+      "status_label": "Status",
+      "status": {
+        "PENDING": "Zending wordt voorbereid",
+        "LABEL_CREATED": "Label aangemaakt",
+        "PICKED_UP": "Opgehaald",
+        "IN_TRANSIT": "Onderweg",
+        "OUT_FOR_DELIVERY": "Wordt bezorgd",
+        "DELIVERED": "Bezorgd",
+        "FAILED": "Bezorging mislukt",
+        "RETURNED": "Terug naar afzender",
+        "CANCELLED": "Geannuleerd"
+      }
+    },
+    "buy_again": "Opnieuw kopen",
+    "buy_again_failed": "Geen van deze producten kan nu aan de winkelwagen worden toegevoegd",
+    "buy_again_partial": "{count, plural, one {# product kon} other {# producten konden}} niet worden toegevoegd (niet beschikbaar of uitverkocht)",
+    "view_invoice": "Factuur",
+    "invoice": "Factuur",
+    "print_invoice": "Afdrukken / opslaan als pdf",
+    "back_to_order": "Terug naar bestelling",
+    "bill_to": "Factuuradres",
+    "item": "Artikel",
+    "quantity": "Aantal",
+    "unit_price": "Stukprijs",
+    "line_total": "Bedrag"
   },
   "supplier": {
     "products": "Producten",
@@ -438,6 +568,486 @@
     "frontend": "Frontend & Cloud",
     "contact": "Contact",
     "copyright": "© {year} CongThanhApp. Alle rechten voorbehouden.",
-    "made_by": "Ontworpen en gebouwd door pdcthanh"
+    "made_by": "Ontworpen en gebouwd door pdcthanh",
+    "policies": "Voorwaarden en informatie"
+  },
+  "review": {
+    "page_title": "Mijn reviews",
+    "tab_pending": "Te beoordelen",
+    "tab_mine": "Mijn reviews",
+    "star_label": "{count, plural, one {# ster} other {# sterren}}",
+    "write": "Review schrijven",
+    "edit": "Bewerken",
+    "delete": "Verwijderen",
+    "write_title": "Een review schrijven",
+    "edit_title": "Je review bewerken",
+    "rating": "Je beoordeling",
+    "title_label": "Titel (optioneel)",
+    "content_label": "Je review",
+    "content_placeholder": "Wat vond je goed of minder goed? Hoe heb je het product gebruikt?",
+    "cancel": "Annuleren",
+    "submit": "Review plaatsen",
+    "save": "Opslaan",
+    "submitted": "Bedankt! Je review is verzonden.",
+    "updated": "Je review is bijgewerkt.",
+    "deleted": "Je review is verwijderd.",
+    "delete_confirm": "Deze review verwijderen?",
+    "validation": {
+      "rating": "Kies een beoordeling.",
+      "title_too_long": "De titel is te lang.",
+      "content_too_long": "De review is te lang."
+    },
+    "verified_purchase": "Geverifieerde aankoop",
+    "media_alt": "Reviewfoto {index}",
+    "seller_reply": "Reactie van verkoper",
+    "helpful": "Nuttig ({count})",
+    "out_of_5": "{value} van 5",
+    "all": "Alle",
+    "with_media": "Met foto's/video's",
+    "sort_by": "Sorteren op",
+    "sort": {
+      "HELPFUL": "Meest nuttig",
+      "NEWEST": "Nieuwste",
+      "RATING_HIGH": "Hoogste beoordeling",
+      "RATING_LOW": "Laagste beoordeling"
+    },
+    "empty": "Nog geen reviews.",
+    "pending_empty": "Je hebt geen producten die op een review wachten.",
+    "mine_empty": "Je hebt nog geen reviews geschreven.",
+    "purchased_at": "Gekocht op {date}",
+    "hidden": "Deze review is verborgen voor andere klanten. Reden: {reason}",
+    "media_label": "Foto's of video's"
+  },
+  "message": {
+    "title": "Berichten",
+    "conversations": "Gesprekken",
+    "select_conversation": "Kies een gesprek om te chatten.",
+    "support": "Klantenservice",
+    "seller": "Verkoper",
+    "empty": "Nog geen gesprekken",
+    "empty_hint": "Stel een verkoper een vraag via de productpagina of neem contact op met de klantenservice.",
+    "unread": "{count} ongelezen",
+    "view_product": "Product bekijken",
+    "load_older": "Oudere berichten laden",
+    "compose": "Typ een bericht",
+    "send": "Versturen",
+    "cancel": "Annuleren",
+    "contact_seller": "Chatten met verkoper",
+    "contact_support": "Contact met klantenservice",
+    "first_message_hint": "Schrijf je vraag; je kunt het gesprek voortzetten bij Berichten."
+  },
+  "return": {
+    "title": "Retouren & terugbetalingen",
+    "request": "Retour aanvragen",
+    "request_title": "Een retour aanvragen",
+    "request_description": "Kies de artikelen die je wilt terugsturen en vertel ons waarom.",
+    "quantity": "Aantal",
+    "reason": "Reden",
+    "reasons": {
+      "DAMAGED": "Beschadigd of defect",
+      "WRONG_ITEM": "Verkeerd artikel ontvangen",
+      "NOT_AS_DESCRIBED": "Niet zoals beschreven",
+      "NO_LONGER_NEEDED": "Niet meer nodig",
+      "OTHER": "Anders"
+    },
+    "refund_method": "Terugbetalen naar",
+    "refund_methods": {
+      "ORIGINAL_PAYMENT": "Oorspronkelijke betaalmethode",
+      "STORE_CREDIT": "Winkeltegoed"
+    },
+    "cancel": "Annuleren",
+    "submit": "Aanvraag versturen",
+    "submitted": "Je retouraanvraag is verstuurd.",
+    "cancelled": "Je retouraanvraag is geannuleerd.",
+    "cancel_request": "Aanvraag annuleren",
+    "cancel_confirm": "Deze retouraanvraag annuleren?",
+    "empty": "Geen retouraanvragen",
+    "empty_hint": "Je kunt een retour aanvragen voor een bezorgde bestelling.",
+    "created_at": "Aangevraagd op {date}",
+    "item_count": "{count, plural, one {# artikel} other {# artikelen}}",
+    "refund_amount": "Terugbetaling",
+    "status": {
+      "REQUESTED": "Wacht op beoordeling",
+      "APPROVED": "Goedgekeurd, stuur de artikelen terug",
+      "REJECTED": "Afgewezen",
+      "RECEIVED": "Artikelen ontvangen",
+      "REFUND_PENDING": "Terugbetaling bezig",
+      "REFUNDED": "Terugbetaald",
+      "REFUND_FAILED": "Terugbetaling mislukt",
+      "CANCELLED": "Geannuleerd"
+    }
+  },
+  "wallet": {
+    "title": "Punten & tegoed",
+    "loyalty": "Spaarpunten",
+    "tier": "Niveau",
+    "tiers": {
+      "MEMBER": "Lid",
+      "SILVER": "Zilver",
+      "GOLD": "Goud"
+    },
+    "available_points": "Beschikbare punten",
+    "pending_points": "Punten in afwachting",
+    "points_value": "Waarde",
+    "expiring": "Verloopt binnenkort",
+    "expiring_line": "{points} punten verlopen op {date}",
+    "balance": "Tegoed & cadeaukaarten",
+    "no_balance": "Je hebt geen tegoed of cadeaukaarten.",
+    "available": "Beschikbaar",
+    "kind": {
+      "STORE_CREDIT": "Winkeltegoed",
+      "GIFT_CARD": "Cadeaukaart"
+    },
+    "account_status": {
+      "ACTIVE": "Actief",
+      "FROZEN": "Geblokkeerd"
+    },
+    "show_history": "Geschiedenis",
+    "hide_history": "Geschiedenis verbergen",
+    "no_history": "Nog geen transacties.",
+    "movement": {
+      "CREDIT": "Bijgeschreven",
+      "HOLD": "Gereserveerd voor een bestelling",
+      "DEBIT": "Gebruikt",
+      "RELEASE": "Vrijgegeven"
+    },
+    "points_history": "Puntengeschiedenis",
+    "no_points_history": "Nog geen puntenactiviteit.",
+    "activity": {
+      "EARNED": "Verdiend",
+      "REDEEMED": "Gebruikt"
+    },
+    "order_ref": "bestelling {id}",
+    "load_more": "Meer laden",
+    "gift_card_code": "Cadeaukaartcode",
+    "redeem": "Inwisselen",
+    "gift_card_redeemed": "{amount} toegevoegd aan je tegoed",
+    "saved_cards": "Opgeslagen kaarten",
+    "add_card": "Kaart toevoegen",
+    "no_cards": "Je hebt geen opgeslagen kaarten.",
+    "card": "Kaart",
+    "card_expires": "verloopt {month}/{year}",
+    "default_card": "Standaard",
+    "make_default": "Als standaard instellen",
+    "remove_card": "Verwijderen",
+    "card_saved": "Kaart opgeslagen",
+    "card_save_failed": "De kaart kon niet worden opgeslagen",
+    "save_card": "Kaart opslaan"
+  },
+  "subscription": {
+    "title": "Abonnementen",
+    "empty": "Geen abonnementen",
+    "empty_hint": "Neem een abonnement op producten die je vaak koopt, zodat ze automatisch worden bezorgd.",
+    "every_days": "{count, plural, one {Elke dag} other {Elke # dagen}}",
+    "next_delivery": "Volgende bezorging: {date}",
+    "paused_until": "Gepauzeerd tot {date}",
+    "cancel_reason": "Opgezegd: {reason}",
+    "cancel_confirm": "Dit abonnement opzeggen?",
+    "status": {
+      "ACTIVE": "Actief",
+      "PAUSED": "Gepauzeerd",
+      "PAST_DUE": "Betaling achterstallig",
+      "CANCELLED": "Opgezegd"
+    },
+    "actions": {
+      "skip": "Volgende bezorging overslaan",
+      "pause": "Pauzeren",
+      "resume": "Hervatten",
+      "cancel": "Abonnement opzeggen"
+    },
+    "done": {
+      "skip": "De volgende bezorging is overgeslagen.",
+      "pause": "Je abonnement is gepauzeerd.",
+      "resume": "Je abonnement is hervat.",
+      "cancel": "Je abonnement is opgezegd."
+    },
+    "subscribe": "Abonneren",
+    "subscribe_title": "Herhaalde bezorging",
+    "subscribe_description": "We bezorgen dit product volgens schema en belasten elke keer je opgeslagen kaart.",
+    "cancel": "Annuleren",
+    "created": "Abonnement aangemaakt",
+    "interval": "Bezorging elke",
+    "first_delivery": "Eerste bezorging",
+    "need_card": "Herhaalde bezorging wordt afgeschreven van een opgeslagen kaart.",
+    "add_card_link": "Kaart toevoegen",
+    "payment_card": "Te belasten kaart"
+  },
+  "deal": {
+    "title": "Aanbiedingen",
+    "all": "Alle aanbiedingen",
+    "codes": "Kortingscodes",
+    "no_codes": "Er loopt nu geen kortingscode",
+    "discounted_products": "Grootste kortingen",
+    "percent_off": "{value}% korting",
+    "copy_code": "Code kopiëren",
+    "code_copied": "Code {code} gekopieerd. Plak hem bij het afrekenen.",
+    "min_order": "Bestellingen vanaf {amount}",
+    "max_discount": "Tot {amount} korting",
+    "ends_at": "Eindigt op {date}",
+    "type": {
+      "FLASH_SALE": "Flitsverkoop",
+      "SALE": "Uitverkoop",
+      "DISCOUNT": "Korting",
+      "VOUCHER": "Waardebon",
+      "FREE_SHIPPING": "Gratis verzending",
+      "BUY_ONE_GET_ONE": "1+1 gratis",
+      "LOYALTY_PROGRAM": "Leden",
+      "BUNDLE_DEAL": "Bundel",
+      "FIRST_PURCHASE_DISCOUNT": "Eerste bestelling",
+      "REFERRAL_DISCOUNT": "Doorverwijzing",
+      "SEASONAL_PROMOTION": "Seizoen",
+      "CASHBACK": "Cashback"
+    },
+    "flash_sales": "Flitsverkopen",
+    "flash_opens": "Begint op {date}",
+    "flash_live": "Nu bezig",
+    "flash_remaining": "Nog {remaining} van {initial}",
+    "flash_limit": "max. {limit} per klant"
+  },
+  "privacy": {
+    "title": "Privacy & gegevens",
+    "consents_title": "Hoe we je gegevens gebruiken",
+    "saved": "Je keuze is opgeslagen",
+    "purpose": {
+      "SALE_SHARING": {
+        "title": "Mijn persoonsgegevens verkopen of delen",
+        "description": "Zet uit om bezwaar te maken tegen verkoop of delen van je gegevens met partners."
+      },
+      "TARGETED_ADS": {
+        "title": "Gepersonaliseerde advertenties",
+        "description": "Advertenties op basis van wat je bekijkt en koopt, op deze site en elders."
+      },
+      "MARKETING_EMAIL": {
+        "title": "Marketingmails",
+        "description": "Aanbiedingen, nieuwe producten en nieuwsbrieven per e-mail. Bestelmails worden altijd verstuurd."
+      },
+      "MARKETING_SMS": {
+        "title": "Marketing-sms",
+        "description": "Aanbiedingen per sms. Er kunnen kosten voor berichten en data gelden."
+      },
+      "ANALYTICS": {
+        "title": "Analyse",
+        "description": "Gebruiksstatistieken die ons helpen de winkel te verbeteren."
+      }
+    },
+    "requests_title": "Je gegevensverzoeken",
+    "request": {
+      "ACCESS": {
+        "action": "Mijn gegevens downloaden",
+        "confirm": "Een kopie aanvragen van de persoonsgegevens die we over je hebben?",
+        "name": "Kopie van mijn gegevens"
+      },
+      "DELETE": {
+        "action": "Mijn account verwijderen",
+        "confirm": "Je account en persoonsgegevens verwijderen? Bestelgegevens die we wettelijk moeten bewaren blijven behouden. Dit kan niet ongedaan worden gemaakt.",
+        "name": "Accountverwijdering"
+      },
+      "OPT_OUT": {
+        "action": "Bezwaar maken",
+        "confirm": "Bezwaar maken tegen verkoop en delen van je gegevens?",
+        "name": "Bezwaar"
+      }
+    },
+    "request_opened": "Verzoek ontvangen. We mailen je zodra het klaar is.",
+    "status": {
+      "IN_PROGRESS": "In behandeling",
+      "COMPLETED": "Voltooid",
+      "PARTIALLY_COMPLETED": "Gedeeltelijk voltooid",
+      "REJECTED": "Afgewezen"
+    },
+    "due_at": "Uiterlijk {date}",
+    "completed_at": "Voltooid op {date}"
+  },
+  "cookie": {
+    "title": "Cookie-instellingen",
+    "message": "We gebruiken noodzakelijke cookies om de winkel te laten werken. Met je toestemming gebruiken we ook analytische en advertentiecookies.",
+    "learn_more": "Privacybeleid",
+    "accept": "Alles accepteren",
+    "reject": "Alleen noodzakelijk"
+  },
+  "info": {
+    "nav_label": "Informatie",
+    "updated_at": "Laatst bijgewerkt: {date}",
+    "last_updated": "December 2026",
+    "about": {
+      "title": "Over ons",
+      "intro": "CongThanh Ecommerce is een marktplaats die kopers en onafhankelijke verkopers samenbrengt.",
+      "sections": [
+        {
+          "heading": "Wat we doen",
+          "body": "We helpen verkopers klanten te bereiken en geven kopers een eenvoudige, veilige manier om te winkelen: duidelijke prijzen, gevolgde bezorging en makkelijk retourneren."
+        },
+        {
+          "heading": "Hoe we werken",
+          "body": "Elke bestelling wordt gecontroleerd op fraude, betaald via gecertificeerde betaalproviders en verzonden door betrouwbare vervoerders. Onze klantenservice is bereikbaar via berichten in de app."
+        }
+      ]
+    },
+    "faq": {
+      "title": "Veelgestelde vragen",
+      "intro": "Antwoorden op de vragen die klanten het vaakst stellen.",
+      "sections": [
+        {
+          "heading": "Hoe volg ik mijn bestelling?",
+          "body": "Open Mijn bestellingen en kies de bestelling. De tijdlijn wordt bijgewerkt wanneer de vervoerder je pakket scant."
+        },
+        {
+          "heading": "Welke betaalmethoden accepteren jullie?",
+          "body": "Kaarten, Apple Pay, Google Pay, PayPal en achteraf betalen (Klarna, Affirm, Afterpay) waar beschikbaar. Je kunt ook tegoed, cadeaukaarten en spaarpunten gebruiken."
+        },
+        {
+          "heading": "Kan ik mijn bestelling wijzigen of annuleren?",
+          "body": "Je kunt een bestelling annuleren via de detailpagina zolang ze nog niet aan de vervoerder is overgedragen."
+        },
+        {
+          "heading": "Hoe stuur ik een artikel terug?",
+          "body": "Open de bezorgde bestelling en kies Retour. Zie het retourbeleid voor termijnen en voorwaarden."
+        },
+        {
+          "heading": "Heb ik een account nodig om te winkelen?",
+          "body": "Je kunt zonder account artikelen in je winkelwagen leggen. Log in om af te rekenen; je winkelwagen blijft bewaard."
+        }
+      ]
+    },
+    "contact": {
+      "title": "Contact",
+      "intro": "De snelste manier om ons te bereiken is een bericht vanuit je account; we reageren meestal binnen één werkdag.",
+      "chat_with_support": "Klantenservice een bericht sturen",
+      "sections": [
+        {
+          "heading": "Vragen over een bestelling",
+          "body": "Open de bestelling en kies Contact met klantenservice, zodat we de bestelgegevens meteen zien."
+        }
+      ]
+    },
+    "returns": {
+      "title": "Retourbeleid",
+      "intro": "Ben je niet tevreden over een artikel, dan kun je het onder de volgende voorwaarden terugsturen.",
+      "sections": [
+        {
+          "heading": "Termijn",
+          "body": "Vraag de retour aan binnen 30 dagen na bezorging. Sommige categorieën, zoals verzorging of maatwerk, kunnen alleen bij een defect worden geretourneerd."
+        },
+        {
+          "heading": "Staat",
+          "body": "Artikelen moeten ongebruikt zijn, in de originele verpakking en met alle accessoires."
+        },
+        {
+          "heading": "Terugbetalingen",
+          "body": "Na ontvangst en controle betalen we terug naar de oorspronkelijke betaalmethode of je tegoed, zoals je bij de aanvraag koos."
+        },
+        {
+          "heading": "Defecte of verkeerde artikelen",
+          "body": "Is het artikel beschadigd, defect of niet wat je bestelde, dan is retourneren gratis."
+        }
+      ]
+    },
+    "shipping": {
+      "title": "Verzendbeleid",
+      "intro": "Verzendopties, prijzen en levertijden voor je adres zie je bij het afrekenen.",
+      "sections": [
+        {
+          "heading": "Verzendkosten",
+          "body": "De kosten hangen af van vervoerder, dienst en bestemming en worden vóór betaling berekend. Codes voor gratis verzending worden bij het afrekenen toegepast."
+        },
+        {
+          "heading": "Levertijd",
+          "body": "Per optie wordt een verwachte levertijd getoond. Bestellingen worden meestal binnen 1–2 werkdagen aan de vervoerder overgedragen."
+        },
+        {
+          "heading": "Track & trace",
+          "body": "Je kunt elk pakket volgen via de detailpagina van de bestelling."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacybeleid",
+      "intro": "Dit beleid legt uit welke persoonsgegevens we verzamelen, waarom, en welke keuzes je hebt.",
+      "sections": [
+        {
+          "heading": "Gegevens die we verzamelen",
+          "body": "Accountgegevens, adressen, bestellingen, betalingen (verwerkt door onze betaalproviders; we slaan nooit volledige kaartnummers op), berichten en hoe je de winkel gebruikt."
+        },
+        {
+          "heading": "Waarom we ze gebruiken",
+          "body": "Om bestellingen en betalingen te verwerken, fraude te voorkomen, ondersteuning te bieden en, met je toestemming, aanbiedingen te personaliseren en gebruik te meten."
+        },
+        {
+          "heading": "Je keuzes",
+          "body": "Onder Privacy & gegevens in je account kun je bezwaar maken tegen verkoop of delen van je gegevens, marketing uitzetten, een kopie van je gegevens downloaden of je account verwijderen."
+        },
+        {
+          "heading": "Cookies",
+          "body": "Noodzakelijke cookies houden je ingelogd en onthouden je winkelwagen. Analytische en advertentiecookies gebruiken we alleen als je ze accepteert."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Gebruiksvoorwaarden",
+      "intro": "Door de winkel te gebruiken ga je akkoord met deze voorwaarden.",
+      "sections": [
+        {
+          "heading": "Bestellingen",
+          "body": "Een bestelling is bevestigd zodra de betaling is geautoriseerd. We kunnen bestellingen met prijsfouten of die onze fraudecontrole niet doorstaan annuleren en de betaling terugstorten."
+        },
+        {
+          "heading": "Prijzen",
+          "body": "Prijzen worden getoond in de valuta van het aanbod. Verzending en belasting komen er bij het afrekenen bij."
+        },
+        {
+          "heading": "Accounts",
+          "body": "Houd je inloggegevens veilig; je bent verantwoordelijk voor activiteit op je account."
+        },
+        {
+          "heading": "Verkopers",
+          "body": "Producten worden verkocht door onafhankelijke verkopers. Wij regelen betaling, ondersteuning en retouren namens hen."
+        }
+      ]
+    }
+  },
+  "question": {
+    "title": "Vragen & antwoorden",
+    "ask_label": "Stel een vraag",
+    "ask_placeholder": "Wat wil je weten over dit product?",
+    "ask_hint": "Minimaal {min} tekens",
+    "ask": "Vragen",
+    "login_to_ask": "Log in om te vragen",
+    "asked": "Je vraag is geplaatst",
+    "empty": "Nog geen vragen. Stel als eerste een vraag.",
+    "asked_by": "Gevraagd door {name} op {date}",
+    "role": {
+      "SELLER": "Verkoper",
+      "STAFF": "Medewerker"
+    },
+    "verified_buyer": "Geverifieerde koper",
+    "your_answer": "Schrijf een antwoord",
+    "answer": "Antwoorden",
+    "answered": "Je antwoord is geplaatst"
+  },
+  "claim": {
+    "title": "Problemen met deze bestelling",
+    "open": "Probleem melden",
+    "open_title": "Een probleem met deze bestelling melden",
+    "open_description": "Onze klantenservice bekijkt het en antwoordt hier, meestal binnen 2 werkdagen.",
+    "cancel": "Annuleren",
+    "submit": "Versturen",
+    "type_label": "Wat is er gebeurd?",
+    "type": {
+      "NOT_RECEIVED": "Ik heb het niet ontvangen",
+      "DAMAGED": "Beschadigd aangekomen",
+      "WRONG_ITEM": "Verkeerd artikel",
+      "NOT_AS_DESCRIBED": "Niet zoals beschreven",
+      "OTHER": "Iets anders"
+    },
+    "description": "Details",
+    "description_hint": "Beschrijf het probleem in minimaal {min} tekens",
+    "none": "Er zijn geen problemen gemeld voor deze bestelling.",
+    "status": {
+      "OPEN": "In behandeling",
+      "RESOLVED": "Opgelost",
+      "REJECTED": "Afgewezen"
+    },
+    "response": "Ons antwoord",
+    "submitted": "Bedankt, we hebben je melding ontvangen"
   }
 }

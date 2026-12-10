@@ -7,8 +7,24 @@ const HISTORY_BASE_URL = '/history';
 const NOTIFICATION_BASE_URL = '/notification';
 const SUPPLIER_BASE_URL = '/supplier';
 
+/** Trang thông tin tĩnh (/info/<slug>); nội dung lấy từ namespace "info" của next-intl. */
+export const INFO_PAGES = ['about', 'faq', 'contact', 'returns', 'shipping', 'privacy', 'terms'] as const;
+export type InfoPage = (typeof INFO_PAGES)[number];
+
+export const STATIC_PAGES = {
+  ABOUT: '/info/about',
+  FAQ: '/info/faq',
+  CONTACT: '/info/contact',
+  RETURN_POLICY: '/info/returns',
+  SHIPPING_POLICY: '/info/shipping',
+  PRIVACY_POLICY: '/info/privacy',
+  TERMS: '/info/terms',
+} as const satisfies Record<string, `/info/${InfoPage}`>;
+
 export const PATH = {
   HOME: '/home',
+  DEALS: '/deals',
+  COMPARE: '/compare',
   AUTH_PATH_URL: {
     LOGIN: '/auth/login',
     REGISTER: '/auth/register',
@@ -26,6 +42,7 @@ export const PATH = {
     RETURN: `${MANAGE_BASE_URL}/return`,
     SUBSCRIPTION: `${MANAGE_BASE_URL}/subscription`,
     NOTIFICATION_SETTINGS: `${MANAGE_BASE_URL}/notification-settings`,
+    PRIVACY: `${MANAGE_BASE_URL}/privacy`,
   },
   PRODUCT_PATH_URL: {
     PRODUCT: PRODUCT_BASE_URL,

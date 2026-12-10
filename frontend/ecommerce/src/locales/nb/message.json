@@ -73,7 +73,17 @@
     "cancel": "Avbryt",
     "confirm": "Bekreft",
     "pause_slideshow": "Sett lysbildefremvisning på pause",
-    "play_slideshow": "Spill av lysbildefremvisning"
+    "play_slideshow": "Spill av lysbildefremvisning",
+    "load_error": "Vi kunne ikke laste inn dette innholdet.",
+    "retry": "Prøv igjen",
+    "page_error": "Noe gikk galt under lasting av siden.",
+    "not_found_title": "Fant ikke siden",
+    "not_found_description": "Siden du leter etter finnes ikke eller er flyttet.",
+    "subtotal": "Delsum",
+    "remove": "Fjern",
+    "upload_too_many": "Du kan legge ved opptil {max} filer",
+    "upload_type_not_allowed": "{name}: denne filtypen er ikke tillatt",
+    "upload_too_large": "{name} er større enn {max} MB"
   },
   "manage": {
     "profile": "Profil",
@@ -88,7 +98,14 @@
     "profile_subtitle": "Administrer profilinformasjonen din for å holde kontoen din sikker",
     "name": "Navn",
     "phone": "Telefon",
-    "dob": "Fødselsdato"
+    "dob": "Fødselsdato",
+    "notification_settings": "Varslingsinnstillinger",
+    "wallet": "Poeng og saldo",
+    "return": "Returer",
+    "review": "Mine anmeldelser",
+    "subscription": "Abonnementer",
+    "messages": "Meldinger",
+    "privacy": "Personvern og data"
   },
   "header": {
     "your_shopping": "Din handel",
@@ -214,7 +231,31 @@
     "related_products": "Lignende produkter",
     "choose_options": "Velg alle produktalternativene",
     "stock_left": "{count} igjen på lager",
-    "sku": "Varenummer (SKU)"
+    "sku": "Varenummer (SKU)",
+    "sort_by": "Sorter etter",
+    "sort": {
+      "DEFAULT": "Standard",
+      "RELEVANCE": "Relevans",
+      "NEWEST": "Nyeste",
+      "PRICE_ASC": "Pris: lav til høy",
+      "PRICE_DESC": "Pris: høy til lav",
+      "DISCOUNT": "Størst rabatt"
+    },
+    "share": "Del",
+    "link_copied": "Lenke kopiert",
+    "add_to_compare": "Sammenlign",
+    "remove_from_compare": "Fjern fra sammenligning",
+    "view_compare": "Se sammenligning ({count})",
+    "compare_full": "Du kan sammenligne opptil {max} produkter",
+    "compare_title": "Sammenlign produkter",
+    "compare_empty": "Ingen produkter å sammenligne ennå",
+    "browse_products": "Se produkter",
+    "clear_compare": "Fjern alle",
+    "availability": "Tilgjengelighet",
+    "stock_alert": "Varsle meg når den er tilgjengelig",
+    "stock_alert_cancel": "Slutt å varsle meg",
+    "stock_alert_on": "Vi gir beskjed når varen er på lager igjen",
+    "stock_alert_off": "Lagervarsel fjernet"
   },
   "cart": {
     "your_cart": "Handlekurven din",
@@ -239,7 +280,10 @@
     "view_detail_of": "Se detaljer for {name}",
     "login_to_view": "Logg inn nå",
     "quantity_of": "Antall av {name}",
-    "add_item_successfully": "Lagt i handlekurven"
+    "add_item_successfully": "Lagt i handlekurven",
+    "shipping_at_checkout": "Beregnes i kassen",
+    "guest_notice": "Handlekurven er lagret på denne enheten. Logg inn for å betale; varene flyttes til kontoen din.",
+    "login_to_checkout": "Logg inn for å betale"
   },
   "wishlist": {
     "add_item_to_wishlist_successfully": "Varen er lagt til",
@@ -328,7 +372,24 @@
     "payment_failed": "Betalingen mislyktes",
     "payment_pending": "Betalingen din er ikke fullført ennå.",
     "continue_payment": "Fortsett betalingen",
-    "processing": "Behandler bestillingen din..."
+    "processing": "Behandler bestillingen din...",
+    "shipping_method": "Fraktmetode",
+    "no_shipping_options": "Ingen fraktmetode er tilgjengelig for denne adressen",
+    "delivery_days": "Levert om {count, plural, one {# dag} other {# dager}}",
+    "delivery_days_range": "Levert om {min}–{max} dager",
+    "free_shipping": "Gratis",
+    "use_wallet": "Bruk saldoen din",
+    "store_credit_label": "Tilgodehavende / gavekort (tilgjengelig {available})",
+    "loyalty_points_label": "Bonuspoeng å løse inn (tilgjengelig {available})",
+    "calculated_after_address": "Beregnes etter at du velger adresse",
+    "voucher_applied_code": "Rabattkode {code} brukt",
+    "amount_due": "Å betale etter saldo",
+    "pay_with_stripe": "Kort, Apple Pay, Google Pay eller betal senere",
+    "stripe_not_ready": "Betalingsskjemaet lastes fortsatt, prøv igjen",
+    "payment_method_unsupported": "Denne betalingsmåten støttes ikke",
+    "pending_review": "Bestillingen din blir gjennomgått. Vi varsler deg når den er bekreftet.",
+    "price_changed": "Prisene er endret. Se over ny totalsum og bestill på nytt.",
+    "session_expired": "Kassaøkten din utløp og er fornyet. Se over og prøv igjen."
   },
   "search": {
     "placeholder": "Søk etter produkter...",
@@ -360,11 +421,49 @@
     "mark_all_read": "Merk alle som lest",
     "unread_count": "{count} uleste",
     "need_signin": "Logg inn for å se varslene dine.",
-    "actions": "Varselhandlinger"
+    "actions": "Varselhandlinger",
+    "settings": {
+      "title": "Varslingsinnstillinger",
+      "table_caption": "Velg hvilke varsler du får på hver kanal",
+      "category": "Type",
+      "channel": {
+        "EMAIL": "E-post",
+        "FCM": "Mobilapp",
+        "IN_APP": "I appen",
+        "SMS": "SMS",
+        "WEB_PUSH": "Nettleser"
+      },
+      "category_name": {
+        "INVENTORY": "På lager igjen",
+        "MESSAGE": "Meldinger",
+        "ORDER": "Bestillinger",
+        "PAYMENT": "Betalinger",
+        "PROMOTION": "Kampanjer",
+        "REVIEW": "Anmeldelser",
+        "SYSTEM": "System",
+        "WISHLIST": "Ønskeliste"
+      },
+      "locked_hint": "Varsler om bestillinger og betalinger i appen og på e-post kan ikke slås av.",
+      "quiet_hours": "Stilletid",
+      "quiet_hours_enable": "Ikke send varsler i stilletiden",
+      "from": "Fra",
+      "to": "til",
+      "save": "Lagre innstillinger",
+      "saved": "Varslingsinnstillingene dine er lagret.",
+      "push_title": "Nettleservarsler",
+      "push_description": "Få varsler på denne enheten selv når butikken ikke er åpen.",
+      "push_enable": "Slå på",
+      "push_disable": "Slå av",
+      "push_enabled": "Nettleservarsler er slått på.",
+      "push_denied": "Varsler er blokkert i nettleserinnstillingene."
+    }
   },
   "home": {
     "recent_products": "Produkter for deg",
-    "popular_categories": "Populære kategorier"
+    "popular_categories": "Populære kategorier",
+    "categories": "Handle etter kategori",
+    "trending": "Populært nå",
+    "for_you": "Anbefalt for deg"
   },
   "order": {
     "my_orders": "Mine bestillinger",
@@ -407,7 +506,38 @@
         "delivery_too_long": "Leveringen tar for lang tid",
         "other": "Annet"
       }
-    }
+    },
+    "write_review": "Skriv anmeldelser",
+    "shipment": {
+      "title": "Forsendelse",
+      "load_error": "Vi kunne ikke laste inn sporingen.",
+      "carrier": "Transportør",
+      "tracking_number": "Sporingsnummer",
+      "status_label": "Status",
+      "status": {
+        "PENDING": "Forbereder forsendelse",
+        "LABEL_CREATED": "Etikett opprettet",
+        "PICKED_UP": "Hentet",
+        "IN_TRANSIT": "Underveis",
+        "OUT_FOR_DELIVERY": "Ute for levering",
+        "DELIVERED": "Levert",
+        "FAILED": "Levering mislyktes",
+        "RETURNED": "Returnert til avsender",
+        "CANCELLED": "Kansellert"
+      }
+    },
+    "buy_again": "Kjøp igjen",
+    "buy_again_failed": "Ingen av disse produktene kan legges i handlekurven nå",
+    "buy_again_partial": "{count, plural, one {# produkt kunne} other {# produkter kunne}} ikke legges til (utilgjengelig eller utsolgt)",
+    "view_invoice": "Faktura",
+    "invoice": "Faktura",
+    "print_invoice": "Skriv ut / lagre som PDF",
+    "back_to_order": "Tilbake til bestillingen",
+    "bill_to": "Faktureres til",
+    "item": "Vare",
+    "quantity": "Antall",
+    "unit_price": "Enhetspris",
+    "line_total": "Beløp"
   },
   "supplier": {
     "products": "Produkter",
@@ -438,6 +568,486 @@
     "frontend": "Frontend og sky",
     "contact": "Kontakt",
     "copyright": "© {year} CongThanhApp. Med enerett.",
-    "made_by": "Designet og utviklet av pdcthanh"
+    "made_by": "Designet og utviklet av pdcthanh",
+    "policies": "Vilkår og informasjon"
+  },
+  "review": {
+    "page_title": "Mine anmeldelser",
+    "tab_pending": "Til anmeldelse",
+    "tab_mine": "Mine anmeldelser",
+    "star_label": "{count, plural, one {# stjerne} other {# stjerner}}",
+    "write": "Skriv anmeldelse",
+    "edit": "Rediger",
+    "delete": "Slett",
+    "write_title": "Skriv en anmeldelse",
+    "edit_title": "Rediger anmeldelsen",
+    "rating": "Din vurdering",
+    "title_label": "Tittel (valgfritt)",
+    "content_label": "Din anmeldelse",
+    "content_placeholder": "Hva likte du eller ikke? Hvordan brukte du produktet?",
+    "cancel": "Avbryt",
+    "submit": "Send anmeldelse",
+    "save": "Lagre",
+    "submitted": "Takk! Anmeldelsen din er sendt.",
+    "updated": "Anmeldelsen din er oppdatert.",
+    "deleted": "Anmeldelsen din er slettet.",
+    "delete_confirm": "Slette denne anmeldelsen?",
+    "validation": {
+      "rating": "Velg en vurdering.",
+      "title_too_long": "Tittelen er for lang.",
+      "content_too_long": "Anmeldelsen er for lang."
+    },
+    "verified_purchase": "Bekreftet kjøp",
+    "media_alt": "Anmeldelsesbilde {index}",
+    "seller_reply": "Svar fra selger",
+    "helpful": "Nyttig ({count})",
+    "out_of_5": "{value} av 5",
+    "all": "Alle",
+    "with_media": "Med bilder/video",
+    "sort_by": "Sorter etter",
+    "sort": {
+      "HELPFUL": "Mest nyttige",
+      "NEWEST": "Nyeste",
+      "RATING_HIGH": "Høyest vurdering",
+      "RATING_LOW": "Lavest vurdering"
+    },
+    "empty": "Ingen anmeldelser ennå.",
+    "pending_empty": "Du har ingen produkter som venter på anmeldelse.",
+    "mine_empty": "Du har ikke skrevet noen anmeldelser ennå.",
+    "purchased_at": "Kjøpt {date}",
+    "hidden": "Denne anmeldelsen er skjult for andre kunder. Årsak: {reason}",
+    "media_label": "Bilder eller video"
+  },
+  "message": {
+    "title": "Meldinger",
+    "conversations": "Samtaler",
+    "select_conversation": "Velg en samtale for å chatte.",
+    "support": "Kundeservice",
+    "seller": "Selger",
+    "empty": "Ingen samtaler ennå",
+    "empty_hint": "Spør en selger fra produktsiden, eller kontakt kundeservice.",
+    "unread": "{count} uleste",
+    "view_product": "Se produkt",
+    "load_older": "Last inn eldre meldinger",
+    "compose": "Skriv en melding",
+    "send": "Send",
+    "cancel": "Avbryt",
+    "contact_seller": "Chat med selger",
+    "contact_support": "Kontakt kundeservice",
+    "first_message_hint": "Skriv spørsmålet ditt; du kan fortsette samtalen under Meldinger."
+  },
+  "return": {
+    "title": "Returer og refusjoner",
+    "request": "Be om retur",
+    "request_title": "Be om retur",
+    "request_description": "Velg varene du vil returnere og fortell oss hvorfor.",
+    "quantity": "Antall",
+    "reason": "Årsak",
+    "reasons": {
+      "DAMAGED": "Skadet eller defekt",
+      "WRONG_ITEM": "Feil vare mottatt",
+      "NOT_AS_DESCRIBED": "Ikke som beskrevet",
+      "NO_LONGER_NEEDED": "Trenger den ikke lenger",
+      "OTHER": "Annet"
+    },
+    "refund_method": "Refunder til",
+    "refund_methods": {
+      "ORIGINAL_PAYMENT": "Opprinnelig betalingsmåte",
+      "STORE_CREDIT": "Tilgodehavende"
+    },
+    "cancel": "Avbryt",
+    "submit": "Send forespørsel",
+    "submitted": "Returforespørselen din er sendt.",
+    "cancelled": "Returforespørselen din er kansellert.",
+    "cancel_request": "Kanseller forespørsel",
+    "cancel_confirm": "Kansellere denne returforespørselen?",
+    "empty": "Ingen returforespørsler",
+    "empty_hint": "Du kan be om retur fra en levert bestilling.",
+    "created_at": "Forespurt {date}",
+    "item_count": "{count, plural, one {# vare} other {# varer}}",
+    "refund_amount": "Refusjon",
+    "status": {
+      "REQUESTED": "Venter på gjennomgang",
+      "APPROVED": "Godkjent, send varene tilbake",
+      "REJECTED": "Avslått",
+      "RECEIVED": "Varer mottatt",
+      "REFUND_PENDING": "Refusjon pågår",
+      "REFUNDED": "Refundert",
+      "REFUND_FAILED": "Refusjon mislyktes",
+      "CANCELLED": "Kansellert"
+    }
+  },
+  "wallet": {
+    "title": "Poeng og saldo",
+    "loyalty": "Bonuspoeng",
+    "tier": "Nivå",
+    "tiers": {
+      "MEMBER": "Medlem",
+      "SILVER": "Sølv",
+      "GOLD": "Gull"
+    },
+    "available_points": "Tilgjengelige poeng",
+    "pending_points": "Ventende poeng",
+    "points_value": "Verdi",
+    "expiring": "Utløper snart",
+    "expiring_line": "{points} poeng utløper {date}",
+    "balance": "Tilgodehavende og gavekort",
+    "no_balance": "Du har ikke tilgodehavende eller gavekort.",
+    "available": "Tilgjengelig",
+    "kind": {
+      "STORE_CREDIT": "Tilgodehavende",
+      "GIFT_CARD": "Gavekort"
+    },
+    "account_status": {
+      "ACTIVE": "Aktiv",
+      "FROZEN": "Sperret"
+    },
+    "show_history": "Historikk",
+    "hide_history": "Skjul historikk",
+    "no_history": "Ingen transaksjoner ennå.",
+    "movement": {
+      "CREDIT": "Lagt til",
+      "HOLD": "Reservert for en bestilling",
+      "DEBIT": "Brukt",
+      "RELEASE": "Frigitt"
+    },
+    "points_history": "Poenghistorikk",
+    "no_points_history": "Ingen poengaktivitet ennå.",
+    "activity": {
+      "EARNED": "Opptjent",
+      "REDEEMED": "Brukt"
+    },
+    "order_ref": "bestilling {id}",
+    "load_more": "Last inn flere",
+    "gift_card_code": "Gavekortkode",
+    "redeem": "Løs inn",
+    "gift_card_redeemed": "{amount} er lagt til tilgodehavendet ditt",
+    "saved_cards": "Lagrede kort",
+    "add_card": "Legg til kort",
+    "no_cards": "Du har ingen lagrede kort.",
+    "card": "Kort",
+    "card_expires": "utløper {month}/{year}",
+    "default_card": "Standard",
+    "make_default": "Gjør til standard",
+    "remove_card": "Fjern",
+    "card_saved": "Kort lagret",
+    "card_save_failed": "Kunne ikke lagre kortet",
+    "save_card": "Lagre kort"
+  },
+  "subscription": {
+    "title": "Abonnementer",
+    "empty": "Ingen abonnementer",
+    "empty_hint": "Abonner på produkter du kjøper ofte, så leveres de automatisk.",
+    "every_days": "{count, plural, one {Hver dag} other {Hver #. dag}}",
+    "next_delivery": "Neste levering: {date}",
+    "paused_until": "Satt på pause til {date}",
+    "cancel_reason": "Avsluttet: {reason}",
+    "cancel_confirm": "Avslutte dette abonnementet?",
+    "status": {
+      "ACTIVE": "Aktiv",
+      "PAUSED": "På pause",
+      "PAST_DUE": "Betaling forfalt",
+      "CANCELLED": "Avsluttet"
+    },
+    "actions": {
+      "skip": "Hopp over neste levering",
+      "pause": "Sett på pause",
+      "resume": "Fortsett",
+      "cancel": "Avslutt abonnement"
+    },
+    "done": {
+      "skip": "Neste levering er hoppet over.",
+      "pause": "Abonnementet ditt er satt på pause.",
+      "resume": "Abonnementet ditt er gjenopptatt.",
+      "cancel": "Abonnementet ditt er avsluttet."
+    },
+    "subscribe": "Abonner",
+    "subscribe_title": "Fast levering",
+    "subscribe_description": "Vi leverer dette produktet etter en plan og belaster det lagrede kortet ditt hver gang.",
+    "cancel": "Avbryt",
+    "created": "Abonnement opprettet",
+    "interval": "Levering hver",
+    "first_delivery": "Første levering",
+    "need_card": "Fast levering belastes et lagret kort.",
+    "add_card_link": "Legg til et kort",
+    "payment_card": "Kort som belastes"
+  },
+  "deal": {
+    "title": "Tilbud",
+    "all": "Alle tilbud",
+    "codes": "Rabattkoder",
+    "no_codes": "Ingen rabattkoder er aktive nå",
+    "discounted_products": "Størst rabatt",
+    "percent_off": "{value} % rabatt",
+    "copy_code": "Kopier kode",
+    "code_copied": "Koden {code} er kopiert. Lim den inn i kassen.",
+    "min_order": "Bestillinger fra {amount}",
+    "max_discount": "Opptil {amount} i rabatt",
+    "ends_at": "Slutter {date}",
+    "type": {
+      "FLASH_SALE": "Lynsalg",
+      "SALE": "Salg",
+      "DISCOUNT": "Rabatt",
+      "VOUCHER": "Kupong",
+      "FREE_SHIPPING": "Gratis frakt",
+      "BUY_ONE_GET_ONE": "Kjøp én, få én",
+      "LOYALTY_PROGRAM": "Medlemmer",
+      "BUNDLE_DEAL": "Pakke",
+      "FIRST_PURCHASE_DISCOUNT": "Første bestilling",
+      "REFERRAL_DISCOUNT": "Verving",
+      "SEASONAL_PROMOTION": "Sesong",
+      "CASHBACK": "Cashback"
+    },
+    "flash_sales": "Lynsalg",
+    "flash_opens": "Starter {date}",
+    "flash_live": "Pågår nå",
+    "flash_remaining": "{remaining} av {initial} igjen",
+    "flash_limit": "maks {limit} per kunde"
+  },
+  "privacy": {
+    "title": "Personvern og data",
+    "consents_title": "Slik bruker vi dataene dine",
+    "saved": "Valget ditt er lagret",
+    "purpose": {
+      "SALE_SHARING": {
+        "title": "Selge eller dele personopplysningene mine",
+        "description": "Slå av for å reservere deg mot salg eller deling av opplysningene dine med partnere."
+      },
+      "TARGETED_ADS": {
+        "title": "Tilpasset annonsering",
+        "description": "Annonser basert på hva du ser på og kjøper, på dette nettstedet og andre steder."
+      },
+      "MARKETING_EMAIL": {
+        "title": "Markedsførings-e-post",
+        "description": "Tilbud, nyheter og nyhetsbrev på e-post. E-post om bestillinger sendes alltid."
+      },
+      "MARKETING_SMS": {
+        "title": "Markedsførings-SMS",
+        "description": "Tilbud på SMS. Kostnader for meldinger og data kan påløpe."
+      },
+      "ANALYTICS": {
+        "title": "Analyse",
+        "description": "Bruksstatistikk som hjelper oss å forbedre butikken."
+      }
+    },
+    "requests_title": "Dine dataforespørsler",
+    "request": {
+      "ACCESS": {
+        "action": "Last ned dataene mine",
+        "confirm": "Be om en kopi av personopplysningene vi har om deg?",
+        "name": "Kopi av dataene mine"
+      },
+      "DELETE": {
+        "action": "Slett kontoen min",
+        "confirm": "Slette kontoen og personopplysningene dine? Bestillingsdata vi er pålagt å oppbevare, beholdes. Dette kan ikke angres.",
+        "name": "Sletting av konto"
+      },
+      "OPT_OUT": {
+        "action": "Reserver meg",
+        "confirm": "Reservere deg mot salg og deling av dataene dine?",
+        "name": "Reservasjon"
+      }
+    },
+    "request_opened": "Forespørselen er mottatt. Vi sender deg en e-post når den er ferdig.",
+    "status": {
+      "IN_PROGRESS": "Pågår",
+      "COMPLETED": "Fullført",
+      "PARTIALLY_COMPLETED": "Delvis fullført",
+      "REJECTED": "Avslått"
+    },
+    "due_at": "Frist {date}",
+    "completed_at": "Fullført {date}"
+  },
+  "cookie": {
+    "title": "Informasjonskapsler",
+    "message": "Vi bruker nødvendige informasjonskapsler for at butikken skal fungere. Med ditt samtykke bruker vi også analyse- og annonsekapsler.",
+    "learn_more": "Personvernerklæring",
+    "accept": "Godta alle",
+    "reject": "Kun nødvendige"
+  },
+  "info": {
+    "nav_label": "Informasjon",
+    "updated_at": "Sist oppdatert: {date}",
+    "last_updated": "Desember 2026",
+    "about": {
+      "title": "Om oss",
+      "intro": "CongThanh Ecommerce er en markedsplass som samler kjøpere og uavhengige selgere.",
+      "sections": [
+        {
+          "heading": "Hva vi gjør",
+          "body": "Vi hjelper selgere å nå kunder og gir kjøpere en enkel og trygg måte å handle på: tydelige priser, sporet levering og enkle returer."
+        },
+        {
+          "heading": "Slik jobber vi",
+          "body": "Hver bestilling sjekkes for svindel, betales via sertifiserte betalingsleverandører og sendes med pålitelige transportører. Kundeservice er tilgjengelig via meldinger i appen."
+        }
+      ]
+    },
+    "faq": {
+      "title": "Ofte stilte spørsmål",
+      "intro": "Svar på spørsmålene kundene oftest stiller.",
+      "sections": [
+        {
+          "heading": "Hvordan sporer jeg bestillingen?",
+          "body": "Åpne Mine bestillinger og velg bestillingen. Leveringsforløpet oppdateres når transportøren skanner pakken."
+        },
+        {
+          "heading": "Hvilke betalingsmåter godtar dere?",
+          "body": "Kort, Apple Pay, Google Pay, PayPal og betal senere (Klarna, Affirm, Afterpay) der det er tilgjengelig. Du kan også bruke tilgodehavende, gavekort og bonuspoeng."
+        },
+        {
+          "heading": "Kan jeg endre eller kansellere bestillingen?",
+          "body": "Du kan kansellere en bestilling fra detaljsiden til den er overlevert til transportøren."
+        },
+        {
+          "heading": "Hvordan returnerer jeg en vare?",
+          "body": "Åpne den leverte bestillingen og velg Retur. Se returvilkårene for frister og betingelser."
+        },
+        {
+          "heading": "Må jeg ha konto for å handle?",
+          "body": "Du kan legge varer i handlekurven uten konto. Logg inn for å betale; handlekurven beholdes."
+        }
+      ]
+    },
+    "contact": {
+      "title": "Kontakt oss",
+      "intro": "Raskeste måte å nå oss på er en melding fra kontoen din; vi svarer vanligvis innen én virkedag.",
+      "chat_with_support": "Send melding til kundeservice",
+      "sections": [
+        {
+          "heading": "Spørsmål om en bestilling",
+          "body": "Åpne bestillingen og velg Kontakt kundeservice, så ser vi detaljene med en gang."
+        }
+      ]
+    },
+    "returns": {
+      "title": "Returvilkår",
+      "intro": "Er du ikke fornøyd med en vare, kan du returnere den på vilkårene nedenfor.",
+      "sections": [
+        {
+          "heading": "Frist",
+          "body": "Be om retur innen 30 dager etter levering. Noen kategorier, som personlig pleie eller spesiallagde varer, kan bare returneres ved feil."
+        },
+        {
+          "heading": "Tilstand",
+          "body": "Varene må være ubrukte, i originalemballasje og med alt tilbehør."
+        },
+        {
+          "heading": "Refusjoner",
+          "body": "Når vi har mottatt og sjekket varen, refunderer vi til opprinnelig betalingsmåte eller tilgodehavende, slik du valgte i forespørselen."
+        },
+        {
+          "heading": "Defekte eller feil varer",
+          "body": "Er varen skadet, defekt eller ikke det du bestilte, er returfrakten gratis."
+        }
+      ]
+    },
+    "shipping": {
+      "title": "Fraktvilkår",
+      "intro": "Fraktalternativer, priser og leveringstider for adressen din vises i kassen.",
+      "sections": [
+        {
+          "heading": "Fraktkostnader",
+          "body": "Kostnaden avhenger av transportør, tjeneste og destinasjon og beregnes før du betaler. Koder for gratis frakt brukes i kassen."
+        },
+        {
+          "heading": "Leveringstid",
+          "body": "Hvert alternativ viser forventet leveringstid. Bestillinger overleveres vanligvis til transportøren innen 1–2 virkedager."
+        },
+        {
+          "heading": "Sporing",
+          "body": "Du kan følge hver pakke fra bestillingens detaljside."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Personvernerklæring",
+      "intro": "Denne erklæringen forklarer hvilke personopplysninger vi samler inn, hvorfor, og hvilke valg du har.",
+      "sections": [
+        {
+          "heading": "Opplysninger vi samler inn",
+          "body": "Kontoopplysninger, adresser, bestillinger, betalinger (håndteres av betalingsleverandørene; vi lagrer aldri fullstendige kortnumre), meldinger og hvordan du bruker butikken."
+        },
+        {
+          "heading": "Hvorfor vi bruker dem",
+          "body": "For å behandle bestillinger og betalinger, hindre svindel, gi støtte og, med ditt samtykke, tilpasse tilbud og måle bruk."
+        },
+        {
+          "heading": "Dine valg",
+          "body": "Under Personvern og data på kontoen kan du reservere deg mot salg eller deling av dataene dine, slå av markedsføring, laste ned en kopi av dataene eller slette kontoen."
+        },
+        {
+          "heading": "Informasjonskapsler",
+          "body": "Nødvendige kapsler holder deg innlogget og husker handlekurven. Analyse- og annonsekapsler brukes bare hvis du godtar dem."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Bruksvilkår",
+      "intro": "Ved å bruke butikken godtar du disse vilkårene.",
+      "sections": [
+        {
+          "heading": "Bestillinger",
+          "body": "En bestilling er bekreftet når betalingen er autorisert. Vi kan kansellere bestillinger med prisfeil eller som ikke består svindelkontrollen, og refundere betalingen."
+        },
+        {
+          "heading": "Priser",
+          "body": "Prisene vises i annonsens valuta. Frakt og avgifter legges til i kassen."
+        },
+        {
+          "heading": "Kontoer",
+          "body": "Hold innloggingsopplysningene trygge; du er ansvarlig for aktivitet på kontoen din."
+        },
+        {
+          "heading": "Selgere",
+          "body": "Produktene selges av uavhengige selgere. Vi håndterer betaling, støtte og returer på deres vegne."
+        }
+      ]
+    }
+  },
+  "question": {
+    "title": "Spørsmål og svar",
+    "ask_label": "Still et spørsmål",
+    "ask_placeholder": "Hva vil du vite om dette produktet?",
+    "ask_hint": "Minst {min} tegn",
+    "ask": "Spør",
+    "login_to_ask": "Logg inn for å spørre",
+    "asked": "Spørsmålet ditt er publisert",
+    "empty": "Ingen spørsmål ennå. Bli den første.",
+    "asked_by": "Spurt av {name} {date}",
+    "role": {
+      "SELLER": "Selger",
+      "STAFF": "Ansatt"
+    },
+    "verified_buyer": "Bekreftet kjøper",
+    "your_answer": "Skriv et svar",
+    "answer": "Svar",
+    "answered": "Svaret ditt er publisert"
+  },
+  "claim": {
+    "title": "Problemer med denne bestillingen",
+    "open": "Meld fra om et problem",
+    "open_title": "Meld fra om et problem med denne bestillingen",
+    "open_description": "Kundeservice går gjennom saken og svarer her, vanligvis innen 2 virkedager.",
+    "cancel": "Avbryt",
+    "submit": "Send",
+    "type_label": "Hva skjedde?",
+    "type": {
+      "NOT_RECEIVED": "Jeg har ikke mottatt den",
+      "DAMAGED": "Kom skadet frem",
+      "WRONG_ITEM": "Feil vare",
+      "NOT_AS_DESCRIBED": "Ikke som beskrevet",
+      "OTHER": "Noe annet"
+    },
+    "description": "Detaljer",
+    "description_hint": "Beskriv problemet med minst {min} tegn",
+    "none": "Ingen problemer er meldt for denne bestillingen.",
+    "status": {
+      "OPEN": "Under behandling",
+      "RESOLVED": "Løst",
+      "REJECTED": "Avslått"
+    },
+    "response": "Vårt svar",
+    "submitted": "Takk, vi har mottatt meldingen din"
   }
 }

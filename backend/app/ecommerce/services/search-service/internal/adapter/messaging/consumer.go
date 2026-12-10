@@ -12,20 +12,27 @@ import (
 
 	"github.com/pdcthanh112/CongThanhApp/backend/app/ecommerce/libs/go/platform/money"
 	commonv1 "github.com/pdcthanh112/CongThanhApp/backend/app/ecommerce/libs/go/proto/ecommerce/common/v1"
+	pricingv1 "github.com/pdcthanh112/CongThanhApp/backend/app/ecommerce/libs/go/proto/ecommerce/pricing/v1"
 	productv1 "github.com/pdcthanh112/CongThanhApp/backend/app/ecommerce/libs/go/proto/ecommerce/product/v1"
 	"github.com/pdcthanh112/CongThanhApp/backend/app/ecommerce/services/search-service/internal/domain"
 )
 
-const TopicProductEvents = "ecommerce.product.events"
+const (
+	TopicProductEvents = "ecommerce.product.events"
+	// TopicPricingEvents: PriceChanged cho biết % giảm để sắp xếp theo mức giảm giá.
+	TopicPricingEvents = "ecommerce.pricing.events"
+)
 
 var (
-	upsertedType = string((&productv1.ProductUpserted{}).ProtoReflect().Descriptor().FullName())
-	deletedType  = string((&productv1.ProductDeleted{}).ProtoReflect().Descriptor().FullName())
+	upsertedType     = string((&productv1.ProductUpserted{}).ProtoReflect().Descriptor().FullName())
+	deletedType      = string((&productv1.ProductDeleted{}).ProtoReflect().Descriptor().FullName())
+	priceChangedType = string((&pricingv1.PriceChanged{}).ProtoReflect().Descriptor().FullName())
 )
 
 type Indexer interface {
 	Apply(ctx context.Context, p domain.Product, at time.Time) error
 	Remove(ctx context.Context, id string, at time.Time) error
+	ApplyPrice(ctx context.Context, productID, priceList string, priceMinor, compareAtMinor int64) error
 }
 
 func Handler(ix Indexer) func(ctx context.Context, _ pgx.Tx, env *commonv1.EventEnvelope) error {
@@ -53,9 +60,33 @@ func Handler(ix Indexer) func(ctx context.Context, _ pgx.Tx, env *commonv1.Event
 				return nil
 			}
 			return ix.Remove(ctx, ev.GetProductId(), at)
+		case priceChangedType:
+			ev := &pricingv1.PriceChanged{}
+			if err := env.GetPayload().UnmarshalTo(ev); err != nil {
+				slog.WarnContext(ctx, "bad PriceChanged payload", "err", err)
+				return nil
+			}
+			return applyPrice(ctx, ix, ev)
 		}
 		return nil
 	}
+}
+
+// applyPrice: event cũ không có compare_at thì coi như không giảm giá; compare_at khác currency với giá mới thì bỏ.
+func applyPrice(ctx context.Context, ix Indexer, ev *pricingv1.PriceChanged) error {
+	price := ev.GetNewPrice()
+	if price == nil || price.GetCurrencyCode() == "" {
+		return nil
+	}
+	compareAt := money.ToMinor(price)
+	if c := ev.GetCompareAt(); c != nil {
+		if c.GetCurrencyCode() != price.GetCurrencyCode() {
+			slog.WarnContext(ctx, "compare-at price in another currency ignored", "product", ev.GetProductId())
+		} else {
+			compareAt = money.ToMinor(c)
+		}
+	}
+	return ix.ApplyPrice(ctx, ev.GetProductId(), ev.GetPriceList(), money.ToMinor(price), compareAt)
 }
 
 // ToProduct dựng tài liệu chỉ mục của một sản phẩm gốc: thuộc tính lọc được thành facet, thuộc tính searchable vào

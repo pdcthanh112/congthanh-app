@@ -6,13 +6,13 @@ import type { Locale } from '@/lib/locales';
 
 type Props = {
   params: Promise<{ locale: Locale }>;
-  searchParams: Promise<{ order?: string }>;
+  searchParams: Promise<{ order?: string; session?: string }>;
 };
 
 export default async function ThankYouPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { order } = await searchParams;
+  const { order, session } = await searchParams;
   const t = await getTranslations();
 
   return (
@@ -21,6 +21,7 @@ export default async function ThankYouPage({ params, searchParams }: Props) {
         <h1 className="text-2xl">{t('checkout.thank_you_title')}</h1>
         {order && <p className="font-medium">{t('checkout.order_code', { code: order })}</p>}
         {order && <CheckoutProgress orderCode={order} />}
+        {!order && session && <p>{t('checkout.pending_review')}</p>}
         <p>
           {t('checkout.thank_you_track')}&nbsp;
           <Link href={order ? `/order/${encodeURIComponent(order)}` : PATH.ORDER_PATH_URL.ORDER} className="underline">

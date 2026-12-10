@@ -1,22 +1,12 @@
 import { create } from '@bufbuild/protobuf';
 import { timestampFromDate } from '@bufbuild/protobuf/wkt';
 import { type Database, DB, markProcessed, OutboxWriter } from '@ecommerce/platform';
-import {
-  ProductRatingChangedSchema,
-  ReviewModeratedSchema,
-  ReviewRepliedSchema,
-  ReviewSubmittedSchema,
-} from '@ecommerce/proto/ecommerce/review/v1/review_events_pb';
+import { ProductRatingChangedSchema, ReviewModeratedSchema, ReviewRepliedSchema, ReviewSubmittedSchema } from '@ecommerce/proto/ecommerce/review/v1/review_events_pb';
 import { Inject, Injectable } from '@nestjs/common';
 import type { ReadRepositories, ReviewEvents, TransactionScope, UnitOfWork } from '../../../application/ports.js';
 import { averageOf, countOf, type RatingSummary } from '../../../domain/rating-summary.js';
 import type { Review } from '../../../domain/review.js';
-import {
-  type Conn,
-  DrizzlePurchaseRepository,
-  DrizzleReviewRepository,
-  DrizzleSummaryRepository,
-} from './repositories.js';
+import { type Conn, DrizzlePurchaseRepository, DrizzleQuestionRepository, DrizzleReviewRepository, DrizzleSummaryRepository } from './repositories.js';
 import type * as schema from './schema.js';
 import { outbox, processedEvents } from './schema.js';
 
@@ -100,6 +90,7 @@ export class DrizzleUnitOfWork implements UnitOfWork {
       work({
         reviews: new DrizzleReviewRepository(tx),
         purchases: new DrizzlePurchaseRepository(tx),
+        questions: new DrizzleQuestionRepository(tx),
         summaries: new DrizzleSummaryRepository(tx),
         events: new OutboxReviewEvents(tx, this.writer),
         markProcessed: (eventId, consumer) => markProcessed(tx, processedEvents, eventId, consumer),
@@ -112,6 +103,7 @@ export function readRepositories(db: Database<typeof schema>): ReadRepositories 
   return {
     reviews: new DrizzleReviewRepository(db),
     purchases: new DrizzlePurchaseRepository(db),
+    questions: new DrizzleQuestionRepository(db),
     summaries: new DrizzleSummaryRepository(db),
   };
 }

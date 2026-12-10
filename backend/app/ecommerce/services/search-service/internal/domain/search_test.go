@@ -23,3 +23,21 @@ func TestSearchable(t *testing.T) {
 		t.Fatal("status mapping")
 	}
 }
+
+func TestDiscountPercent(t *testing.T) {
+	cases := []struct {
+		price, compareAt int64
+		want             int
+	}{
+		{1500, 2000, 25},
+		{1999, 3000, 33},
+		{2000, 2000, 0},
+		{2500, 2000, 0},
+		{1000, 0, 0},
+	}
+	for _, c := range cases {
+		if got := DiscountPercent(c.price, c.compareAt); got != c.want {
+			t.Errorf("DiscountPercent(%d, %d): got %d, want %d", c.price, c.compareAt, got, c.want)
+		}
+	}
+}

@@ -8,6 +8,7 @@ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server
 import AppHeader from '@/components/app-component/AppHeader';
 import AppFooter from '@/components/app-component/AppFooter';
 import ChatWidget from '@/features/chat/ChatWidget';
+import CookieConsent from '@/components/CookieConsent';
 import AppNavbar from '@/components/app-component/AppNavbar';
 import AppContent from '@/components/app-component/AppContent';
 import Providers from '../providers';
@@ -74,6 +75,7 @@ export default async function Layout({ children, params }: { children: React.Rea
             </AppContent>
             <AppFooter />
             <ChatWidget />
+            <CookieConsent />
           </Providers>
         </NextIntlClientProvider>
       </body>

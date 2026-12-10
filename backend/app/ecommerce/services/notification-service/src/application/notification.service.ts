@@ -67,9 +67,7 @@ export class NotificationService {
 
   /** Đẩy realtime sau commit; lỗi Redis không làm mất thông báo (vẫn có trong danh sách). */
   async publish(created: readonly (Notification | undefined)[]): Promise<void> {
-    await Promise.allSettled(
-      created.filter((n): n is Notification => !!n).map((n) => this.realtime.notificationCreated(n)),
-    );
+    await Promise.allSettled(created.filter((n): n is Notification => !!n).map((n) => this.realtime.notificationCreated(n)));
   }
 
   /** Admin gửi thủ công cho một người (ví dụ CSKH). */
@@ -113,5 +111,19 @@ export class NotificationService {
   registerFcmToken(userId: string, token: string, platform: string) {
     if (!token.trim()) throw DomainError.invalid('token is required');
     return this.read.devices.addFcmToken(userId, token.trim(), platform);
+  }
+
+  /** Đăng ký "báo khi có hàng" cho sản phẩm; gọi lại không tạo trùng. */
+  subscribeStockAlert(userId: string, productId: string) {
+    if (!productId.trim()) throw DomainError.invalid('productId is required');
+    return this.uow.run((tx) => tx.views.addStockAlert(userId, productId.trim()));
+  }
+
+  unsubscribeStockAlert(userId: string, productId: string) {
+    return this.uow.run((tx) => tx.views.removeStockAlert(userId, productId));
+  }
+
+  hasStockAlert(userId: string, productId: string) {
+    return this.uow.run((tx) => tx.views.hasStockAlert(userId, productId));
   }
 }

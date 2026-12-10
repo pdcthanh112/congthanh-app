@@ -11,6 +11,7 @@ import com.congthanh.loyaltyservice.application.port.out.LoyaltyRepository;
 import com.congthanh.loyaltyservice.domain.event.LoyaltyEvent;
 import com.congthanh.loyaltyservice.domain.model.Lot;
 import com.congthanh.loyaltyservice.domain.model.Member;
+import com.congthanh.loyaltyservice.domain.model.PointsActivity;
 import com.congthanh.loyaltyservice.domain.model.Tier;
 import com.congthanh.platform.outbox.OutboxWriter;
 import com.google.protobuf.Message;
@@ -84,6 +85,24 @@ class JdbcLoyaltyRepository implements LoyaltyRepository {
         for (LoyaltyEvent e : m.pullEvents()) {
             outbox.write(AGGREGATE, m.customerId(), toProto(e));
         }
+    }
+
+    @Override
+    public List<PointsActivity> history(String customerId, Instant before, int limit) {
+        return jdbc.sql("""
+                        SELECT * FROM (
+                            SELECT 'EARNED' AS kind, order_id, points, status, earned_at AS at FROM lots WHERE customer_id = :c
+                            UNION ALL
+                            SELECT 'REDEEMED', order_id, points, status, updated_at FROM redemptions
+                            WHERE customer_id = :c AND status = 'REDEEMED'
+                        ) h
+                        WHERE CAST(:before AS TIMESTAMPTZ) IS NULL OR at < :before
+                        ORDER BY at DESC
+                        LIMIT :limit""")
+                .param("c", customerId).param("before", ts(before)).param("limit", limit)
+                .query((rs, i) -> new PointsActivity(PointsActivity.Kind.valueOf(rs.getString("kind")), rs.getString("order_id"),
+                        rs.getLong("points"), rs.getString("status"), rs.getTimestamp("at").toInstant()))
+                .list();
     }
 
     @Override

@@ -1,14 +1,12 @@
-import type { Broadcast, BroadcastAudience } from '../domain/broadcast.js';
-import type { Category, Channel, Delivery, DeliveryStatus, Message, Notification } from '../domain/notification.js';
-import type { Preferences } from '../domain/preferences.js';
+import type { Broadcast, BroadcastAudience } from "../domain/broadcast.js";
+import type { Category, Channel, Delivery, DeliveryStatus, Message, Notification } from "../domain/notification.js";
+import type { Preferences } from "../domain/preferences.js";
 
-/** Một thông báo kèm các kênh ngoài cần xếp hàng gửi. */
 export interface NewNotification {
   notification: Notification;
   channels: readonly Channel[];
 }
 
-/** Cách xếp hàng lượt gửi: ưu tiên (số nhỏ gửi trước) và chiến dịch sinh ra nó, nếu có. */
 export interface EnqueueOptions {
   priority: number;
   broadcastId?: string;
@@ -16,25 +14,15 @@ export interface EnqueueOptions {
 
 export interface NotificationRepository {
   /** Chèn nếu dedupKey chưa có; trả undefined nếu đã tồn tại (event giao lại). */
-  insertIfNew(
-    n: Notification,
-    channels: readonly Channel[],
-    now: Date,
-    opts: EnqueueOptions,
-  ): Promise<Notification | undefined>;
+  insertIfNew(n: Notification, channels: readonly Channel[], now: Date, opts: EnqueueOptions): Promise<Notification | undefined>;
   /**
    * Chèn cả lô trong một câu lệnh, bỏ qua dedupKey đã có (idempotent khi chạy lại một trang người nhận).
    * Trả về các thông báo vừa tạo thật.
    */
   insertManyIfNew(items: readonly NewNotification[], now: Date, opts: EnqueueOptions): Promise<Notification[]>;
-  list(
-    userId: string,
-    unreadOnly: boolean,
-    limit: number,
-    offset: number,
-  ): Promise<{ items: Notification[]; total: number }>;
+  list(userId: string, unreadOnly: boolean, limit: number, offset: number): Promise<{ items: Notification[]; total: number }>;
   unreadCount(userId: string): Promise<number>;
-  markRead(userId: string, ids: readonly string[] | 'ALL', at: Date): Promise<number>;
+  markRead(userId: string, ids: readonly string[] | "ALL", at: Date): Promise<number>;
   get(id: string): Promise<Notification | undefined>;
 }
 
@@ -75,23 +63,22 @@ export interface LocalViews {
   watch(customerId: string, productId: string): Promise<void>;
   unwatch(customerId: string, productId: string): Promise<void>;
   watchers(productId: string): Promise<string[]>;
-  /** Cập nhật giá/tồn mới nhất, trả về giá trị cũ để phát hiện giảm giá/có hàng lại. */
+  addStockAlert(customerId: string, productId: string): Promise<void>;
+  removeStockAlert(customerId: string, productId: string): Promise<void>;
+  hasStockAlert(customerId: string, productId: string): Promise<boolean>;
+  takeStockAlerts(productId: string): Promise<string[]>;
   updateProduct(
     productId: string,
     patch: { name?: string; priceMinor?: number; currency?: string; available?: number },
-  ): Promise<
-    { name: string | null; priceMinor: number | null; currency: string | null; available: number | null } | undefined
-  >;
+  ): Promise<{ name: string | null; priceMinor: number | null; currency: string | null; available: number | null } | undefined>;
 }
 
-/** Số lượt gửi của một chiến dịch theo kênh và trạng thái. */
 export interface DeliveryCount {
   channel: Channel;
   status: DeliveryStatus;
   count: number;
 }
 
-/** Chiến dịch gửi hàng loạt (ADR 0034). */
 export interface BroadcastRepository {
   /** Lưu chiến dịch mới; đã có (createdBy, idempotencyKey) thì không lưu mà trả chiến dịch cũ. */
   insertOrGet(b: Broadcast, idempotencyKey: string): Promise<Broadcast>;
@@ -192,11 +179,11 @@ export interface NotifyRequest {
   channels: readonly Channel[];
 }
 
-export const UNIT_OF_WORK = Symbol('UNIT_OF_WORK');
-export const READ_REPOSITORIES = Symbol('READ_REPOSITORIES');
-export const RECIPIENT_DIRECTORY = Symbol('RECIPIENT_DIRECTORY');
-export const CHANNEL_SENDERS = Symbol('CHANNEL_SENDERS');
-export const REALTIME = Symbol('REALTIME');
-export const CLOCK = Symbol('CLOCK');
-export const ID_GENERATOR = Symbol('ID_GENERATOR');
-export const SEND_RATE_LIMITER = Symbol('SEND_RATE_LIMITER');
+export const UNIT_OF_WORK = Symbol("UNIT_OF_WORK");
+export const READ_REPOSITORIES = Symbol("READ_REPOSITORIES");
+export const RECIPIENT_DIRECTORY = Symbol("RECIPIENT_DIRECTORY");
+export const CHANNEL_SENDERS = Symbol("CHANNEL_SENDERS");
+export const REALTIME = Symbol("REALTIME");
+export const CLOCK = Symbol("CLOCK");
+export const ID_GENERATOR = Symbol("ID_GENERATOR");
+export const SEND_RATE_LIMITER = Symbol("SEND_RATE_LIMITER");

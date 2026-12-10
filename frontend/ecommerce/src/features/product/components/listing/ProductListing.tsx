@@ -19,6 +19,7 @@ import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import BrandFilter from './BrandFilter';
+import FacetFilter from './FacetFilter';
 
 const CATEGORY_PREVIEW = 10;
 
@@ -100,6 +101,8 @@ export default function ProductListing() {
         )}
 
         <BrandFilter selected={filter.brand ?? []} onChange={(brand) => setFilter({ ...filter, brand })} />
+
+        <FacetFilter filter={filter} onChange={setFilter} />
 
         <fieldset>
           <legend className="mb-2 font-semibold">{t('rating_filter')}</legend>

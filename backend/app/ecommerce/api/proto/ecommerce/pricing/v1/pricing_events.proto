@@ -15,4 +15,7 @@ message PriceChanged {
   ecommerce.common.v1.Money new_price = 4;
   string reason = 5;
   google.protobuf.Timestamp effective_at = 6;
+  // Giá gạch ngang của bảng giá lúc đổi: max(giá thường, compare_at khai báo). Bằng new_price khi không có giảm giá;
+  // trống ở event cũ. Search dùng để tính % giảm khi sắp xếp theo mức giảm.
+  ecommerce.common.v1.Money compare_at = 7;
 }

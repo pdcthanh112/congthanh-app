@@ -37,3 +37,22 @@ export type StoredValueMovement = {
   balanceAfter: number;
   at: string;
 };
+
+export type LoyaltyActivity = {
+  kind: 'EARNED' | 'REDEEMED';
+  orderId: string | null;
+  points: number;
+  status: string;
+  at: string;
+};
+
+export type SavedPaymentMethod = {
+  id: string;
+  brand: string | null;
+  last4: string | null;
+  expMonth: number;
+  expYear: number;
+  isDefault: boolean;
+  token: string;
+  createdAt: string;
+};

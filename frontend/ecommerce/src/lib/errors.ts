@@ -4,6 +4,19 @@ import { GraphQLRequestError } from '@/graphql/client';
 /** Khoá dịch (namespace "error") tương ứng với một lỗi API, để hiển thị thông điệp thân thiện thay vì lỗi thô. */
 export type ErrorKey = 'generic' | 'unauthenticated' | 'forbidden' | 'not_found' | 'bad_input' | 'unavailable' | 'network';
 
+/** Mã lỗi nghiệp vụ backend gửi kèm (PRICE_CHANGED, PROMOTION_INVALID…), nếu có. */
+export function errorReason(error: unknown): string | undefined {
+  if (error instanceof GraphQLRequestError) return error.errors[0]?.extensions?.reason;
+  if (error instanceof AxiosError) {
+    const data: unknown = error.response?.data;
+    if (data && typeof data === 'object') {
+      const code = (data as { code?: unknown; errorCode?: unknown }).code ?? (data as { errorCode?: unknown }).errorCode;
+      return typeof code === 'string' ? code : undefined;
+    }
+  }
+  return undefined;
+}
+
 export function errorKey(error: unknown): ErrorKey {
   if (error instanceof GraphQLRequestError) {
     switch (error.code) {

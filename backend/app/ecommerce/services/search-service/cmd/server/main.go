@@ -65,7 +65,7 @@ func run() error {
 
 	var bg []func(context.Context) error
 	if len(cfg.KafkaBrokers) > 0 {
-		cons, err := kafka.NewConsumer(kafka.ConsumerConfig{Brokers: cfg.KafkaBrokers, Group: cfg.KafkaGroup, Topics: []string{messaging.TopicProductEvents}}, nil, messaging.Handler(svc))
+		cons, err := kafka.NewConsumer(kafka.ConsumerConfig{Brokers: cfg.KafkaBrokers, Group: cfg.KafkaGroup, Topics: []string{messaging.TopicProductEvents, messaging.TopicPricingEvents}}, nil, messaging.Handler(svc))
 		if err != nil {
 			return err
 		}

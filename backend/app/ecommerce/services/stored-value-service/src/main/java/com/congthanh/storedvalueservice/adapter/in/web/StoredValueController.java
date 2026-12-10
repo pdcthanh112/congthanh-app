@@ -3,11 +3,13 @@ package com.congthanh.storedvalueservice.adapter.in.web;
 import com.congthanh.storedvalueservice.application.port.in.StoredValueUseCases;
 import com.congthanh.storedvalueservice.domain.exception.StoredValueException;
 import com.congthanh.storedvalueservice.domain.model.Account;
+import com.congthanh.storedvalueservice.domain.model.GiftCard;
 import com.congthanh.storedvalueservice.domain.model.Movement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -50,14 +52,23 @@ class StoredValueController {
         return h.stream().map(MovementDto::of).toList();
     }
 
-    // ---- CSKH / tài chính ----
+    @PostMapping("/gift-cards/redeem")
+    MovementDto redeemGiftCard(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody RedeemGiftCardRequest req) {
+        return MovementDto.of(storedValue.redeemGiftCard(jwt.getSubject(), req.code()));
+    }
+
+    @PostMapping("/gift-cards")
+    @ResponseStatus(HttpStatus.CREATED)
+    GiftCardDto issueGiftCard(@Valid @RequestBody IssueGiftCardRequest req) {
+        var issued = storedValue.issueGiftCard(req.amount(), req.currency(), req.reference(), req.expiresAt());
+        return GiftCardDto.of(issued.card(), issued.code());
+    }
 
     @GetMapping("/customers/{customerId}")
     List<AccountDto> ofCustomer(@PathVariable String customerId) {
         return storedValue.accounts(customerId).stream().map(AccountDto::of).toList();
     }
 
-    /** Cộng store credit (bồi thường, điều chỉnh). reference là khoá idempotency, ví dụ mã ticket. */
     @PostMapping("/credits")
     @ResponseStatus(HttpStatus.CREATED)
     MovementDto credit(@Valid @RequestBody CreditRequest req) {
@@ -78,6 +89,20 @@ class StoredValueController {
 
     record CreditRequest(@NotBlank String customerId, @NotNull @Positive BigDecimal amount, @NotBlank String currency,
                          @NotBlank String reason, @NotBlank String reference) {
+    }
+
+    record RedeemGiftCardRequest(@NotBlank @Size(max = 64) String code) {
+    }
+
+    record IssueGiftCardRequest(@NotNull @Positive BigDecimal amount, @NotBlank String currency,
+                                @NotBlank @Size(max = 128) String reference, Instant expiresAt) {
+    }
+
+    record GiftCardDto(String id, String code, String last4, BigDecimal amount, String currency, String status,
+                       Instant expiresAt) {
+        static GiftCardDto of(GiftCard c, String code) {
+            return new GiftCardDto(c.id(), code, c.last4(), c.amount(), c.currency(), c.status().name(), c.expiresAt());
+        }
     }
 
     record AccountDto(String id, String kind, String currency, BigDecimal balance, BigDecimal available, String status) {

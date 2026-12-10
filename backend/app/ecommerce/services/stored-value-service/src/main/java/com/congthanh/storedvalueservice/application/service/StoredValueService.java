@@ -1,10 +1,12 @@
 package com.congthanh.storedvalueservice.application.service;
 
 import com.congthanh.storedvalueservice.application.port.in.StoredValueUseCases;
+import com.congthanh.storedvalueservice.application.port.out.GiftCardCodes;
 import com.congthanh.storedvalueservice.application.port.out.Ids;
 import com.congthanh.storedvalueservice.application.port.out.StoredValueRepository;
 import com.congthanh.storedvalueservice.domain.exception.StoredValueException;
 import com.congthanh.storedvalueservice.domain.model.Account;
+import com.congthanh.storedvalueservice.domain.model.GiftCard;
 import com.congthanh.storedvalueservice.domain.model.Hold;
 import com.congthanh.storedvalueservice.domain.model.Movement;
 import lombok.RequiredArgsConstructor;
@@ -14,22 +16,24 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class StoredValueService implements StoredValueUseCases {
-    /** Số giao dịch tối đa mỗi trang lịch sử và số hold hết hạn xử lý mỗi lượt. */
     private static final int MAX_PAGE_SIZE = 500;
     private static final int EXPIRED_HOLD_BATCH = 200;
 
-    /** Giữ chỗ dài hơn thời gian sống của saga checkout (cổng redirect có thể mất vài phút) rồi tự trả lại. */
     static final Duration HOLD_TTL = Duration.ofHours(2);
+    /** Lý do của movement khi khách nhập mã thẻ quà tặng; ledger chuyển nợ thẻ chưa dùng sang store credit. */
+    static final String GIFT_CARD_REASON = "GIFT_CARD_REDEMPTION";
     static final Set<String> CREDIT_REASONS = Set.of("RETURN_REFUND", "GOODWILL", "ADJUSTMENT", "REFERRAL_REWARD");
 
     private final StoredValueRepository repo;
     private final Ids ids;
+    private final GiftCardCodes codes;
     private final TransactionTemplate tx;
     private final Clock clock;
 
@@ -119,6 +123,37 @@ public class StoredValueService implements StoredValueUseCases {
                 a.unfreeze();
             }
             repo.save(a);
+        });
+    }
+
+    @Override
+    public IssuedGiftCard issueGiftCard(BigDecimal amount, String currency, String reference, Instant expiresAt) {
+        return tx.execute(s -> {
+            var existing = repo.findGiftCardByReference(reference);
+            if (existing.isPresent()) {
+                return new IssuedGiftCard(existing.get(), null);
+            }
+            String code = codes.next();
+            GiftCard card = GiftCard.issue(ids.next(), code, amount, currency, reference, expiresAt, clock.instant());
+            repo.saveGiftCard(card);
+            return new IssuedGiftCard(card, code);
+        });
+    }
+
+    @Override
+    public Movement redeemGiftCard(String customerId, String code) {
+        String fingerprint = GiftCard.fingerprint(code);
+        return tx.execute(s -> {
+            // Không nói rõ mã sai hay không tồn tại để không giúp dò mã.
+            GiftCard card = repo.lockGiftCard(fingerprint)
+                    .orElseThrow(() -> StoredValueException.notFound("gift card code is not valid"));
+            card.redeem(customerId, clock.instant());
+            Account a = repo.lockAccount(customerId, Account.Kind.STORE_CREDIT, card.currency())
+                    .orElseGet(() -> Account.open(ids.next(), customerId, Account.Kind.STORE_CREDIT, card.currency(), clock.instant()));
+            Movement m = a.credit(card.amount(), GIFT_CARD_REASON, "gift-card:" + card.id(), clock.instant());
+            repo.saveGiftCard(card);
+            repo.save(a);
+            return m;
         });
     }
 

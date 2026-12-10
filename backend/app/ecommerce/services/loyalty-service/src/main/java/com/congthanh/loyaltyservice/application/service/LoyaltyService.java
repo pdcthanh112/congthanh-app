@@ -6,6 +6,7 @@ import com.congthanh.loyaltyservice.application.port.out.LoyaltyRepository;
 import com.congthanh.loyaltyservice.application.port.out.LoyaltyRepository.Redemption;
 import com.congthanh.loyaltyservice.domain.exception.LoyaltyException;
 import com.congthanh.loyaltyservice.domain.model.Member;
+import com.congthanh.loyaltyservice.domain.model.PointsActivity;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -20,8 +21,8 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class LoyaltyService implements LoyaltyUseCases {
-    /** Số khách xử lý mỗi lượt dọn điểm (xác nhận, hết hạn). */
     private static final int HOUSEKEEPING_BATCH = 500;
+    private static final int HISTORY_MAX_LIMIT = 100;
 
     private final LoyaltyRepository repo;
     private final Ids ids;
@@ -34,6 +35,14 @@ public class LoyaltyService implements LoyaltyUseCases {
         Member m = repo.find(customerId).orElseGet(() -> new Member(customerId, null, List.of(), 0));
         return new Summary(customerId, m.tier(), m.available(), m.pending(), m.value(m.available(), rules), rules.currency(),
                 m.lots());
+    }
+
+    @Override
+    public List<PointsActivity> history(String customerId, Instant before, int limit) {
+        if (limit <= 0) {
+            throw LoyaltyException.invalid("limit must be positive: " + limit);
+        }
+        return repo.history(customerId, before, Math.min(limit, HISTORY_MAX_LIMIT));
     }
 
     @Override
@@ -65,7 +74,7 @@ public class LoyaltyService implements LoyaltyUseCases {
     @Override
     public void refunded(String orderId, BigDecimal amount, String currency, String reason) {
         if (!rules.currency().equals(currency)) {
-            return; 
+            return;
         }
         repo.customerOfOrder(orderId).ifPresent(c -> tx.executeWithoutResult(s -> {
             Member m = repo.lock(c);

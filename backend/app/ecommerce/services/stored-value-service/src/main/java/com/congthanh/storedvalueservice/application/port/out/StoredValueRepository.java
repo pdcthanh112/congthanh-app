@@ -1,6 +1,7 @@
 package com.congthanh.storedvalueservice.application.port.out;
 
 import com.congthanh.storedvalueservice.domain.model.Account;
+import com.congthanh.storedvalueservice.domain.model.GiftCard;
 import com.congthanh.storedvalueservice.domain.model.Hold;
 import com.congthanh.storedvalueservice.domain.model.Movement;
 
@@ -29,4 +30,12 @@ public interface StoredValueRepository {
     void saveHold(Hold hold);
 
     List<Hold> expiredHolds(Instant now, int limit);
+
+    /** Khoá thẻ theo dấu vân tay mã tới hết transaction. */
+    Optional<GiftCard> lockGiftCard(String fingerprint);
+
+    Optional<GiftCard> findGiftCardByReference(String reference);
+
+    /** Thêm mới hoặc cập nhật trạng thái thẻ. */
+    void saveGiftCard(GiftCard card);
 }

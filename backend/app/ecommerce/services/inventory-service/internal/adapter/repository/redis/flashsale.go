@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -66,7 +67,8 @@ func (s *FlashSaleStore) Load(ctx context.Context, saleID, productID string, cfg
 	}
 	pipe := s.rdb.TxPipeline()
 	pipe.HSet(ctx, k[0], "remaining", cfg.Quantity, "limit", cfg.PerCustomerLimit, "open", 0,
-		"opens_at", cfg.OpensAt.UnixMilli(), "admit_rate", cfg.AdmitPerSecond, "admit_burst", cfg.AdmitBurst)
+		"opens_at", cfg.OpensAt.UnixMilli(), "ends_at", cfg.EndsAt.UnixMilli(), "admit_rate", cfg.AdmitPerSecond,
+		"admit_burst", cfg.AdmitBurst)
 	pipe.Expire(ctx, k[0], cfg.TTL)
 	pipe.SAdd(ctx, activeKey, saleID+sep+productID)
 	_, err = pipe.Exec(ctx)
@@ -189,6 +191,44 @@ func (s *FlashSaleStore) Queue(ctx context.Context, saleID, productID, customerI
 		Rank: v[0], Admitted: v[1], Length: v[2], Remaining: int32(v[3]),
 		OpensAt: time.UnixMilli(v[4]), AdmitPerSecond: int32(v[5]),
 	}, nil
+}
+
+func (s *FlashSaleStore) Active(ctx context.Context) ([]app.FlashSaleListing, error) {
+	members, err := s.rdb.SMembers(ctx, activeKey).Result()
+	if err != nil {
+		return nil, err
+	}
+	out := make([]app.FlashSaleListing, 0, len(members))
+	for _, m := range members {
+		sale, product, _ := strings.Cut(m, sep)
+		v, err := s.rdb.HMGet(ctx, keys(sale, product)[0], "initial", "remaining", "limit", "opens_at", "ends_at", "admit_rate").Result()
+		if err != nil {
+			return nil, err
+		}
+		if v[0] == nil {
+			continue // state đã hết hạn hoặc bị dọn
+		}
+		l := app.FlashSaleListing{
+			SaleID: sale, ProductID: product, Initial: int32(hashInt(v[0])), Remaining: int32(hashInt(v[1])),
+			PerCustomerLimit: int32(hashInt(v[2])), OpensAt: time.UnixMilli(hashInt(v[3])).UTC(), WaitingRoom: hashInt(v[5]) > 0,
+		}
+		if ends := hashInt(v[4]); ends > 0 {
+			t := time.UnixMilli(ends).UTC()
+			l.EndsAt = &t
+		}
+		out = append(out, l)
+	}
+	return out, nil
+}
+
+// hashInt đọc số nguyên từ giá trị HMGET (chuỗi hoặc nil); giá trị hỏng coi như 0.
+func hashInt(v any) int64 {
+	str, ok := v.(string)
+	if !ok {
+		return 0
+	}
+	n, _ := strconv.ParseInt(str, 10, 64) // giá trị do chính service ghi, hỏng thì coi như 0
+	return n
 }
 
 func (s *FlashSaleStore) Drain(ctx context.Context, saleID, productID string) (int32, int32, error) {

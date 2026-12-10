@@ -1,13 +1,13 @@
-import type { CheckoutSessionDto, DiscountQuote, OrderAddress, ProductSummary, Recommendation, RecommendationKind, StockLevel } from "@ecommerce/clients";
-import { DomainError, type Principal } from "@ecommerce/platform";
-import { type Money, multiplyMoney, sumMoney } from "@ecommerce/shared";
-import { Inject, Injectable } from "@nestjs/common";
+import type { CheckoutSessionDto, DiscountQuote, OrderAddress, ProductSummary, Recommendation, RecommendationKind, StockLevel } from '@ecommerce/clients';
+import { DomainError, type Principal } from '@ecommerce/platform';
+import { type Money, multiplyMoney, sumMoney } from '@ecommerce/shared';
+import { Inject, Injectable } from '@nestjs/common';
 import {
   ADDRESSES,
   type AddressPort,
   CARTS,
-  CHECKOUTS,
   type CartPort,
+  CHECKOUTS,
   type CheckoutPort,
   INVENTORY,
   type InventoryPort,
@@ -21,14 +21,14 @@ import {
   type RecommendationPort,
   SEARCH,
   type SearchPort,
-} from "./ports.js";
+} from './ports.js';
 
 export const MAX_QUANTITY = 999;
 /** Ghi chú đơn hàng bị cắt bớt nếu dài hơn. */
 const MAX_NOTE_LENGTH = 500;
 
 /** Lý do một dòng giỏ không mua được. */
-export type CartLineIssue = "UNAVAILABLE" | "OUT_OF_STOCK" | "INSUFFICIENT_STOCK";
+export type CartLineIssue = 'UNAVAILABLE' | 'OUT_OF_STOCK' | 'INSUFFICIENT_STOCK';
 
 export interface CartLineView {
   id: number;
@@ -50,9 +50,9 @@ export interface CartSnapshot {
   checkoutReady: boolean;
 }
 
-export type PaymentMethod = "CARD" | "APPLE_PAY" | "GOOGLE_PAY" | "PAYPAL" | "AFFIRM" | "KLARNA" | "AFTERPAY";
+export type PaymentMethod = 'CARD' | 'APPLE_PAY' | 'GOOGLE_PAY' | 'PAYPAL' | 'AFFIRM' | 'KLARNA' | 'AFTERPAY';
 
-const REDIRECT_METHODS: ReadonlySet<PaymentMethod> = new Set(["PAYPAL", "AFFIRM", "KLARNA", "AFTERPAY"]);
+const REDIRECT_METHODS: ReadonlySet<PaymentMethod> = new Set(['PAYPAL', 'AFFIRM', 'KLARNA', 'AFTERPAY']);
 
 export interface CheckoutCommand {
   idempotencyKey: string;
@@ -64,6 +64,35 @@ export interface CheckoutCommand {
   note?: string | null;
   expectedTotal?: number | null;
   deviceId?: string | null;
+  clientIp?: string;
+}
+
+export interface OpenCheckoutCommand {
+  idempotencyKey: string;
+  shippingAddressId?: string | null;
+  promotionCode?: string | null;
+  note?: string | null;
+}
+
+/** Trường undefined là giữ nguyên; carrier và serviceCode phải đi cùng nhau. */
+export interface UpdateCheckoutCommand {
+  shippingAddressId?: string;
+  promotionCode?: string;
+  removePromotion?: boolean;
+  carrier?: string;
+  serviceCode?: string;
+  note?: string | null;
+}
+
+export interface PlaceCheckoutCommand {
+  idempotencyKey: string;
+  paymentMethod: PaymentMethod;
+  paymentToken?: string | null;
+  returnUrl?: string | null;
+  deviceId?: string | null;
+  expectedTotal?: number | null;
+  storeCredit?: number | null;
+  loyaltyPoints?: number | null;
   clientIp?: string;
 }
 
@@ -122,7 +151,7 @@ export class StorefrontService {
     if (!product?.active) throw DomainError.notFound(`product ${productId} not found`);
     const level = (await this.stockOrEmpty([productId], p.token)).get(productId);
     if (level && level.available < quantity) {
-      throw DomainError.conflict(`only ${level.available} left in stock`, "INSUFFICIENT_STOCK");
+      throw DomainError.conflict(`only ${level.available} left in stock`, 'INSUFFICIENT_STOCK');
     }
     const cartId = await this.carts.ensureDefault(p.id, p.token);
     await this.carts.addItem(p.token, cartId, productId, quantity);
@@ -151,31 +180,50 @@ export class StorefrontService {
 
   async quotePromotion(p: Principal, code: string): Promise<DiscountQuote & { subtotal: Money; total: Money }> {
     const cart = await this.cart(p);
-    if (cart.lines.length === 0) throw DomainError.invalid("cart is empty", "CART_EMPTY");
+    if (cart.lines.length === 0) throw DomainError.invalid('cart is empty', 'CART_EMPTY');
     const subtotal = cart.subtotal;
-    if (!subtotal) throw DomainError.conflict("no purchasable items in the cart", "CART_NOT_PURCHASABLE");
+    if (!subtotal) throw DomainError.conflict('no purchasable items in the cart', 'CART_NOT_PURCHASABLE');
     const q = await this.promotions.quote(code.trim().toUpperCase(), p.id, subtotal);
     const discount = q.valid && q.discount ? q.discount : null;
     const total = discount ? { ...subtotal, amountMinor: Math.max(0, subtotal.amountMinor - discount.amountMinor) } : subtotal;
     return { ...q, discount, subtotal, total };
   }
 
-  async checkout(p: Principal, cmd: CheckoutCommand) {
-    if (!/^[A-Za-z0-9_-]{16,64}$/.test(cmd.idempotencyKey)) {
-      throw DomainError.invalid("idempotencyKey must be 16-64 url-safe characters");
+  /**
+   * Đặt hàng một bước (mở phiên rồi đặt ngay). Giữ cho client cũ; web dùng openCheckout → updateCheckout →
+   * placeCheckout để khách thấy phí ship, thuế và chọn hãng vận chuyển trước khi đặt.
+   */
+  async checkout(p: Principal, cmd: CheckoutCommand): Promise<CheckoutOutcome> {
+    requireIdempotencyKey(cmd.idempotencyKey);
+    requireReturnUrl(cmd);
+    const opened = await this.openCheckout(p, {
+      idempotencyKey: cmd.idempotencyKey,
+      shippingAddressId: cmd.shippingAddressId ?? null,
+      promotionCode: cmd.promotionCode ?? null,
+      note: cmd.note ?? null,
+    });
+    const promotionCode = cmd.promotionCode?.trim().toUpperCase() || null;
+    if (promotionCode && opened.session.status === 'OPEN' && opened.session.promotionError) {
+      throw DomainError.invalid(`promotion ${promotionCode}: ${opened.session.promotionError}`, 'PROMOTION_INVALID');
     }
-    if (REDIRECT_METHODS.has(cmd.paymentMethod) && !cmd.returnUrl) {
-      throw DomainError.invalid(`returnUrl is required for ${cmd.paymentMethod}`);
-    }
+    return this.placeCheckout(p, opened.checkoutSessionId, cmd);
+  }
+
+  /**
+   * Mở phiên checkout từ giỏ mặc định và địa chỉ giao (bỏ trống = mặc định), trả báo giá có phí ship, thuế và các
+   * lựa chọn vận chuyển. Gửi lại cùng idempotencyKey trả đúng phiên cũ.
+   */
+  async openCheckout(p: Principal, cmd: OpenCheckoutCommand): Promise<CheckoutOutcome> {
+    requireIdempotencyKey(cmd.idempotencyKey);
     const cart = await this.cart(p);
-    if (cart.lines.length === 0) throw DomainError.invalid("cart is empty", "CART_EMPTY");
+    if (cart.lines.length === 0) throw DomainError.invalid('cart is empty', 'CART_EMPTY');
     const blocked = cart.lines.filter((l) => !l.purchasable);
     if (blocked.length > 0) {
-      throw DomainError.conflict(`some items cannot be purchased: ${blocked.map((l) => l.productId).join(", ")}`, "CART_NOT_PURCHASABLE");
+      throw DomainError.conflict(`some items cannot be purchased: ${blocked.map((l) => l.productId).join(', ')}`, 'CART_NOT_PURCHASABLE');
     }
 
     const currency = cart.subtotal?.currency;
-    if (!currency) throw DomainError.conflict("cart has no priced items", "CART_NOT_PURCHASABLE");
+    if (!currency) throw DomainError.conflict('cart has no priced items', 'CART_NOT_PURCHASABLE');
     const address = toOrderAddress(await this.addresses.shippingAddress(p.id, cmd.shippingAddressId));
     const promotionCode = cmd.promotionCode?.trim().toUpperCase() || null;
 
@@ -190,28 +238,56 @@ export class StorefrontService {
       },
       `${cmd.idempotencyKey}-open`,
     );
-    if (session.status === "OPEN") {
-      if ((session.unpricedProductIds ?? []).length > 0) {
-        throw DomainError.conflict(`some items have no price: ${(session.unpricedProductIds ?? []).join(", ")}`, "CART_NOT_PURCHASABLE");
-      }
-      if (promotionCode && session.promotionError) {
-        throw DomainError.invalid(`promotion ${promotionCode}: ${session.promotionError}`, "PROMOTION_INVALID");
-      }
+    if (session.status === 'OPEN' && (session.unpricedProductIds ?? []).length > 0) {
+      throw DomainError.conflict(`some items have no price: ${(session.unpricedProductIds ?? []).join(', ')}`, 'CART_NOT_PURCHASABLE');
+    }
+    return toOutcome(session);
+  }
+
+  /** Đổi địa chỉ, mã giảm giá, hãng vận chuyển hoặc ghi chú của phiên rồi báo giá lại. */
+  async updateCheckout(p: Principal, sessionId: string, cmd: UpdateCheckoutCommand): Promise<CheckoutOutcome> {
+    const hasShipping = cmd.carrier !== undefined || cmd.serviceCode !== undefined;
+    if (hasShipping && (!cmd.carrier || !cmd.serviceCode)) {
+      throw DomainError.invalid('carrier and serviceCode must be given together');
+    }
+    const address = cmd.shippingAddressId ? toOrderAddress(await this.addresses.shippingAddress(p.id, cmd.shippingAddressId)) : undefined;
+    const promotionCode = cmd.promotionCode?.trim().toUpperCase() || undefined;
+    const session = await this.checkouts.update(p.token, sessionId, {
+      ...(promotionCode ? { promotionCode } : {}),
+      ...(cmd.removePromotion ? { removePromotion: true } : {}),
+      ...(address ? { shippingAddress: address } : {}),
+      ...(cmd.carrier && cmd.serviceCode ? { shipping: { carrier: cmd.carrier, serviceCode: cmd.serviceCode } } : {}),
+      ...(cmd.note !== undefined ? { note: cmd.note?.slice(0, MAX_NOTE_LENGTH) ?? null } : {}),
+    });
+    return toOutcome(session);
+  }
+
+  /**
+   * Đặt đơn cho một phiên đã mở. checkout-service báo giá lại, so với expectedTotal (lệch → PRICE_CHANGED), trừ
+   * store credit/điểm thưởng nếu có rồi chạy saga. Idempotent theo idempotencyKey.
+   */
+  async placeCheckout(p: Principal, sessionId: string, cmd: PlaceCheckoutCommand): Promise<CheckoutOutcome> {
+    requireIdempotencyKey(cmd.idempotencyKey);
+    requireReturnUrl(cmd);
+    if (cmd.storeCredit != null && cmd.storeCredit < 0) throw DomainError.invalid('storeCredit must not be negative');
+    if (cmd.loyaltyPoints != null && (!Number.isInteger(cmd.loyaltyPoints) || cmd.loyaltyPoints < 0)) {
+      throw DomainError.invalid('loyaltyPoints must be a non-negative integer');
     }
     const placed = await this.checkouts.place(
       p.token,
-      session.id,
+      sessionId,
       {
         paymentMethod: cmd.paymentMethod,
         paymentToken: cmd.paymentToken ?? null,
         returnUrl: cmd.returnUrl ?? null,
         deviceId: cmd.deviceId ?? null,
         expectedTotal: cmd.expectedTotal ?? null,
+        storeCredit: cmd.storeCredit || null,
+        loyaltyPoints: cmd.loyaltyPoints || null,
       },
       cmd.idempotencyKey,
       cmd.clientIp,
     );
-
     return toOutcome(placed);
   }
 
@@ -233,7 +309,7 @@ export class StorefrontService {
 
   async trackView(p: Principal | undefined, productId: string, sessionId?: string): Promise<boolean> {
     if (!p && !sessionId) return false;
-    await this.recommender.track("VIEW", productId, p?.token, p ? undefined : sessionId);
+    await this.recommender.track('VIEW', productId, p?.token, p ? undefined : sessionId);
     return true;
   }
 
@@ -247,8 +323,18 @@ export class StorefrontService {
 
   private async requireCartId(p: Principal): Promise<number> {
     const cart = await this.carts.defaultCart(p.id, p.token);
-    if (!cart) throw DomainError.notFound("cart not found");
+    if (!cart) throw DomainError.notFound('cart not found');
     return cart.id;
+  }
+}
+
+function requireIdempotencyKey(key: string) {
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(key)) throw DomainError.invalid('idempotencyKey must be 16-64 url-safe characters');
+}
+
+function requireReturnUrl(cmd: { paymentMethod: PaymentMethod; returnUrl?: string | null }) {
+  if (REDIRECT_METHODS.has(cmd.paymentMethod) && !cmd.returnUrl) {
+    throw DomainError.invalid(`returnUrl is required for ${cmd.paymentMethod}`);
   }
 }
 
@@ -275,10 +361,10 @@ function assertQuantity(q: number) {
 }
 
 function toLine(item: { id: number; productId: string; quantity: number; addedAt: Date | null }, product: ProductSummary | undefined, stock: StockLevel | undefined): CartLineView {
-  let issue: CartLineView["issue"] = null;
-  if (!product?.active) issue = "UNAVAILABLE";
-  else if (stock && (stock.status === "OUT_OF_STOCK" || stock.status === "DISCONTINUED" || stock.available <= 0)) issue = "OUT_OF_STOCK";
-  else if (stock && stock.available < item.quantity) issue = "INSUFFICIENT_STOCK";
+  let issue: CartLineView['issue'] = null;
+  if (!product?.active) issue = 'UNAVAILABLE';
+  else if (stock && (stock.status === 'OUT_OF_STOCK' || stock.status === 'DISCONTINUED' || stock.available <= 0)) issue = 'OUT_OF_STOCK';
+  else if (stock && stock.available < item.quantity) issue = 'INSUFFICIENT_STOCK';
   return {
     id: item.id,
     productId: item.productId,

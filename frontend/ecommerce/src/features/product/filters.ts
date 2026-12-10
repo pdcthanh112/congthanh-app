@@ -13,6 +13,27 @@ const num = (v?: string) => (v !== undefined && v !== '' && Number.isFinite(Numb
 
 const CURRENCY = /^[A-Z]{3}$/;
 
+const FACET_PREFIX = { attributes: 'attr.', options: 'opt.' } as const;
+
+const entries = (params: Params): [string, string][] =>
+  params instanceof URLSearchParams ? [...params.entries()] : Object.entries(params).flatMap(([k, v]) => (v === undefined ? [] : [[k, Array.isArray(v) ? (v[0] ?? '') : v]]));
+
+function readFacets(params: Params, prefix: string): Record<string, string[]> | undefined {
+  const out: Record<string, string[]> = {};
+  for (const [k, v] of entries(params)) {
+    if (!k.startsWith(prefix) || k.length === prefix.length) continue;
+    const values = v.split(',').filter(Boolean);
+    if (values.length > 0) out[k.slice(prefix.length)] = values;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+function writeFacets(q: Record<string, string>, prefix: string, groups?: Record<string, string[]>) {
+  for (const [key, values] of Object.entries(groups ?? {}).sort(([a], [b]) => a.localeCompare(b))) {
+    if (values.length > 0) q[`${prefix}${key}`] = [...values].sort().join(',');
+  }
+}
+
 const parseSort = (v?: string): ProductSort | undefined => PRODUCT_SORTS.find((s) => s === v);
 
 export function parseProductFilter(params: Params): ProductFilter {
@@ -28,6 +49,8 @@ export function parseProductFilter(params: Params): ProductFilter {
     endPrice: num(read(params, 'endPrice')),
     currency: currency && CURRENCY.test(currency) ? currency : undefined,
     sort: parseSort(read(params, 'sort')),
+    attributes: readFacets(params, FACET_PREFIX.attributes),
+    options: readFacets(params, FACET_PREFIX.options),
   };
 }
 
@@ -42,6 +65,8 @@ export function filterToQuery(filter: ProductFilter): Record<string, string> {
   const hasPrice = filter.startPrice !== undefined || filter.endPrice !== undefined;
   if (hasPrice && filter.currency) q.currency = filter.currency;
   if (filter.sort) q.sort = filter.sort;
+  writeFacets(q, FACET_PREFIX.attributes, filter.attributes);
+  writeFacets(q, FACET_PREFIX.options, filter.options);
   return q;
 }
 

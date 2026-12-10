@@ -43,6 +43,11 @@ class DisputeConfig {
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         // Tin cậy bằng chữ ký Stripe, không bằng JWT.
                         .requestMatchers(HttpMethod.POST, BASE + "/webhooks/stripe").permitAll()
+                        // Khiếu nại: khách mở và xem của mình; CSKH (SUPPORT) được đóng, khác với chargeback.
+                        .requestMatchers(HttpMethod.POST, BASE + "/claims").authenticated()
+                        .requestMatchers(HttpMethod.GET, BASE + "/claims/mine").authenticated()
+                        .requestMatchers(HttpMethod.POST, BASE + "/claims/*/resolve", BASE + "/claims/*/reject")
+                        .hasAnyRole("SUPPORT", "ADMIN")
                         .requestMatchers(HttpMethod.GET, BASE, BASE + "/**").hasAnyRole("FINANCE", "SUPPORT", "ADMIN")
                         .requestMatchers(HttpMethod.POST, BASE, BASE + "/**").hasAnyRole("FINANCE", "ADMIN")
                         .anyRequest().denyAll())

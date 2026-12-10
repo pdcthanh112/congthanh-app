@@ -2,8 +2,8 @@
 
 import { trackProductView } from '@/api/productApi';
 import { AddToCartIcon, HeartEmpty, HeartFull } from '@/assets/icons';
-import QuantitySelector from '@/components/quantity-selector/QuantitySelector';
 import { ButtonCustom } from '@/components/custom';
+import QuantitySelector from '@/components/quantity-selector/QuantitySelector';
 import { useAddProductToCart } from '@/features/cart/hooks';
 import StartConversationDialog from '@/features/message/StartConversationDialog';
 import { useAddProductToWishlist, useRemoveProductFromWishlist, useWishlistIds } from '@/features/wishlist/hooks';
@@ -17,9 +17,12 @@ import { useSession } from 'next-auth/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
+import BackInStockButton from './BackInStockButton';
+import ProductActions from './ProductActions';
 import ProductGallery from './ProductGallery';
 import ProductSpecifications from './ProductSpecifications';
 import RatingBreakdown from './RatingBreakdown';
+import SubscribeDialog from './SubscribeDialog';
 import VariantPicker from './VariantPicker';
 import { findVariant, type OptionSelection, selectionOf } from './variants';
 
@@ -72,8 +75,14 @@ export default function ProductDetail({ product, pvid }: ProductDetailProps) {
       toast.warn(t('product.choose_options'));
       return;
     }
-    requireLogin(() =>
-      addProductToCart({ productId: variant?.id ?? product.id, quantity: Math.min(quantity, maxQuantity) }, { onSuccess: onAdded, onError: (e) => toast.error(errorMessage(e)) })
+
+    addProductToCart(
+      {
+        productId: variant?.id ?? product.id,
+        quantity: Math.min(quantity, maxQuantity),
+        snapshot: { name: product.name, slug: product.slug ?? null, thumbnail: images[0] ?? null, unitPrice: price },
+      },
+      { onSuccess: onAdded, onError: (e) => toast.error(errorMessage(e)) }
     );
   };
 
@@ -149,8 +158,15 @@ export default function ProductDetail({ product, pvid }: ProductDetailProps) {
             <ButtonCustom className="bg-primary text-primary-foreground hover:bg-primary/90" onClick={handleBuyNow} disabled={adding || soldOut}>
               {t('product.buy_now')}
             </ButtonCustom>
+            {soldOut && <BackInStockButton productId={variant?.id ?? product.id} />}
+            {!soldOut && !needsSelection && <SubscribeDialog productId={variant?.id ?? product.id} quantity={Math.min(quantity, maxQuantity)} currency={price.currency} />}
             <StartConversationDialog target="seller" productId={product.id} />
           </div>
+          {product.slug && (
+            <div className="mt-4">
+              <ProductActions slug={product.slug} name={product.name} />
+            </div>
+          )}
         </div>
       </div>
 

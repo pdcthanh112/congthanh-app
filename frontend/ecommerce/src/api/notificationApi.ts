@@ -1,10 +1,13 @@
 import { gql } from '@/graphql/client';
 import {
+  HasStockAlertQuery,
   MarkNotificationsReadMutation,
   MyNotificationPreferencesQuery,
   MyNotificationsQuery,
   RegisterWebPushMutation,
+  SubscribeStockAlertMutation,
   UnregisterWebPushMutation,
+  UnsubscribeStockAlertMutation,
   UpdateNotificationPreferencesMutation,
 } from '@/graphql/documents';
 import type { Notification, NotificationPreferences, QuietHours, SettingInput, WebPushInput } from '@/graphql/types';
@@ -35,3 +38,13 @@ export const registerWebPush = async (subscription: WebPushInput): Promise<boole
 
 export const unregisterWebPush = async (endpoint: string): Promise<boolean> =>
   (await gql(UnregisterWebPushMutation, { endpoint })).unregisterDevice;
+
+/** Đã đăng ký báo khi sản phẩm có hàng lại chưa. */
+export const hasStockAlert = async (productId: string): Promise<boolean> => (await gql(HasStockAlertQuery, { productId })).hasStockAlert;
+
+/** Báo một lần khi sản phẩm có hàng lại (thông báo trong app, email/push theo cài đặt). */
+export const subscribeStockAlert = async (productId: string): Promise<boolean> =>
+  (await gql(SubscribeStockAlertMutation, { productId })).subscribeStockAlert;
+
+export const unsubscribeStockAlert = async (productId: string): Promise<boolean> =>
+  (await gql(UnsubscribeStockAlertMutation, { productId })).unsubscribeStockAlert;

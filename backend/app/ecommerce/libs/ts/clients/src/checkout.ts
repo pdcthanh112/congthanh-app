@@ -1,8 +1,12 @@
-import { RestClient } from '@ecommerce/platform';
-import { z } from 'zod';
-import type { OrderAddress } from './order.js';
+import { RestClient } from "@ecommerce/platform";
+import { z } from "zod";
+import type { OrderAddress } from "./order.js";
 
-const MoneyDto = z.object({ amount: z.union([z.number(), z.string()]), currency: z.string() });
+const MoneyDto = z.object({
+  amount: z.union([z.number(), z.string()]),
+  currency: z.string(),
+});
+
 const Line = z.object({
   productId: z.string(),
   sku: z.string().nullish(),
@@ -12,6 +16,7 @@ const Line = z.object({
   compareAt: MoneyDto.nullish(),
   lineTotal: MoneyDto.nullish(),
 });
+
 const ShippingOption = z.object({
   carrier: z.string(),
   serviceCode: z.string(),
@@ -21,6 +26,7 @@ const ShippingOption = z.object({
   estimatedDaysMax: z.number(),
   selected: z.boolean(),
 });
+
 const Session = z.object({
   id: z.string(),
   /** OPEN | PENDING_REVIEW | PLACED | REJECTED | EXPIRED | CANCELLED */
@@ -50,6 +56,7 @@ const Session = z.object({
     })
     .nullish(),
 });
+
 export type CheckoutSessionDto = z.infer<typeof Session>;
 
 export interface OpenSessionBody {
@@ -66,27 +73,33 @@ export interface PlaceBody {
   paymentToken?: string | null;
   returnUrl?: string | null;
   deviceId?: string | null;
-  /** Tổng khách đang thấy; checkout-service trả 409 PRICE_CHANGED nếu tổng mới khác. */
   expectedTotal?: number | string | null;
+  storeCredit?: number | string | null;
+  loyaltyPoints?: number | null;
 }
 
-/**
- * checkout-service (Java) qua REST: phiên checkout báo giá bằng pricing/promotion/shipping/tax, đặt đơn qua
- * fraud-service rồi order-service. Mở phiên và đặt đơn đều nhận Idempotency-Key để thử lại an toàn.
- */
+export interface UpdateSessionBody {
+  promotionCode?: string | null;
+  removePromotion?: boolean;
+  shippingAddress?: OrderAddress | null;
+  billingAddress?: OrderAddress | null;
+  shipping?: { carrier: string; serviceCode: string } | null;
+  note?: string | null;
+}
+
 export class CheckoutClient {
   private readonly rest: RestClient;
 
   constructor(baseUrl: string) {
-    this.rest = new RestClient({ baseUrl, name: 'checkout-service', timeoutMs: 8_000 });
+    this.rest = new RestClient({ baseUrl, name: "checkout-service", timeoutMs: 8_000 });
   }
 
   open(token: string, body: OpenSessionBody, idempotencyKey?: string) {
-    return this.rest.call('/api/ecommerce/checkout/sessions', Session, {
-      method: 'POST',
+    return this.rest.call("/api/ecommerce/checkout/sessions", Session, {
+      method: "POST",
       body,
       token,
-      ...(idempotencyKey ? { idempotent: true, headers: { 'idempotency-key': idempotencyKey } } : {}),
+      ...(idempotencyKey ? { idempotent: true, headers: { "idempotency-key": idempotencyKey } } : {}),
     });
   }
 
@@ -94,14 +107,21 @@ export class CheckoutClient {
     return this.rest.call(`/api/ecommerce/checkout/sessions/${encodeURIComponent(sessionId)}`, Session, { token });
   }
 
-  /** 201 = đã tạo đơn, 202 = giữ lại chờ duyệt tay (status PENDING_REVIEW). */
+  update(token: string, sessionId: string, body: UpdateSessionBody) {
+    return this.rest.call(`/api/ecommerce/checkout/sessions/${encodeURIComponent(sessionId)}`, Session, {
+      method: "PATCH",
+      body,
+      token,
+    });
+  }
+
   place(token: string, sessionId: string, body: PlaceBody, idempotencyKey: string, clientIp?: string) {
     return this.rest.call(`/api/ecommerce/checkout/sessions/${encodeURIComponent(sessionId)}/place`, Session, {
-      method: 'POST',
+      method: "POST",
       body,
       token,
       idempotent: true,
-      headers: { 'idempotency-key': idempotencyKey, ...(clientIp ? { 'x-forwarded-for': clientIp } : {}) },
+      headers: { "idempotency-key": idempotencyKey, ...(clientIp ? { "x-forwarded-for": clientIp } : {}) },
     });
   }
 }

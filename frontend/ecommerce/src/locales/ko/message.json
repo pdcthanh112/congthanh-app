@@ -80,7 +80,17 @@
     "cancel": "취소",
     "confirm": "확인",
     "pause_slideshow": "슬라이드쇼 일시정지",
-    "play_slideshow": "슬라이드쇼 재생"
+    "play_slideshow": "슬라이드쇼 재생",
+    "load_error": "이 콘텐츠를 불러오지 못했습니다.",
+    "retry": "다시 시도",
+    "page_error": "페이지를 불러오는 중 문제가 발생했습니다.",
+    "not_found_title": "페이지를 찾을 수 없습니다",
+    "not_found_description": "찾으시는 페이지가 없거나 이동되었습니다.",
+    "subtotal": "소계",
+    "remove": "삭제",
+    "upload_too_many": "최대 {max}개의 파일을 첨부할 수 있습니다",
+    "upload_type_not_allowed": "{name}: 허용되지 않는 파일 형식입니다",
+    "upload_too_large": "{name}이(가) {max}MB를 초과합니다"
   },
   "manage": {
     "profile": "프로필",
@@ -95,7 +105,14 @@
     "profile_subtitle": "계정을 안전하게 지키려면 프로필 정보를 관리하세요",
     "name": "이름",
     "phone": "전화번호",
-    "dob": "생년월일"
+    "dob": "생년월일",
+    "notification_settings": "알림 설정",
+    "wallet": "포인트 및 잔액",
+    "return": "반품",
+    "review": "내 리뷰",
+    "subscription": "정기구독",
+    "messages": "메시지",
+    "privacy": "개인정보 및 데이터"
   },
   "header": {
     "your_shopping": "내 쇼핑",
@@ -221,7 +238,31 @@
     "related_products": "비슷한 상품",
     "choose_options": "상품 옵션을 모두 선택해 주세요",
     "stock_left": "재고 {count}개 남음",
-    "sku": "SKU"
+    "sku": "SKU",
+    "sort_by": "정렬",
+    "sort": {
+      "DEFAULT": "기본",
+      "RELEVANCE": "관련도순",
+      "NEWEST": "최신순",
+      "PRICE_ASC": "낮은 가격순",
+      "PRICE_DESC": "높은 가격순",
+      "DISCOUNT": "할인율순"
+    },
+    "share": "공유",
+    "link_copied": "링크가 복사되었습니다",
+    "add_to_compare": "비교하기",
+    "remove_from_compare": "비교에서 제거",
+    "view_compare": "비교 보기 ({count})",
+    "compare_full": "최대 {max}개 상품까지 비교할 수 있습니다",
+    "compare_title": "상품 비교",
+    "compare_empty": "아직 비교할 상품이 없습니다",
+    "browse_products": "상품 둘러보기",
+    "clear_compare": "모두 지우기",
+    "availability": "재고 상태",
+    "stock_alert": "재입고 알림 받기",
+    "stock_alert_cancel": "알림 해제",
+    "stock_alert_on": "재입고되면 알려 드릴게요",
+    "stock_alert_off": "재입고 알림이 해제되었습니다"
   },
   "cart": {
     "your_cart": "장바구니",
@@ -246,7 +287,10 @@
     "view_detail_of": "{name} 상세 보기",
     "login_to_view": "지금 로그인",
     "quantity_of": "{name} 수량",
-    "add_item_successfully": "장바구니에 담았습니다"
+    "add_item_successfully": "장바구니에 담았습니다",
+    "shipping_at_checkout": "결제 시 계산됩니다",
+    "guest_notice": "장바구니는 이 기기에 저장되어 있습니다. 로그인하여 결제하면 상품이 계정으로 옮겨집니다.",
+    "login_to_checkout": "로그인하고 결제하기"
   },
   "wishlist": {
     "add_item_to_wishlist_successfully": "항목이 성공적으로 찜 목록에 추가되었습니다",
@@ -335,7 +379,24 @@
     "payment_failed": "결제에 실패했습니다",
     "payment_pending": "결제가 아직 완료되지 않았습니다.",
     "continue_payment": "결제 계속하기",
-    "processing": "주문을 처리하고 있습니다..."
+    "processing": "주문을 처리하고 있습니다...",
+    "shipping_method": "배송 방법",
+    "no_shipping_options": "이 주소로 가능한 배송 방법이 없습니다",
+    "delivery_days": "{count, plural, other {#일}} 이내 도착",
+    "delivery_days_range": "{min}–{max}일 이내 도착",
+    "free_shipping": "무료",
+    "use_wallet": "잔액 사용",
+    "store_credit_label": "적립금 / 기프트카드 (사용 가능 {available})",
+    "loyalty_points_label": "사용할 포인트 (사용 가능 {available})",
+    "calculated_after_address": "주소를 선택하면 계산됩니다",
+    "voucher_applied_code": "쿠폰 {code} 적용됨",
+    "amount_due": "잔액 적용 후 결제 금액",
+    "pay_with_stripe": "카드, Apple Pay, Google Pay 또는 나중에 결제",
+    "stripe_not_ready": "결제 양식을 불러오는 중입니다. 다시 시도해 주세요",
+    "payment_method_unsupported": "지원하지 않는 결제 수단입니다",
+    "pending_review": "주문을 검토하고 있습니다. 확인되면 알려 드릴게요.",
+    "price_changed": "가격이 변경되었습니다. 새 합계를 확인하고 다시 주문해 주세요.",
+    "session_expired": "결제 세션이 만료되어 새로 고쳤습니다. 확인 후 다시 시도해 주세요."
   },
   "search": {
     "placeholder": "상품 검색...",
@@ -367,11 +428,49 @@
     "mark_all_read": "모두 읽음으로 표시",
     "unread_count": "읽지 않음 {count}개",
     "need_signin": "알림을 보려면 로그인하세요.",
-    "actions": "알림 작업"
+    "actions": "알림 작업",
+    "settings": {
+      "title": "알림 설정",
+      "table_caption": "채널별로 받을 알림을 선택하세요",
+      "category": "유형",
+      "channel": {
+        "EMAIL": "이메일",
+        "FCM": "모바일 앱",
+        "IN_APP": "앱 내",
+        "SMS": "문자",
+        "WEB_PUSH": "브라우저"
+      },
+      "category_name": {
+        "INVENTORY": "재입고",
+        "MESSAGE": "메시지",
+        "ORDER": "주문",
+        "PAYMENT": "결제",
+        "PROMOTION": "프로모션",
+        "REVIEW": "리뷰",
+        "SYSTEM": "시스템",
+        "WISHLIST": "위시리스트"
+      },
+      "locked_hint": "주문 및 결제 관련 앱 내 알림과 이메일은 끌 수 없습니다.",
+      "quiet_hours": "방해 금지 시간",
+      "quiet_hours_enable": "방해 금지 시간에는 알림을 보내지 않기",
+      "from": "시작",
+      "to": "종료",
+      "save": "설정 저장",
+      "saved": "알림 설정이 저장되었습니다.",
+      "push_title": "브라우저 알림",
+      "push_description": "스토어를 열지 않아도 이 기기에서 알림을 받으세요.",
+      "push_enable": "켜기",
+      "push_disable": "끄기",
+      "push_enabled": "브라우저 알림이 켜져 있습니다.",
+      "push_denied": "브라우저 설정에서 알림이 차단되어 있습니다."
+    }
   },
   "home": {
     "recent_products": "추천 상품",
-    "popular_categories": "인기 카테고리"
+    "popular_categories": "인기 카테고리",
+    "categories": "카테고리별 쇼핑",
+    "trending": "지금 인기",
+    "for_you": "추천 상품"
   },
   "order": {
     "my_orders": "내 주문",
@@ -414,7 +513,38 @@
         "delivery_too_long": "배송이 너무 오래 걸려요",
         "other": "기타"
       }
-    }
+    },
+    "write_review": "리뷰 작성",
+    "shipment": {
+      "title": "배송",
+      "load_error": "배송 추적 정보를 불러오지 못했습니다.",
+      "carrier": "택배사",
+      "tracking_number": "운송장 번호",
+      "status_label": "상태",
+      "status": {
+        "PENDING": "배송 준비 중",
+        "LABEL_CREATED": "송장 생성됨",
+        "PICKED_UP": "집하 완료",
+        "IN_TRANSIT": "배송 중",
+        "OUT_FOR_DELIVERY": "배달 출발",
+        "DELIVERED": "배송 완료",
+        "FAILED": "배송 실패",
+        "RETURNED": "발송인에게 반송됨",
+        "CANCELLED": "취소됨"
+      }
+    },
+    "buy_again": "다시 구매",
+    "buy_again_failed": "지금은 이 상품들을 장바구니에 담을 수 없습니다",
+    "buy_again_partial": "{count, plural, other {#개 상품}}을 담지 못했습니다 (판매 중지 또는 품절)",
+    "view_invoice": "인보이스",
+    "invoice": "인보이스",
+    "print_invoice": "인쇄 / PDF로 저장",
+    "back_to_order": "주문으로 돌아가기",
+    "bill_to": "청구지",
+    "item": "상품",
+    "quantity": "수량",
+    "unit_price": "단가",
+    "line_total": "금액"
   },
   "supplier": {
     "products": "상품",
@@ -470,6 +600,486 @@
     "frontend": "프론트엔드 & 클라우드",
     "contact": "연락처",
     "copyright": "© {year} CongThanhApp. 모든 권리 보유.",
-    "made_by": "디자인 및 개발: pdcthanh"
+    "made_by": "디자인 및 개발: pdcthanh",
+    "policies": "정책 및 정보"
+  },
+  "review": {
+    "page_title": "내 리뷰",
+    "tab_pending": "작성 가능한 리뷰",
+    "tab_mine": "내 리뷰",
+    "star_label": "{count, plural, other {별 #개}}",
+    "write": "리뷰 쓰기",
+    "edit": "수정",
+    "delete": "삭제",
+    "write_title": "리뷰 쓰기",
+    "edit_title": "리뷰 수정",
+    "rating": "평점",
+    "title_label": "제목 (선택)",
+    "content_label": "리뷰",
+    "content_placeholder": "좋았던 점이나 아쉬운 점은? 상품을 어떻게 사용하셨나요?",
+    "cancel": "취소",
+    "submit": "리뷰 등록",
+    "save": "저장",
+    "submitted": "감사합니다! 리뷰가 등록되었습니다.",
+    "updated": "리뷰가 수정되었습니다.",
+    "deleted": "리뷰가 삭제되었습니다.",
+    "delete_confirm": "이 리뷰를 삭제할까요?",
+    "validation": {
+      "rating": "평점을 선택해 주세요.",
+      "title_too_long": "제목이 너무 깁니다.",
+      "content_too_long": "리뷰가 너무 깁니다."
+    },
+    "verified_purchase": "구매 인증",
+    "media_alt": "리뷰 사진 {index}",
+    "seller_reply": "판매자 답변",
+    "helpful": "도움돼요 ({count})",
+    "out_of_5": "5점 만점에 {value}점",
+    "all": "전체",
+    "with_media": "사진/동영상 리뷰",
+    "sort_by": "정렬",
+    "sort": {
+      "HELPFUL": "도움순",
+      "NEWEST": "최신순",
+      "RATING_HIGH": "평점 높은순",
+      "RATING_LOW": "평점 낮은순"
+    },
+    "empty": "아직 리뷰가 없습니다.",
+    "pending_empty": "리뷰를 기다리는 상품이 없습니다.",
+    "mine_empty": "아직 작성한 리뷰가 없습니다.",
+    "purchased_at": "{date} 구매",
+    "hidden": "이 리뷰는 다른 고객에게 숨겨져 있습니다. 사유: {reason}",
+    "media_label": "사진 또는 동영상"
+  },
+  "message": {
+    "title": "메시지",
+    "conversations": "대화",
+    "select_conversation": "대화를 선택해 채팅을 시작하세요.",
+    "support": "고객센터",
+    "seller": "판매자",
+    "empty": "아직 대화가 없습니다",
+    "empty_hint": "상품 페이지에서 판매자에게 문의하거나 고객센터에 연락하세요.",
+    "unread": "읽지 않음 {count}",
+    "view_product": "상품 보기",
+    "load_older": "이전 메시지 불러오기",
+    "compose": "메시지 입력",
+    "send": "보내기",
+    "cancel": "취소",
+    "contact_seller": "판매자와 채팅",
+    "contact_support": "고객센터 문의",
+    "first_message_hint": "질문을 입력하세요. 대화는 메시지에서 이어갈 수 있습니다."
+  },
+  "return": {
+    "title": "반품 및 환불",
+    "request": "반품 신청",
+    "request_title": "반품 신청",
+    "request_description": "반품할 상품을 선택하고 사유를 알려 주세요.",
+    "quantity": "수량",
+    "reason": "사유",
+    "reasons": {
+      "DAMAGED": "파손 또는 불량",
+      "WRONG_ITEM": "다른 상품이 배송됨",
+      "NOT_AS_DESCRIBED": "설명과 다름",
+      "NO_LONGER_NEEDED": "더 이상 필요 없음",
+      "OTHER": "기타"
+    },
+    "refund_method": "환불 수단",
+    "refund_methods": {
+      "ORIGINAL_PAYMENT": "원래 결제 수단",
+      "STORE_CREDIT": "적립금"
+    },
+    "cancel": "취소",
+    "submit": "신청하기",
+    "submitted": "반품 신청이 접수되었습니다.",
+    "cancelled": "반품 신청이 취소되었습니다.",
+    "cancel_request": "신청 취소",
+    "cancel_confirm": "이 반품 신청을 취소할까요?",
+    "empty": "반품 신청 내역이 없습니다",
+    "empty_hint": "배송 완료된 주문에서 반품을 신청할 수 있습니다.",
+    "created_at": "{date} 신청",
+    "item_count": "{count, plural, other {#개 상품}}",
+    "refund_amount": "환불 금액",
+    "status": {
+      "REQUESTED": "검토 대기",
+      "APPROVED": "승인됨, 상품을 반송해 주세요",
+      "REJECTED": "거절됨",
+      "RECEIVED": "상품 수령",
+      "REFUND_PENDING": "환불 진행 중",
+      "REFUNDED": "환불 완료",
+      "REFUND_FAILED": "환불 실패",
+      "CANCELLED": "취소됨"
+    }
+  },
+  "wallet": {
+    "title": "포인트 및 잔액",
+    "loyalty": "리워드 포인트",
+    "tier": "등급",
+    "tiers": {
+      "MEMBER": "일반",
+      "SILVER": "실버",
+      "GOLD": "골드"
+    },
+    "available_points": "사용 가능 포인트",
+    "pending_points": "적립 예정 포인트",
+    "points_value": "가치",
+    "expiring": "소멸 예정",
+    "expiring_line": "{points}포인트가 {date}에 소멸됩니다",
+    "balance": "적립금 및 기프트카드",
+    "no_balance": "적립금이나 기프트카드가 없습니다.",
+    "available": "사용 가능",
+    "kind": {
+      "STORE_CREDIT": "적립금",
+      "GIFT_CARD": "기프트카드"
+    },
+    "account_status": {
+      "ACTIVE": "사용 중",
+      "FROZEN": "정지됨"
+    },
+    "show_history": "내역",
+    "hide_history": "내역 숨기기",
+    "no_history": "아직 거래 내역이 없습니다.",
+    "movement": {
+      "CREDIT": "충전",
+      "HOLD": "주문을 위해 보류",
+      "DEBIT": "사용",
+      "RELEASE": "보류 해제"
+    },
+    "points_history": "포인트 내역",
+    "no_points_history": "아직 포인트 내역이 없습니다.",
+    "activity": {
+      "EARNED": "적립",
+      "REDEEMED": "사용"
+    },
+    "order_ref": "주문 {id}",
+    "load_more": "더 보기",
+    "gift_card_code": "기프트카드 코드",
+    "redeem": "등록",
+    "gift_card_redeemed": "{amount}이(가) 적립금에 추가되었습니다",
+    "saved_cards": "저장된 카드",
+    "add_card": "카드 추가",
+    "no_cards": "저장된 카드가 없습니다.",
+    "card": "카드",
+    "card_expires": "만료 {month}/{year}",
+    "default_card": "기본",
+    "make_default": "기본으로 설정",
+    "remove_card": "삭제",
+    "card_saved": "카드가 저장되었습니다",
+    "card_save_failed": "카드를 저장하지 못했습니다",
+    "save_card": "카드 저장"
+  },
+  "subscription": {
+    "title": "정기구독",
+    "empty": "정기구독이 없습니다",
+    "empty_hint": "자주 사는 상품을 정기구독하면 자동으로 배송됩니다.",
+    "every_days": "{count, plural, other {#일마다}}",
+    "next_delivery": "다음 배송: {date}",
+    "paused_until": "{date}까지 일시중지",
+    "cancel_reason": "해지됨: {reason}",
+    "cancel_confirm": "이 정기구독을 해지할까요?",
+    "status": {
+      "ACTIVE": "이용 중",
+      "PAUSED": "일시중지",
+      "PAST_DUE": "결제 연체",
+      "CANCELLED": "해지됨"
+    },
+    "actions": {
+      "skip": "다음 배송 건너뛰기",
+      "pause": "일시중지",
+      "resume": "다시 시작",
+      "cancel": "구독 해지"
+    },
+    "done": {
+      "skip": "다음 배송을 건너뛰었습니다.",
+      "pause": "정기구독이 일시중지되었습니다.",
+      "resume": "정기구독이 다시 시작되었습니다.",
+      "cancel": "정기구독이 해지되었습니다."
+    },
+    "subscribe": "정기구독",
+    "subscribe_title": "정기 배송",
+    "subscribe_description": "이 상품을 일정에 따라 배송하고 매번 저장된 카드로 결제합니다.",
+    "cancel": "취소",
+    "created": "정기구독이 생성되었습니다",
+    "interval": "배송 주기",
+    "first_delivery": "첫 배송일",
+    "need_card": "정기 배송은 저장된 카드로 결제됩니다.",
+    "add_card_link": "카드 추가",
+    "payment_card": "결제할 카드"
+  },
+  "deal": {
+    "title": "할인",
+    "all": "전체 할인",
+    "codes": "할인 코드",
+    "no_codes": "현재 사용 가능한 쿠폰이 없습니다",
+    "discounted_products": "최대 할인",
+    "percent_off": "{value}% 할인",
+    "copy_code": "코드 복사",
+    "code_copied": "코드 {code}이(가) 복사되었습니다. 결제 시 붙여 넣으세요.",
+    "min_order": "{amount} 이상 주문 시",
+    "max_discount": "최대 {amount} 할인",
+    "ends_at": "{date} 종료",
+    "type": {
+      "FLASH_SALE": "타임세일",
+      "SALE": "세일",
+      "DISCOUNT": "할인",
+      "VOUCHER": "쿠폰",
+      "FREE_SHIPPING": "무료배송",
+      "BUY_ONE_GET_ONE": "1+1",
+      "LOYALTY_PROGRAM": "회원 전용",
+      "BUNDLE_DEAL": "묶음 할인",
+      "FIRST_PURCHASE_DISCOUNT": "첫 구매",
+      "REFERRAL_DISCOUNT": "친구 추천",
+      "SEASONAL_PROMOTION": "시즌",
+      "CASHBACK": "캐시백"
+    },
+    "flash_sales": "타임세일",
+    "flash_opens": "{date} 시작",
+    "flash_live": "진행 중",
+    "flash_remaining": "{initial}개 중 {remaining}개 남음",
+    "flash_limit": "1인당 최대 {limit}개"
+  },
+  "privacy": {
+    "title": "개인정보 및 데이터",
+    "consents_title": "데이터 이용 방식",
+    "saved": "선택이 저장되었습니다",
+    "purpose": {
+      "SALE_SHARING": {
+        "title": "개인정보 판매 또는 공유",
+        "description": "끄면 파트너에게 개인정보를 판매하거나 공유하는 것을 거부합니다."
+      },
+      "TARGETED_ADS": {
+        "title": "맞춤형 광고",
+        "description": "이 사이트와 다른 곳에서 보고 구매한 내용을 바탕으로 한 광고입니다."
+      },
+      "MARKETING_EMAIL": {
+        "title": "마케팅 이메일",
+        "description": "혜택, 신상품, 뉴스레터를 이메일로 보내 드립니다. 주문 이메일은 항상 발송됩니다."
+      },
+      "MARKETING_SMS": {
+        "title": "마케팅 문자",
+        "description": "혜택을 문자로 보내 드립니다. 통신 요금이 부과될 수 있습니다."
+      },
+      "ANALYTICS": {
+        "title": "분석",
+        "description": "스토어 개선에 도움이 되는 이용 통계입니다."
+      }
+    },
+    "requests_title": "데이터 요청",
+    "request": {
+      "ACCESS": {
+        "action": "내 데이터 다운로드",
+        "confirm": "당사가 보유한 개인정보 사본을 요청할까요?",
+        "name": "내 데이터 사본"
+      },
+      "DELETE": {
+        "action": "계정 삭제",
+        "confirm": "계정과 개인정보를 삭제할까요? 법적으로 보관해야 하는 주문 기록은 유지됩니다. 이 작업은 되돌릴 수 없습니다.",
+        "name": "계정 삭제"
+      },
+      "OPT_OUT": {
+        "action": "거부하기",
+        "confirm": "데이터 판매 및 공유를 거부할까요?",
+        "name": "거부"
+      }
+    },
+    "request_opened": "요청이 접수되었습니다. 완료되면 이메일로 알려 드립니다.",
+    "status": {
+      "IN_PROGRESS": "처리 중",
+      "COMPLETED": "완료",
+      "PARTIALLY_COMPLETED": "일부 완료",
+      "REJECTED": "거절됨"
+    },
+    "due_at": "기한 {date}",
+    "completed_at": "{date} 완료"
+  },
+  "cookie": {
+    "title": "쿠키 설정",
+    "message": "스토어 운영에 필요한 필수 쿠키를 사용합니다. 동의하시면 분석 및 광고 쿠키도 사용합니다.",
+    "learn_more": "개인정보처리방침",
+    "accept": "모두 허용",
+    "reject": "필수만 허용"
+  },
+  "info": {
+    "nav_label": "안내",
+    "updated_at": "최종 업데이트: {date}",
+    "last_updated": "2026년 12월",
+    "about": {
+      "title": "회사 소개",
+      "intro": "CongThanh Ecommerce는 구매자와 독립 판매자를 연결하는 마켓플레이스입니다.",
+      "sections": [
+        {
+          "heading": "하는 일",
+          "body": "판매자가 고객에게 닿도록 돕고, 구매자에게는 명확한 가격, 추적 가능한 배송, 쉬운 반품으로 간편하고 안전한 쇼핑을 제공합니다."
+        },
+        {
+          "heading": "일하는 방식",
+          "body": "모든 주문은 사기 검사를 거치고, 인증된 결제 대행사를 통해 결제되며, 신뢰할 수 있는 택배사로 배송됩니다. 고객센터는 앱 내 메시지로 이용할 수 있습니다."
+        }
+      ]
+    },
+    "faq": {
+      "title": "자주 묻는 질문",
+      "intro": "고객이 가장 자주 묻는 질문에 대한 답변입니다.",
+      "sections": [
+        {
+          "heading": "주문 배송 현황은 어떻게 확인하나요?",
+          "body": "내 주문을 열고 주문을 선택하세요. 택배사가 소포를 스캔할 때마다 배송 현황이 업데이트됩니다."
+        },
+        {
+          "heading": "어떤 결제 수단을 사용할 수 있나요?",
+          "body": "카드, Apple Pay, Google Pay, PayPal, 나중에 결제(Klarna, Affirm, Afterpay, 지원 지역)를 사용할 수 있습니다. 적립금, 기프트카드, 리워드 포인트도 사용할 수 있습니다."
+        },
+        {
+          "heading": "주문을 변경하거나 취소할 수 있나요?",
+          "body": "택배사에 인계되기 전까지 주문 상세 페이지에서 취소할 수 있습니다."
+        },
+        {
+          "heading": "반품은 어떻게 하나요?",
+          "body": "배송 완료된 주문을 열고 반품을 선택하세요. 기한과 조건은 반품 정책을 확인하세요."
+        },
+        {
+          "heading": "쇼핑하려면 계정이 필요한가요?",
+          "body": "계정 없이도 장바구니에 상품을 담을 수 있습니다. 결제하려면 로그인해야 하며, 장바구니는 그대로 유지됩니다."
+        }
+      ]
+    },
+    "contact": {
+      "title": "문의하기",
+      "intro": "계정에서 메시지를 보내는 것이 가장 빠릅니다. 보통 영업일 기준 1일 이내에 답변합니다.",
+      "chat_with_support": "고객센터에 메시지 보내기",
+      "sections": [
+        {
+          "heading": "주문 관련 문의",
+          "body": "주문을 열고 고객센터 문의를 선택하시면 주문 정보를 바로 확인할 수 있습니다."
+        }
+      ]
+    },
+    "returns": {
+      "title": "반품 정책",
+      "intro": "상품이 마음에 들지 않으면 아래 조건에 따라 반품할 수 있습니다.",
+      "sections": [
+        {
+          "heading": "기한",
+          "body": "배송 완료 후 30일 이내에 반품을 신청하세요. 개인 위생용품이나 주문 제작 상품 등 일부 카테고리는 불량일 때만 반품할 수 있습니다."
+        },
+        {
+          "heading": "상태",
+          "body": "상품은 미사용 상태로 원래 포장과 모든 구성품을 갖춰야 합니다."
+        },
+        {
+          "heading": "환불",
+          "body": "상품을 받아 확인한 후, 신청 시 선택한 대로 원래 결제 수단이나 적립금으로 환불합니다."
+        },
+        {
+          "heading": "불량 또는 오배송",
+          "body": "상품이 파손·불량이거나 주문한 상품이 아니면 반품 배송비는 무료입니다."
+        }
+      ]
+    },
+    "shipping": {
+      "title": "배송 정책",
+      "intro": "배송지에 맞는 배송 방법, 요금, 소요 기간은 결제 시 표시됩니다.",
+      "sections": [
+        {
+          "heading": "배송비",
+          "body": "배송비는 택배사, 서비스, 배송지에 따라 다르며 결제 전에 계산됩니다. 무료배송 쿠폰은 결제 시 적용됩니다."
+        },
+        {
+          "heading": "배송 기간",
+          "body": "배송 방법마다 예상 소요 기간이 표시됩니다. 주문은 보통 영업일 기준 1–2일 이내에 택배사에 인계됩니다."
+        },
+        {
+          "heading": "배송 추적",
+          "body": "주문 상세 페이지에서 각 소포를 추적할 수 있습니다."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "개인정보처리방침",
+      "intro": "수집하는 개인정보, 수집 이유, 선택할 수 있는 사항을 설명합니다.",
+      "sections": [
+        {
+          "heading": "수집하는 정보",
+          "body": "계정 정보, 주소, 주문, 결제(결제 대행사가 처리하며 전체 카드 번호는 저장하지 않습니다), 메시지, 스토어 이용 내역."
+        },
+        {
+          "heading": "이용 목적",
+          "body": "주문과 결제 처리, 사기 방지, 고객 지원, 그리고 동의하신 경우 맞춤 혜택 제공과 이용 측정을 위해 사용합니다."
+        },
+        {
+          "heading": "선택 사항",
+          "body": "계정의 개인정보 및 데이터에서 정보 판매·공유 거부, 마케팅 끄기, 데이터 사본 다운로드, 계정 삭제를 할 수 있습니다."
+        },
+        {
+          "heading": "쿠키",
+          "body": "필수 쿠키는 로그인 상태와 장바구니를 유지합니다. 분석 및 광고 쿠키는 동의하신 경우에만 사용합니다."
+        }
+      ]
+    },
+    "terms": {
+      "title": "이용약관",
+      "intro": "스토어를 이용하면 본 약관에 동의하는 것으로 간주됩니다.",
+      "sections": [
+        {
+          "heading": "주문",
+          "body": "결제가 승인되면 주문이 확정됩니다. 가격 오류가 있거나 사기 검사를 통과하지 못한 주문은 취소하고 환불할 수 있습니다."
+        },
+        {
+          "heading": "가격",
+          "body": "가격은 등록된 통화로 표시됩니다. 배송비와 세금은 결제 시 추가됩니다."
+        },
+        {
+          "heading": "계정",
+          "body": "로그인 정보를 안전하게 관리하세요. 계정에서 일어나는 활동은 본인 책임입니다."
+        },
+        {
+          "heading": "판매자",
+          "body": "상품은 독립 판매자가 판매합니다. 결제, 고객 지원, 반품은 당사가 판매자를 대신해 처리합니다."
+        }
+      ]
+    }
+  },
+  "question": {
+    "title": "상품 문의",
+    "ask_label": "질문하기",
+    "ask_placeholder": "이 상품에 대해 무엇이 궁금하신가요?",
+    "ask_hint": "{min}자 이상",
+    "ask": "질문하기",
+    "login_to_ask": "로그인하고 질문하기",
+    "asked": "질문이 등록되었습니다",
+    "empty": "아직 질문이 없습니다. 첫 질문을 남겨 보세요.",
+    "asked_by": "{name}님의 질문 · {date}",
+    "role": {
+      "SELLER": "판매자",
+      "STAFF": "직원"
+    },
+    "verified_buyer": "구매 인증",
+    "your_answer": "답변 작성",
+    "answer": "답변하기",
+    "answered": "답변이 등록되었습니다"
+  },
+  "claim": {
+    "title": "이 주문의 문제",
+    "open": "문제 신고",
+    "open_title": "이 주문의 문제 신고",
+    "open_description": "고객센터에서 검토한 뒤 보통 영업일 기준 2일 이내에 여기에서 답변합니다.",
+    "cancel": "취소",
+    "submit": "보내기",
+    "type_label": "어떤 문제가 있었나요?",
+    "type": {
+      "NOT_RECEIVED": "받지 못했어요",
+      "DAMAGED": "파손되어 도착했어요",
+      "WRONG_ITEM": "다른 상품이에요",
+      "NOT_AS_DESCRIBED": "설명과 달라요",
+      "OTHER": "기타"
+    },
+    "description": "상세 내용",
+    "description_hint": "문제를 {min}자 이상 설명해 주세요",
+    "none": "이 주문에 신고된 문제가 없습니다.",
+    "status": {
+      "OPEN": "검토 중",
+      "RESOLVED": "해결됨",
+      "REJECTED": "거절됨"
+    },
+    "response": "답변",
+    "submitted": "감사합니다. 신고가 접수되었습니다"
   }
 }

@@ -8,6 +8,7 @@ import com.congthanh.ecommerce.storedvalue.v1.StoredValueReleased;
 import com.congthanh.platform.outbox.OutboxWriter;
 import com.congthanh.storedvalueservice.application.port.out.StoredValueRepository;
 import com.congthanh.storedvalueservice.domain.model.Account;
+import com.congthanh.storedvalueservice.domain.model.GiftCard;
 import com.congthanh.storedvalueservice.domain.model.Hold;
 import com.congthanh.storedvalueservice.domain.model.Movement;
 import com.google.protobuf.Message;
@@ -31,6 +32,8 @@ class JdbcStoredValueRepository implements StoredValueRepository {
 
     static final String AGGREGATE = "storedvalue";
     private static final String ACCOUNT_COLUMNS = "id, customer_id, kind, currency, balance, held, status, created_at, version";
+    private static final String GIFT_CARD_COLUMNS =
+            "id, fingerprint, last4, amount, currency, reference, status, redeemed_by, redeemed_at, expires_at, created_at";
 
     private final JdbcClient jdbc;
     private final OutboxWriter outbox;
@@ -130,6 +133,48 @@ class JdbcStoredValueRepository implements StoredValueRepository {
     public List<Hold> expiredHolds(Instant now, int limit) {
         return jdbc.sql("SELECT id, account_id, order_id, amount, status, expires_at FROM holds WHERE status = 'HELD' AND expires_at < :now ORDER BY expires_at LIMIT :limit")
                 .param("now", Timestamp.from(now)).param("limit", limit).query((rs, i) -> hold(rs)).list();
+    }
+
+    @Override
+    public Optional<GiftCard> lockGiftCard(String fingerprint) {
+        return jdbc.sql("SELECT " + GIFT_CARD_COLUMNS + " FROM gift_cards WHERE fingerprint = :f FOR UPDATE")
+                .param("f", fingerprint).query((rs, i) -> giftCard(rs)).optional();
+    }
+
+    @Override
+    public Optional<GiftCard> findGiftCardByReference(String reference) {
+        return jdbc.sql("SELECT " + GIFT_CARD_COLUMNS + " FROM gift_cards WHERE reference = :r")
+                .param("r", reference).query((rs, i) -> giftCard(rs)).optional();
+    }
+
+    @Override
+    public void saveGiftCard(GiftCard c) {
+        jdbc.sql("""
+                        INSERT INTO gift_cards (%s)
+                        VALUES (:id::bigint, :f, :last4, :amount, :cur, :ref, :status, :by, :redeemedAt, :expires, :createdAt)
+                        ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status, redeemed_by = EXCLUDED.redeemed_by,
+                            redeemed_at = EXCLUDED.redeemed_at""".formatted(GIFT_CARD_COLUMNS))
+                .param("id", c.id()).param("f", c.fingerprint()).param("last4", c.last4()).param("amount", c.amount())
+                .param("cur", c.currency()).param("ref", c.reference()).param("status", c.status().name())
+                .param("by", c.redeemedBy()).param("redeemedAt", ts(c.redeemedAt())).param("expires", ts(c.expiresAt()))
+                .param("createdAt", Timestamp.from(c.createdAt()))
+                .update();
+    }
+
+    private static GiftCard giftCard(ResultSet rs) throws SQLException {
+        return GiftCard.rehydrate(rs.getString("id"), rs.getString("fingerprint"), rs.getString("last4"),
+                rs.getBigDecimal("amount"), rs.getString("currency"), rs.getString("reference"),
+                instant(rs.getTimestamp("expires_at")), rs.getTimestamp("created_at").toInstant(),
+                GiftCard.Status.valueOf(rs.getString("status")), rs.getString("redeemed_by"),
+                instant(rs.getTimestamp("redeemed_at")));
+    }
+
+    private static Timestamp ts(Instant i) {
+        return i == null ? null : Timestamp.from(i);
+    }
+
+    private static Instant instant(Timestamp t) {
+        return t == null ? null : t.toInstant();
     }
 
     private static Account account(ResultSet rs) throws SQLException {

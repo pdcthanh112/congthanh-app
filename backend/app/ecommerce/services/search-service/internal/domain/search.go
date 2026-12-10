@@ -12,21 +12,24 @@ import (
 // Product là tài liệu trong chỉ mục tìm kiếm (bản chụp từ event của product-service). Chỉ sản phẩm gốc được lập
 // chỉ mục; variant gộp vào sản phẩm gốc: SKU, khoảng giá và giá trị option của các variant đang bán (ADR 0030).
 type Product struct {
-	ID          string      `json:"id"`
-	SKU         string      `json:"sku"`
-	SKUs        []string    `json:"skus,omitempty"`
-	Name        string      `json:"name"`
-	Slug        string      `json:"slug"`
-	CategoryID  string      `json:"categoryId"`
-	CategoryIDs []string    `json:"categoryIds,omitempty"`
-	BrandID     string      `json:"brandId,omitempty"`
-	Price       float64     `json:"price"`
-	PriceMax    float64     `json:"priceMax"`
-	Currency    string      `json:"currency"`
-	Status      string      `json:"status"`
-	Featured    bool        `json:"featured"`
-	Attributes  []Attribute `json:"attributes,omitempty"`
-	Options     []Option    `json:"options,omitempty"`
+	ID          string   `json:"id"`
+	SKU         string   `json:"sku"`
+	SKUs        []string `json:"skus,omitempty"`
+	Name        string   `json:"name"`
+	Slug        string   `json:"slug"`
+	CategoryID  string   `json:"categoryId"`
+	CategoryIDs []string `json:"categoryIds,omitempty"`
+	BrandID     string   `json:"brandId,omitempty"`
+	Price       float64  `json:"price"`
+	PriceMax    float64  `json:"priceMax"`
+	Currency    string   `json:"currency"`
+	Status      string   `json:"status"`
+	Featured    bool     `json:"featured"`
+	// DiscountPercent: % giảm của giá bán so với giá gạch ngang ở bảng giá công khai, lấy từ event PriceChanged của
+	// pricing-service; 0 khi không giảm.
+	DiscountPercent int         `json:"discountPercent,omitempty"`
+	Attributes      []Attribute `json:"attributes,omitempty"`
+	Options         []Option    `json:"options,omitempty"`
 	// SearchText: giá trị các thuộc tính đánh dấu searchable (tác giả, ISBN...), để tìm theo từ khoá.
 	SearchText string    `json:"searchText,omitempty"`
 	UpdatedAt  time.Time `json:"updatedAt"`
@@ -62,6 +65,8 @@ const (
 	SortPriceAsc  Sort = "price_asc"
 	SortPriceDesc Sort = "price_desc"
 	SortNewest    Sort = "newest"
+	// SortDiscount: mức giảm giá cao trước.
+	SortDiscount Sort = "discount"
 )
 
 type Query struct {
@@ -75,9 +80,11 @@ type Query struct {
 	Currency string
 	MinPrice float64
 	MaxPrice float64
-	Sort     Sort
-	Page     int // từ 0
-	Size     int
+	// OnSale: chỉ sản phẩm đang giảm giá (DiscountPercent > 0).
+	OnSale bool
+	Sort   Sort
+	Page   int // từ 0
+	Size   int
 }
 
 // Giới hạn bộ lọc để một URL không dựng ra truy vấn khổng lồ.
@@ -127,9 +134,9 @@ func (q Query) Normalize() (Query, error) {
 	switch q.Sort {
 	case "":
 		q.Sort = SortRelevance
-	case SortRelevance, SortPriceAsc, SortPriceDesc, SortNewest:
+	case SortRelevance, SortPriceAsc, SortPriceDesc, SortNewest, SortDiscount:
 	default:
-		return q, apperr.Invalid("sort must be one of relevance, price_asc, price_desc, newest")
+		return q, apperr.Invalid("sort must be one of relevance, price_asc, price_desc, newest, discount")
 	}
 	return q, nil
 }
@@ -163,4 +170,13 @@ type Result struct {
 	Brands     []Bucket     `json:"brands"`
 	Attributes []FacetGroup `json:"attributes"`
 	Options    []FacetGroup `json:"options"`
+}
+
+// DiscountPercent tính % giảm (làm tròn xuống) của giá bán so với giá gạch ngang, đều là đơn vị nhỏ nhất của cùng
+// currency; trả 0 khi không có giá gạch ngang cao hơn giá bán.
+func DiscountPercent(priceMinor, compareAtMinor int64) int {
+	if priceMinor < 0 || compareAtMinor <= priceMinor {
+		return 0
+	}
+	return int((compareAtMinor - priceMinor) * 100 / compareAtMinor)
 }

@@ -1,18 +1,6 @@
 import { platformTables, snowflakeId } from '@ecommerce/platform';
 import { sql } from 'drizzle-orm';
-import {
-  bigint,
-  check,
-  index,
-  integer,
-  pgSchema,
-  primaryKey,
-  smallint,
-  text,
-  timestamp,
-  uniqueIndex,
-  varchar,
-} from 'drizzle-orm/pg-core';
+import { bigint, boolean, check, index, integer, pgSchema, primaryKey, smallint, text, timestamp, uniqueIndex, varchar } from 'drizzle-orm/pg-core';
 
 export const reviewSchema = pgSchema('review_service');
 
@@ -71,10 +59,7 @@ export const purchases = reviewSchema.table(
     confirmedAt: timestamp({ withTimezone: true }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [
-    primaryKey({ columns: [t.orderId, t.productId] }),
-    index('purchases_customer_idx').on(t.customerId, t.status),
-  ],
+  (t) => [primaryKey({ columns: [t.orderId, t.productId] }), index('purchases_customer_idx').on(t.customerId, t.status)],
 );
 
 export const ratingSummaries = reviewSchema.table('rating_summaries', {
@@ -86,5 +71,42 @@ export const ratingSummaries = reviewSchema.table('rating_summaries', {
   star5: bigint({ mode: 'number' }).notNull().default(0),
   updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
+
+export const answerRole = reviewSchema.enum('answer_role', ['SELLER', 'STAFF', 'CUSTOMER']);
+
+/** Hỏi đáp sản phẩm: dùng chung trạng thái PUBLISHED/HIDDEN với đánh giá. */
+export const questions = reviewSchema.table(
+  'questions',
+  {
+    id: snowflakeId().primaryKey(),
+    productId: text().notNull(),
+    customerId: text().notNull(),
+    authorName: varchar({ length: 120 }).notNull(),
+    content: varchar({ length: 1000 }).notNull(),
+    status: reviewStatus().notNull().default('PUBLISHED'),
+    answerCount: integer().notNull().default(0),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('questions_product_recent_idx').on(t.productId, t.status, t.createdAt), check('questions_answer_count_non_negative', sql`${t.answerCount} >= 0`)],
+);
+
+export const answers = reviewSchema.table(
+  'answers',
+  {
+    id: snowflakeId().primaryKey(),
+    questionId: snowflakeId()
+      .notNull()
+      .references(() => questions.id, { onDelete: 'cascade' }),
+    authorId: text().notNull(),
+    authorName: varchar({ length: 120 }).notNull(),
+    role: answerRole().notNull(),
+    verifiedBuyer: boolean().notNull().default(false),
+    content: varchar({ length: 2000 }).notNull(),
+    status: reviewStatus().notNull().default('PUBLISHED'),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('answers_question_idx').on(t.questionId, t.createdAt)],
+);
 
 export const { outbox, processedEvents } = platformTables(reviewSchema);

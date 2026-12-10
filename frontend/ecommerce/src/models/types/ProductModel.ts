@@ -108,14 +108,23 @@ export type ProductFilter = {
   keyword?: string;
   category?: string[];
   brand?: string[];
-  // attribute?: {
-  //   [key: string]: {
-  //     [key: string]: string[];
-  //   };
-  // }[]
+  attributes?: Record<string, string[]>;
+  options?: Record<string, string[]>;
   rating?: number;
   startPrice?: number;
   endPrice?: number;
   currency?: string;
   sort?: ProductSort;
+  onSale?: boolean;
+};
+
+export type FlashSaleListing = {
+  saleId: string;
+  productId: string;
+  initial: number;
+  remaining: number;
+  perCustomerLimit: number;
+  opensAt: string;
+  endsAt: string | null;
+  waitingRoom: boolean;
 };

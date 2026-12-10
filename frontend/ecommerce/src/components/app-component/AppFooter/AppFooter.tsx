@@ -1,11 +1,12 @@
-import type { ReactNode } from 'react';
-import { Facebook, Github, Globe, Linkedin, type LucideIcon, Mail, MapPin, Phone } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
 import AppLogo from '@/assets/images/app-logo-removebg.png';
 import { ImageCustom } from '@/components/custom';
+import { Link } from '@/i18n/routing';
 import { FOOTER_BACKEND_STACK, FOOTER_CONTACT, FOOTER_FRONTEND_STACK, FOOTER_REPOSITORY_URL, FOOTER_SOCIAL_LINKS, type FooterSocialKey } from '@/utils/constants/footer';
+import { INFO_PAGES } from '@/utils/constants/path';
+import { Facebook, Github, Globe, Linkedin, type LucideIcon, Mail, MapPin, Phone } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
+import type { ReactNode } from 'react';
 
-// Icon lucide vẽ bằng currentColor nên tự đổi màu theo theme, không bị đen trên nền tối như SVG cũ.
 const SOCIAL_ICONS: Record<FooterSocialKey, LucideIcon> = { facebook: Facebook, linkedin: Linkedin, github: Github };
 
 function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
@@ -38,6 +39,7 @@ function ContactItem({ icon: Icon, href, children }: { icon: LucideIcon; href?: 
 
 export default async function AppFooter() {
   const t = await getTranslations('footer');
+  const tInfo = await getTranslations('info');
   const currentYear = new Date().getFullYear();
 
   return (
@@ -115,6 +117,17 @@ export default async function AppFooter() {
       <div className="border-t">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-5 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p>{t('copyright', { year: currentYear })}</p>
+          <nav aria-label={t('policies')}>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1">
+              {INFO_PAGES.map((p) => (
+                <li key={p}>
+                  <Link href={`/info/${p}`} className="hover:text-foreground hover:underline">
+                    {tInfo(`${p}.title`)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <p>{t('made_by')}</p>
         </div>
       </div>

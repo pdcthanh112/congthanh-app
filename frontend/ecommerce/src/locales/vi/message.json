@@ -80,7 +80,12 @@
     "cancel": "Huỷ",
     "confirm": "Xác nhận",
     "pause_slideshow": "Tạm dừng trình chiếu",
-    "play_slideshow": "Tiếp tục trình chiếu"
+    "play_slideshow": "Tiếp tục trình chiếu",
+    "subtotal": "Tạm tính",
+    "remove": "Bỏ",
+    "upload_too_many": "Chỉ đính kèm được tối đa {max} tệp",
+    "upload_type_not_allowed": "{name}: loại tệp này không được phép",
+    "upload_too_large": "{name} lớn hơn {max} MB"
   },
   "manage": {
     "profile": "Hồ sơ",
@@ -101,7 +106,8 @@
     "return": "Trả hàng",
     "review": "Đánh giá của tôi",
     "subscription": "Gói định kỳ",
-    "messages": "Tin nhắn"
+    "messages": "Tin nhắn",
+    "privacy": "Quyền riêng tư & dữ liệu"
   },
   "header": {
     "your_shopping": "Mua sắm",
@@ -234,8 +240,24 @@
       "RELEVANCE": "Liên quan nhất",
       "NEWEST": "Mới nhất",
       "PRICE_ASC": "Giá thấp đến cao",
-      "PRICE_DESC": "Giá cao đến thấp"
-    }
+      "PRICE_DESC": "Giá cao đến thấp",
+      "DISCOUNT": "Giảm giá nhiều nhất"
+    },
+    "share": "Chia sẻ",
+    "link_copied": "Đã chép liên kết",
+    "add_to_compare": "So sánh",
+    "remove_from_compare": "Bỏ khỏi so sánh",
+    "view_compare": "Xem so sánh ({count})",
+    "compare_full": "Chỉ so sánh được tối đa {max} sản phẩm",
+    "compare_title": "So sánh sản phẩm",
+    "compare_empty": "Chưa có sản phẩm nào để so sánh",
+    "browse_products": "Xem sản phẩm",
+    "clear_compare": "Xoá hết",
+    "availability": "Tình trạng",
+    "stock_alert": "Báo khi có hàng",
+    "stock_alert_cancel": "Huỷ báo khi có hàng",
+    "stock_alert_on": "Chúng tôi sẽ báo khi sản phẩm có hàng lại",
+    "stock_alert_off": "Đã huỷ báo khi có hàng"
   },
   "cart": {
     "your_cart": "Giỏ hàng của bạn",
@@ -260,7 +282,10 @@
     "view_detail_of": "Xem chi tiết {name}",
     "login_to_view": "Đăng nhập ngay",
     "quantity_of": "Số lượng {name}",
-    "add_item_successfully": "Đã thêm vào giỏ hàng"
+    "add_item_successfully": "Đã thêm vào giỏ hàng",
+    "shipping_at_checkout": "Tính khi thanh toán",
+    "guest_notice": "Giỏ hàng đang lưu trên thiết bị này. Đăng nhập để thanh toán; sản phẩm sẽ được chuyển vào tài khoản của bạn.",
+    "login_to_checkout": "Đăng nhập để thanh toán"
   },
   "wishlist": {
     "add_item_to_wishlist_successfully": "Đã thêm vào danh sách yêu thích",
@@ -353,7 +378,24 @@
     "payment_failed": "Thanh toán thất bại",
     "payment_pending": "Bạn chưa hoàn tất thanh toán.",
     "continue_payment": "Tiếp tục thanh toán",
-    "processing": "Đang xử lý đơn hàng..."
+    "processing": "Đang xử lý đơn hàng...",
+    "shipping_method": "Phương thức vận chuyển",
+    "no_shipping_options": "Chưa có hãng vận chuyển nào giao tới địa chỉ này",
+    "delivery_days": "Giao trong {count} ngày",
+    "delivery_days_range": "Giao trong {min}–{max} ngày",
+    "free_shipping": "Miễn phí",
+    "use_wallet": "Dùng số dư",
+    "store_credit_label": "Store credit / thẻ quà tặng (còn {available})",
+    "loyalty_points_label": "Số điểm thưởng muốn đổi (còn {available})",
+    "calculated_after_address": "Tính sau khi chọn địa chỉ",
+    "voucher_applied_code": "Đã áp mã {code}",
+    "amount_due": "Còn phải trả sau khi trừ số dư",
+    "pay_with_stripe": "Thẻ, Apple Pay, Google Pay hoặc trả sau",
+    "stripe_not_ready": "Biểu mẫu thanh toán đang tải, vui lòng thử lại",
+    "payment_method_unsupported": "Phương thức thanh toán này chưa được hỗ trợ",
+    "pending_review": "Đơn hàng đang được duyệt. Chúng tôi sẽ báo cho bạn khi đơn được xác nhận.",
+    "price_changed": "Giá đã thay đổi. Vui lòng xem lại tổng tiền rồi đặt hàng lần nữa.",
+    "session_expired": "Phiên thanh toán đã hết hạn và được mở lại. Vui lòng xem lại rồi thử lần nữa."
   },
   "search": {
     "placeholder": "Tìm sản phẩm...",
@@ -489,7 +531,19 @@
         "RETURNED": "Đã hoàn về người gửi",
         "CANCELLED": "Đã huỷ"
       }
-    }
+    },
+    "buy_again": "Mua lại",
+    "buy_again_failed": "Hiện không thêm được sản phẩm nào của đơn này vào giỏ",
+    "buy_again_partial": "{count} sản phẩm không thêm được (ngừng bán hoặc hết hàng)",
+    "view_invoice": "Hoá đơn",
+    "invoice": "Hoá đơn",
+    "print_invoice": "In / lưu PDF",
+    "back_to_order": "Quay lại đơn hàng",
+    "bill_to": "Thông tin người mua",
+    "item": "Sản phẩm",
+    "quantity": "SL",
+    "unit_price": "Đơn giá",
+    "line_total": "Thành tiền"
   },
   "supplier": {
     "products": "Sản phẩm",
@@ -557,7 +611,8 @@
     "pending_empty": "Bạn không có sản phẩm nào chờ đánh giá.",
     "mine_empty": "Bạn chưa viết đánh giá nào.",
     "purchased_at": "Mua ngày {date}",
-    "hidden": "Đánh giá này đang bị ẩn với người khác. Lý do: {reason}"
+    "hidden": "Đánh giá này đang bị ẩn với người khác. Lý do: {reason}",
+    "media_label": "Ảnh hoặc video"
   },
   "message": {
     "title": "Tin nhắn",
@@ -651,7 +706,29 @@
       "HOLD": "Tạm giữ cho đơn",
       "DEBIT": "Đã dùng",
       "RELEASE": "Hoàn lại"
-    }
+    },
+    "points_history": "Lịch sử điểm",
+    "no_points_history": "Chưa có giao dịch điểm.",
+    "activity": {
+      "EARNED": "Được cộng",
+      "REDEEMED": "Đã dùng"
+    },
+    "order_ref": "đơn {id}",
+    "load_more": "Xem thêm",
+    "gift_card_code": "Mã thẻ quà tặng",
+    "redeem": "Nạp thẻ",
+    "gift_card_redeemed": "Đã cộng {amount} vào số dư",
+    "saved_cards": "Thẻ đã lưu",
+    "add_card": "Thêm thẻ",
+    "no_cards": "Bạn chưa lưu thẻ nào.",
+    "card": "Thẻ",
+    "card_expires": "hết hạn {month}/{year}",
+    "default_card": "Mặc định",
+    "make_default": "Đặt mặc định",
+    "remove_card": "Xoá",
+    "card_saved": "Đã lưu thẻ",
+    "card_save_failed": "Không lưu được thẻ",
+    "save_card": "Lưu thẻ"
   },
   "subscription": {
     "title": "Gói định kỳ",
@@ -679,7 +756,17 @@
       "pause": "Đã tạm dừng gói.",
       "resume": "Đã tiếp tục gói.",
       "cancel": "Đã huỷ gói."
-    }
+    },
+    "subscribe": "Mua định kỳ",
+    "subscribe_title": "Giao hàng định kỳ",
+    "subscribe_description": "Sản phẩm được giao theo lịch và trừ tiền vào thẻ đã lưu mỗi lần giao.",
+    "cancel": "Huỷ",
+    "created": "Đã đăng ký mua định kỳ",
+    "interval": "Giao mỗi",
+    "first_delivery": "Lần giao đầu",
+    "need_card": "Mua định kỳ cần thẻ đã lưu.",
+    "add_card_link": "Thêm thẻ",
+    "payment_card": "Thẻ thanh toán"
   },
   "footer": {
     "about": "CongThanhApp là dự án cá nhân của Công Thành, gồm trang thương mại điện tử, website chính thức, trang quản lý nhân viên và trang quản trị. Xem chi tiết trên <github>GitHub</github>.",
@@ -688,6 +775,285 @@
     "frontend": "Frontend & Cloud",
     "contact": "Liên hệ",
     "copyright": "© {year} CongThanhApp. Bảo lưu mọi quyền.",
-    "made_by": "Thiết kế và phát triển bởi pdcthanh"
+    "made_by": "Thiết kế và phát triển bởi pdcthanh",
+    "policies": "Chính sách và thông tin"
+  },
+  "deal": {
+    "title": "Khuyến mãi",
+    "all": "Tất cả",
+    "codes": "Mã giảm giá",
+    "no_codes": "Hiện chưa có mã giảm giá nào",
+    "discounted_products": "Giảm giá nhiều nhất",
+    "percent_off": "Giảm {value}%",
+    "copy_code": "Chép mã",
+    "code_copied": "Đã chép mã {code}. Dán ở bước thanh toán.",
+    "min_order": "Đơn từ {amount}",
+    "max_discount": "Giảm tối đa {amount}",
+    "ends_at": "Hết hạn {date}",
+    "type": {
+      "FLASH_SALE": "Flash sale",
+      "SALE": "Giảm giá",
+      "DISCOUNT": "Ưu đãi",
+      "VOUCHER": "Voucher",
+      "FREE_SHIPPING": "Miễn phí vận chuyển",
+      "BUY_ONE_GET_ONE": "Mua 1 tặng 1",
+      "LOYALTY_PROGRAM": "Thành viên",
+      "BUNDLE_DEAL": "Combo",
+      "FIRST_PURCHASE_DISCOUNT": "Đơn đầu tiên",
+      "REFERRAL_DISCOUNT": "Giới thiệu bạn",
+      "SEASONAL_PROMOTION": "Theo mùa",
+      "CASHBACK": "Hoàn tiền"
+    },
+    "flash_sales": "Flash sale",
+    "flash_opens": "Mở lúc {date}",
+    "flash_live": "Đang diễn ra",
+    "flash_remaining": "Còn {remaining}/{initial} suất",
+    "flash_limit": "tối đa {limit} mỗi khách"
+  },
+  "privacy": {
+    "title": "Quyền riêng tư & dữ liệu",
+    "consents_title": "Cách chúng tôi dùng dữ liệu của bạn",
+    "saved": "Đã lưu lựa chọn",
+    "purpose": {
+      "SALE_SHARING": {
+        "title": "Bán hoặc chia sẻ thông tin cá nhân",
+        "description": "Tắt để từ chối việc bán hoặc chia sẻ thông tin cá nhân của bạn với đối tác."
+      },
+      "TARGETED_ADS": {
+        "title": "Quảng cáo cá nhân hoá",
+        "description": "Quảng cáo dựa trên những gì bạn xem và mua, trên trang này và nơi khác."
+      },
+      "MARKETING_EMAIL": {
+        "title": "Email tiếp thị",
+        "description": "Ưu đãi, hàng mới và bản tin qua email. Email về đơn hàng vẫn luôn được gửi."
+      },
+      "MARKETING_SMS": {
+        "title": "Tin nhắn tiếp thị",
+        "description": "Ưu đãi qua SMS. Có thể mất phí tin nhắn theo nhà mạng."
+      },
+      "ANALYTICS": {
+        "title": "Phân tích",
+        "description": "Thống kê sử dụng giúp chúng tôi cải thiện cửa hàng."
+      }
+    },
+    "requests_title": "Yêu cầu về dữ liệu",
+    "request": {
+      "ACCESS": {
+        "action": "Tải dữ liệu của tôi",
+        "confirm": "Gửi yêu cầu nhận bản sao dữ liệu cá nhân chúng tôi đang lưu về bạn?",
+        "name": "Bản sao dữ liệu"
+      },
+      "DELETE": {
+        "action": "Xoá tài khoản",
+        "confirm": "Xoá tài khoản và dữ liệu cá nhân? Hồ sơ đơn hàng luật yêu cầu lưu vẫn được giữ lại. Không thể hoàn tác.",
+        "name": "Xoá tài khoản"
+      },
+      "OPT_OUT": {
+        "action": "Từ chối chia sẻ",
+        "confirm": "Từ chối việc bán và chia sẻ dữ liệu của bạn?",
+        "name": "Từ chối chia sẻ"
+      }
+    },
+    "request_opened": "Đã nhận yêu cầu. Chúng tôi sẽ gửi email khi xử lý xong.",
+    "status": {
+      "IN_PROGRESS": "Đang xử lý",
+      "COMPLETED": "Đã xong",
+      "PARTIALLY_COMPLETED": "Xong một phần",
+      "REJECTED": "Bị từ chối"
+    },
+    "due_at": "Hạn xử lý {date}",
+    "completed_at": "Xong ngày {date}"
+  },
+  "cookie": {
+    "title": "Cài đặt cookie",
+    "message": "Chúng tôi dùng cookie thiết yếu để cửa hàng hoạt động. Nếu bạn đồng ý, chúng tôi dùng thêm cookie phân tích và quảng cáo.",
+    "learn_more": "Chính sách bảo mật",
+    "accept": "Đồng ý tất cả",
+    "reject": "Chỉ cookie thiết yếu"
+  },
+  "info": {
+    "nav_label": "Thông tin",
+    "updated_at": "Cập nhật lần cuối: {date}",
+    "last_updated": "Tháng 12/2026",
+    "about": {
+      "title": "Giới thiệu",
+      "intro": "CongThanh Ecommerce là sàn thương mại điện tử kết nối người mua với các nhà bán độc lập.",
+      "sections": [
+        {
+          "heading": "Chúng tôi làm gì",
+          "body": "Giúp nhà bán tiếp cận khách hàng và mang đến cho người mua cách mua sắm đơn giản, an toàn: giá rõ ràng, giao hàng theo dõi được và đổi trả dễ dàng."
+        },
+        {
+          "heading": "Cách chúng tôi vận hành",
+          "body": "Mỗi đơn đều được kiểm tra gian lận, thanh toán qua đơn vị thanh toán được chứng nhận và giao bởi hãng vận chuyển uy tín. Đội hỗ trợ luôn sẵn sàng qua tin nhắn trong ứng dụng."
+        }
+      ]
+    },
+    "faq": {
+      "title": "Câu hỏi thường gặp",
+      "intro": "Giải đáp những câu hỏi khách hàng hay hỏi nhất.",
+      "sections": [
+        {
+          "heading": "Theo dõi đơn hàng thế nào?",
+          "body": "Vào Đơn hàng của tôi và chọn đơn. Hành trình giao hàng được cập nhật mỗi khi hãng vận chuyển quét kiện hàng."
+        },
+        {
+          "heading": "Cửa hàng nhận những phương thức thanh toán nào?",
+          "body": "Thẻ, Apple Pay, Google Pay, PayPal và trả sau (Klarna, Affirm, Afterpay) tuỳ khu vực. Bạn cũng có thể dùng store credit, thẻ quà tặng và điểm thưởng."
+        },
+        {
+          "heading": "Có đổi hoặc huỷ đơn được không?",
+          "body": "Bạn có thể huỷ đơn ở trang chi tiết đơn cho tới khi đơn được giao cho hãng vận chuyển."
+        },
+        {
+          "heading": "Trả hàng thế nào?",
+          "body": "Mở đơn đã giao và chọn Trả hàng. Xem chính sách đổi trả để biết thời hạn và điều kiện."
+        },
+        {
+          "heading": "Có cần tài khoản để mua không?",
+          "body": "Bạn thêm sản phẩm vào giỏ mà không cần tài khoản. Khi thanh toán thì đăng nhập; giỏ hàng vẫn được giữ."
+        }
+      ]
+    },
+    "contact": {
+      "title": "Liên hệ",
+      "intro": "Cách nhanh nhất là nhắn tin từ tài khoản của bạn; chúng tôi thường trả lời trong một ngày làm việc.",
+      "chat_with_support": "Nhắn tin cho bộ phận hỗ trợ",
+      "sections": [
+        {
+          "heading": "Hỏi về một đơn hàng",
+          "body": "Mở đơn hàng và chọn Liên hệ hỗ trợ để chúng tôi thấy ngay thông tin đơn."
+        }
+      ]
+    },
+    "returns": {
+      "title": "Chính sách đổi trả",
+      "intro": "Nếu chưa hài lòng với sản phẩm, bạn có thể trả lại theo các điều kiện dưới đây.",
+      "sections": [
+        {
+          "heading": "Thời hạn",
+          "body": "Gửi yêu cầu trả hàng trong 30 ngày kể từ khi nhận. Một số nhóm hàng như chăm sóc cá nhân hoặc hàng đặt làm riêng không trả được trừ khi bị lỗi."
+        },
+        {
+          "heading": "Tình trạng hàng",
+          "body": "Sản phẩm phải chưa qua sử dụng, còn nguyên bao bì và đủ phụ kiện."
+        },
+        {
+          "heading": "Hoàn tiền",
+          "body": "Sau khi nhận và kiểm tra hàng, chúng tôi hoàn về phương thức thanh toán ban đầu hoặc store credit, theo lựa chọn của bạn khi gửi yêu cầu."
+        },
+        {
+          "heading": "Hàng lỗi hoặc giao sai",
+          "body": "Nếu sản phẩm hỏng, lỗi hoặc không đúng hàng đã đặt, phí gửi trả được miễn."
+        }
+      ]
+    },
+    "shipping": {
+      "title": "Chính sách vận chuyển",
+      "intro": "Các lựa chọn vận chuyển, phí và thời gian giao được hiện ở bước thanh toán theo địa chỉ của bạn.",
+      "sections": [
+        {
+          "heading": "Phí vận chuyển",
+          "body": "Phí tuỳ theo hãng, dịch vụ và nơi nhận, được tính trước khi bạn thanh toán. Mã miễn phí vận chuyển áp dụng ở bước thanh toán."
+        },
+        {
+          "heading": "Thời gian giao",
+          "body": "Mỗi lựa chọn đều có thời gian giao dự kiến. Đơn thường được giao cho hãng vận chuyển trong 1–2 ngày làm việc."
+        },
+        {
+          "heading": "Theo dõi",
+          "body": "Bạn theo dõi mọi kiện hàng ở trang chi tiết đơn."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Chính sách bảo mật",
+      "intro": "Chính sách này giải thích chúng tôi thu thập dữ liệu cá nhân nào, để làm gì và bạn có những lựa chọn nào.",
+      "sections": [
+        {
+          "heading": "Dữ liệu thu thập",
+          "body": "Thông tin tài khoản, địa chỉ, đơn hàng, thanh toán (do đơn vị thanh toán xử lý; chúng tôi không lưu số thẻ đầy đủ), tin nhắn và cách bạn dùng cửa hàng."
+        },
+        {
+          "heading": "Mục đích sử dụng",
+          "body": "Xử lý đơn và thanh toán, chống gian lận, hỗ trợ khách hàng và, khi bạn đồng ý, cá nhân hoá ưu đãi và đo lường sử dụng."
+        },
+        {
+          "heading": "Lựa chọn của bạn",
+          "body": "Ở mục Quyền riêng tư & dữ liệu trong tài khoản, bạn có thể từ chối bán/chia sẻ dữ liệu, tắt tiếp thị, tải bản sao dữ liệu hoặc xoá tài khoản."
+        },
+        {
+          "heading": "Cookie",
+          "body": "Cookie thiết yếu giữ bạn đăng nhập và nhớ giỏ hàng. Cookie phân tích và quảng cáo chỉ dùng khi bạn đồng ý."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Điều khoản dịch vụ",
+      "intro": "Khi dùng cửa hàng, bạn đồng ý với các điều khoản này.",
+      "sections": [
+        {
+          "heading": "Đơn hàng",
+          "body": "Đơn được xác nhận khi thanh toán được chấp thuận. Chúng tôi có thể huỷ đơn có lỗi giá hoặc không qua kiểm tra gian lận và hoàn lại tiền đã trả."
+        },
+        {
+          "heading": "Giá",
+          "body": "Giá hiển thị theo currency của sản phẩm. Phí vận chuyển và thuế được cộng ở bước thanh toán."
+        },
+        {
+          "heading": "Tài khoản",
+          "body": "Hãy giữ an toàn thông tin đăng nhập; bạn chịu trách nhiệm cho hoạt động trên tài khoản của mình."
+        },
+        {
+          "heading": "Nhà bán",
+          "body": "Sản phẩm do các nhà bán độc lập cung cấp. Chúng tôi thay mặt họ xử lý thanh toán, hỗ trợ và đổi trả."
+        }
+      ]
+    }
+  },
+  "question": {
+    "title": "Hỏi đáp",
+    "ask_label": "Đặt câu hỏi",
+    "ask_placeholder": "Bạn muốn biết gì về sản phẩm này?",
+    "ask_hint": "Tối thiểu {min} ký tự",
+    "ask": "Gửi câu hỏi",
+    "login_to_ask": "Đăng nhập để hỏi",
+    "asked": "Đã đăng câu hỏi",
+    "empty": "Chưa có câu hỏi nào. Hãy là người đầu tiên.",
+    "asked_by": "{name} hỏi ngày {date}",
+    "role": {
+      "SELLER": "Người bán",
+      "STAFF": "Nhân viên"
+    },
+    "verified_buyer": "Đã mua hàng",
+    "your_answer": "Viết câu trả lời",
+    "answer": "Trả lời",
+    "answered": "Đã đăng câu trả lời"
+  },
+  "claim": {
+    "title": "Khiếu nại đơn hàng",
+    "open": "Báo sự cố",
+    "open_title": "Báo sự cố với đơn hàng",
+    "open_description": "Bộ phận hỗ trợ sẽ xem xét và trả lời tại đây, thường trong 2 ngày làm việc.",
+    "cancel": "Huỷ",
+    "submit": "Gửi",
+    "type_label": "Chuyện gì đã xảy ra?",
+    "type": {
+      "NOT_RECEIVED": "Tôi chưa nhận được hàng",
+      "DAMAGED": "Hàng bị hỏng",
+      "WRONG_ITEM": "Giao sai hàng",
+      "NOT_AS_DESCRIBED": "Không đúng mô tả",
+      "OTHER": "Vấn đề khác"
+    },
+    "description": "Chi tiết",
+    "description_hint": "Mô tả sự cố, tối thiểu {min} ký tự",
+    "none": "Đơn này chưa có khiếu nại nào.",
+    "status": {
+      "OPEN": "Đang xem xét",
+      "RESOLVED": "Đã giải quyết",
+      "REJECTED": "Bị từ chối"
+    },
+    "response": "Phản hồi",
+    "submitted": "Đã nhận khiếu nại của bạn"
   }
 }

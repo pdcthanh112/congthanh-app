@@ -43,6 +43,16 @@ func (h *Handler) startFlashSale(w http.ResponseWriter, r *http.Request) error {
 	return nil
 }
 
+// listFlashSales: GET /flash-sales — công khai, cho trang deal của storefront.
+func (h *Handler) listFlashSales(w http.ResponseWriter, r *http.Request) error {
+	sales, err := h.svc.ActiveFlashSales(r.Context())
+	if err != nil {
+		return err
+	}
+	httpx.OK(w, http.StatusOK, "Get flash sales successfully", sales)
+	return nil
+}
+
 // flashSaleQueue: POST .../queue xếp hàng vào phòng chờ, GET .../queue xem vị trí. Client hỏi lại sau
 // retryAfterSeconds (cũng trả ở header Retry-After) cho tới khi canClaim = true rồi gọi .../claim.
 func (h *Handler) flashSaleQueue(w http.ResponseWriter, r *http.Request) error {

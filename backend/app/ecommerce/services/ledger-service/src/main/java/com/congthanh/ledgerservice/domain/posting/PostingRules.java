@@ -20,7 +20,8 @@ import java.util.Locale;
  *
  * v2 (ADR 0025):
  * StoredValueCredited  Nợ contra_revenue:refunds (hoàn hàng) | expense:goodwill | expense:referral_rewards
- *                      | expense:stored_value_adjustments     Có liability:stored_value:&lt;kind&gt;
+ *                      | expense:stored_value_adjustments
+ *                      | liability:gift_cards_unredeemed (nhập mã thẻ quà tặng)   Có liability:stored_value:&lt;kind&gt;
  * StoredValueDebited   Nợ liability:stored_value:&lt;kind&gt;      Có revenue:gross_sales
  * DisputeOpened        Nợ asset:disputed_funds:&lt;cổng&gt;, expense:dispute_fees   Có asset:psp_clearing:&lt;cổng&gt;
  * DisputeClosed WON    Nợ asset:psp_clearing:&lt;cổng&gt;       Có asset:disputed_funds:&lt;cổng&gt;
@@ -145,6 +146,8 @@ public final class PostingRules {
             case "GOODWILL" -> "expense:goodwill";
             case "REFERRAL_REWARD" -> "expense:referral_rewards";
             case "ADJUSTMENT" -> "expense:stored_value_adjustments";
+            // Khách nhập mã thẻ quà tặng: nợ thẻ chưa dùng (ghi khi bán thẻ) chuyển thành số dư store credit.
+            case "GIFT_CARD_REDEMPTION" -> "liability:gift_cards_unredeemed";
             default -> throw LedgerException.invalid("no posting rule for store credit reason " + reason);
         };
     }

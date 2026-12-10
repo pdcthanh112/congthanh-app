@@ -70,7 +70,14 @@ export const SearchCatalogQuery = doc<{ searchCatalog: T.ProductSearchResult }, 
   `query SearchCatalog($input: ProductSearchInput!) {
     searchCatalog(input: $input) {
       page limit total items { ${PRODUCT_CARD} } brands { value count } categories { value count }
+      attributes { key values { value count } } options { key values { value count } }
     }
+  }`
+);
+
+export const SearchFacetsQuery = doc<{ searchCatalog: Pick<T.ProductSearchResult, 'attributes' | 'options'> }, { input: T.ProductSearchInput }>(
+  `query SearchFacets($input: ProductSearchInput!) {
+    searchCatalog(input: $input) { attributes { key values { value count } } options { key values { value count } } }
   }`
 );
 
@@ -243,11 +250,47 @@ export const CancelOrderMutation = doc<{ cancelOrder: Pick<T.Order, 'orderCode' 
 export const QuotePromotionQuery = doc<{ quotePromotion: T.PromotionQuote }, { code: string }>(
   `query QuotePromotion($code: String!) { quotePromotion(code: $code) { valid reason subtotal { ${MONEY} } discount { ${MONEY} } total { ${MONEY} } } }`
 );
+const CHECKOUT_RESULT = `checkoutSessionId status orderId orderCode failureReason checkoutUrl promotionCode promotionError expiresAt
+  subtotal { ${MONEY} } discount { ${MONEY} } shippingFee { ${MONEY} } tax { ${MONEY} } total { ${MONEY} }
+  shippingOptions { carrier serviceCode serviceName estimatedDaysMin estimatedDaysMax selected fee { ${MONEY} } }`;
+
 export const CheckoutMutation = doc<{ checkout: T.CheckoutResult }, { input: T.CheckoutInput }>(
-  `mutation Checkout($input: CheckoutInput!) {
-    checkout(input: $input) { orderId orderCode status checkoutUrl total { ${MONEY} } discount { ${MONEY} } }
-  }`
+  `mutation Checkout($input: CheckoutInput!) { checkout(input: $input) { ${CHECKOUT_RESULT} } }`
+);
+export const OpenCheckoutMutation = doc<{ openCheckout: T.CheckoutResult }, { input: T.OpenCheckoutInput }>(
+  `mutation OpenCheckout($input: OpenCheckoutInput!) { openCheckout(input: $input) { ${CHECKOUT_RESULT} } }`
+);
+export const UpdateCheckoutMutation = doc<{ updateCheckout: T.CheckoutResult }, { id: T.ID; input: T.UpdateCheckoutInput }>(
+  `mutation UpdateCheckout($id: ID!, $input: UpdateCheckoutInput!) { updateCheckout(id: $id, input: $input) { ${CHECKOUT_RESULT} } }`
+);
+export const PlaceCheckoutMutation = doc<{ placeCheckout: T.CheckoutResult }, { id: T.ID; input: T.PlaceCheckoutInput }>(
+  `mutation PlaceCheckout($id: ID!, $input: PlaceCheckoutInput!) { placeCheckout(id: $id, input: $input) { ${CHECKOUT_RESULT} } }`
 );
 export const CheckoutProgressQuery = doc<{ checkoutProgress: T.CheckoutProgress }, { orderCode: string }>(
   `query CheckoutProgress($orderCode: String!) { checkoutProgress(orderCode: $orderCode) { orderCode orderStatus step failureReason paymentRedirectUrl } }`
+);
+
+// ---------- hỏi đáp sản phẩm ----------
+const ANSWER = 'id content authorName role verifiedBuyer createdAt';
+const QUESTION = `id content authorName answerCount createdAt answers { ${ANSWER} }`;
+
+export const ProductQuestionsQuery = doc<{ product: { id: T.ID; questions: T.ProductQuestionPage } | null }, { productId: T.ID; page?: number; size?: number }>(
+  `query ProductQuestions($productId: ID!, $page: Int! = 1, $size: Int! = 5) {
+    product(id: $productId) { id questions(page: $page, size: $size) { total items { ${QUESTION} } } }
+  }`
+);
+export const AskProductQuestionMutation = doc<{ askProductQuestion: T.ProductQuestion }, { productId: T.ID; content: string }>(
+  `mutation AskProductQuestion($productId: ID!, $content: String!) { askProductQuestion(productId: $productId, content: $content) { ${QUESTION} } }`
+);
+export const AnswerProductQuestionMutation = doc<{ answerProductQuestion: T.ProductAnswer }, { questionId: T.ID; content: string }>(
+  `mutation AnswerProductQuestion($questionId: ID!, $content: String!) { answerProductQuestion(questionId: $questionId, content: $content) { ${ANSWER} } }`
+);
+
+// ---------- báo khi có hàng ----------
+export const HasStockAlertQuery = doc<{ hasStockAlert: boolean }, { productId: T.ID }>(`query HasStockAlert($productId: ID!) { hasStockAlert(productId: $productId) }`);
+export const SubscribeStockAlertMutation = doc<{ subscribeStockAlert: boolean }, { productId: T.ID }>(
+  `mutation SubscribeStockAlert($productId: ID!) { subscribeStockAlert(productId: $productId) }`
+);
+export const UnsubscribeStockAlertMutation = doc<{ unsubscribeStockAlert: boolean }, { productId: T.ID }>(
+  `mutation UnsubscribeStockAlert($productId: ID!) { unsubscribeStockAlert(productId: $productId) }`
 );

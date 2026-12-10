@@ -100,8 +100,11 @@ type Mutation {
   registerWebPush(subscription: WebPushInput!): Boolean!
   """CSKH/Admin gửi thông báo cho một người dùng"""
   sendNotification(input: SendNotificationInput!): Notification
+  """Báo một lần khi sản phẩm có hàng lại"""
+  subscribeStockAlert(productId: ID!): Boolean!
   """Gỡ thiết bị khi đăng xuất"""
   unregisterDevice(fcmToken: String, webPushEndpoint: String): Boolean!
+  unsubscribeStockAlert(productId: ID!): Boolean!
   updateNotificationPreferences(clearQuietHours: Boolean! = false, quietHours: QuietHoursInput, settings: [SettingInput!]! = []): NotificationPreferences!
 }
 
@@ -156,6 +159,8 @@ type NotificationSetting {
 type Query {
   broadcast(id: ID!): Broadcast!
   broadcasts(page: Int! = 1, size: Int! = 20): BroadcastPage!
+  """Người dùng đã đăng ký báo khi sản phẩm có hàng lại chưa"""
+  hasStockAlert(productId: ID!): Boolean!
   myNotificationPreferences: NotificationPreferences!
   myNotifications(page: Int! = 1, size: Int! = 20, unreadOnly: Boolean! = false): NotificationPage!
   unreadNotificationCount: Int!

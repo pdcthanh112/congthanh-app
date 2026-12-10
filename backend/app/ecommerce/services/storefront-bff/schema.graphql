@@ -83,11 +83,18 @@ type CheckoutResult {
   """Theo dõi tiến trình bằng checkoutProgress(orderCode)"""
   checkoutUrl: String
   discount: Money!
+  """Phiên hết hạn nếu không đặt trước thời điểm này"""
+  expiresAt: DateTime
   """Lý do khi bị từ chối"""
   failureReason: String
   orderCode: String
   orderId: ID
+  promotionCode: String
+  """Lý do mã giảm giá không áp được (NOT_FOUND, EXPIRED…)"""
+  promotionError: String
   shippingFee: Money!
+  """Rỗng khi chưa có địa chỉ giao hoặc phiên đã đặt"""
+  shippingOptions: [CheckoutShippingOption!]!
   """
   PLACED = đã tạo đơn; PENDING_REVIEW = chờ duyệt (chưa có đơn); REJECTED
   """
@@ -95,6 +102,16 @@ type CheckoutResult {
   subtotal: Money!
   tax: Money!
   total: Money!
+}
+
+type CheckoutShippingOption {
+  carrier: String!
+  estimatedDaysMax: Int!
+  estimatedDaysMin: Int!
+  fee: Money!
+  selected: Boolean!
+  serviceCode: String!
+  serviceName: String
 }
 
 """
@@ -140,11 +157,30 @@ type Mutation {
   """
   checkout(input: CheckoutInput!): CheckoutResult!
   clearCart: Cart!
+  """
+  Mở phiên checkout từ giỏ mặc định: báo giá phí ship, thuế, giảm giá và các lựa chọn vận chuyển
+  """
+  openCheckout(input: OpenCheckoutInput!): CheckoutResult!
+  """Đặt đơn cho phiên đã mở (có thể trừ store credit, điểm thưởng)"""
+  placeCheckout(id: ID!, input: PlaceCheckoutInput!): CheckoutResult!
   removeCartItem(itemId: ID!): Cart!
   """Ghi nhận khách xem sản phẩm (tín hiệu cho gợi ý)"""
   trackProductView(productId: ID!): Boolean!
   """quantity = 0 thì xoá dòng"""
   updateCartItem(itemId: ID!, quantity: Int!): Cart!
+  """Đổi địa chỉ, mã giảm giá, hãng vận chuyển hoặc ghi chú rồi báo giá lại"""
+  updateCheckout(id: ID!, input: UpdateCheckoutInput!): CheckoutResult!
+}
+
+input OpenCheckoutInput {
+  """
+  Sinh một lần cho mỗi lần vào trang checkout (16-64 ký tự); gửi lại trả đúng phiên cũ
+  """
+  idempotencyKey: String!
+  note: String
+  promotionCode: String
+  """Bỏ trống = địa chỉ mặc định"""
+  shippingAddressId: ID
 }
 
 type Order {
@@ -203,6 +239,30 @@ enum PaymentMethod {
   GOOGLE_PAY
   KLARNA
   PAYPAL
+}
+
+input PlaceCheckoutInput {
+  """Mã thiết bị (fingerprint) cho kiểm tra gian lận"""
+  deviceId: String
+  """Tổng tiền khách đang thấy; lệch thì trả lỗi PRICE_CHANGED"""
+  expectedTotal: Float
+  """
+  Sinh một lần cho mỗi lần bấm "Đặt hàng" (16-64 ký tự); gửi lại không tạo đơn mới
+  """
+  idempotencyKey: String!
+  """Số điểm thưởng muốn đổi"""
+  loyaltyPoints: Int
+  paymentMethod: PaymentMethod!
+  """
+  ConfirmationToken (ctoken_...) từ Stripe Payment Element; bỏ trống với PayPal
+  """
+  paymentToken: String
+  """
+  Bắt buộc với PayPal và trả góp: trang quay về sau khi khách duyệt thanh toán
+  """
+  returnUrl: String
+  """Phần trả bằng store credit, theo currency của phiên"""
+  storeCredit: Float
 }
 
 """Sản phẩm (dữ liệu gốc ở product-service)"""
@@ -275,6 +335,8 @@ input ProductSearchInput {
   limit: Int! = 20
   maxPrice: Float
   minPrice: Float
+  """Chỉ sản phẩm đang giảm giá ở bảng giá công khai"""
+  onSale: Boolean
   """Lọc theo trục variant (key = tên trục)"""
   options: [FacetFilterInput!]
   page: Int! = 1
@@ -296,6 +358,7 @@ type ProductSearchResult {
 }
 
 enum ProductSort {
+  DISCOUNT
   NEWEST
   PRICE_ASC
   PRICE_DESC
@@ -385,6 +448,21 @@ enum StockStatus {
   IN_STOCK
   LOW_STOCK
   OUT_OF_STOCK
+}
+
+"""
+Trường bỏ trống là giữ nguyên; carrier và serviceCode phải đi cùng nhau
+"""
+input UpdateCheckoutInput {
+  """Hãng vận chuyển, lấy từ shippingOptions"""
+  carrier: String
+  note: String
+  promotionCode: String
+  """true = bỏ mã giảm giá đang áp"""
+  removePromotion: Boolean
+  """Mã dịch vụ của hãng, lấy từ shippingOptions"""
+  serviceCode: String
+  shippingAddressId: ID
 }
 
 type VariantOptionValue {

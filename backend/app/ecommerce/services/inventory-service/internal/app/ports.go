@@ -54,6 +54,7 @@ type FlashSaleConfig struct {
 	Quantity         int32
 	PerCustomerLimit int32
 	OpensAt          time.Time
+	EndsAt           time.Time
 	AdmitPerSecond   int32 // 0 = không dùng phòng chờ
 	AdmitBurst       int32 // số người được vào ngay lúc mở
 	TTL              time.Duration
@@ -93,6 +94,21 @@ type FlashSaleStore interface {
 	SweepExpired(ctx context.Context, now time.Time, limit int) (released, activeSales int, err error)
 	Queue(ctx context.Context, saleID, productID, customerID string, join bool, now time.Time) (QueueState, error)
 	Drain(ctx context.Context, saleID, productID string) (initial, remaining int32, err error)
+	// Active liệt kê các sale đã nạp và chưa đóng (kể cả sắp mở).
+	Active(ctx context.Context) ([]FlashSaleListing, error)
+}
+
+// FlashSaleListing là một đợt sale đang chạy hoặc sắp mở, hiển thị công khai trên storefront.
+type FlashSaleListing struct {
+	SaleID           string    `json:"saleId"`
+	ProductID        string    `json:"productId"`
+	Initial          int32     `json:"initial"`
+	Remaining        int32     `json:"remaining"`
+	PerCustomerLimit int32     `json:"perCustomerLimit"`
+	OpensAt          time.Time `json:"opensAt"`
+	// EndsAt trống với sale nạp trước khi lưu giờ đóng.
+	EndsAt      *time.Time `json:"endsAt,omitempty"`
+	WaitingRoom bool       `json:"waitingRoom"`
 }
 
 // ErrClaimNotPublished: ClaimPublisher chắc chắn event chưa được ghi. Lỗi khác là mơ hồ (có thể đã ghi).

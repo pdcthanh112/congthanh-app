@@ -87,6 +87,7 @@ export class ProductResolver {
       ...(input.currency ? { currency: input.currency } : {}),
       ...(input.minPrice != null ? { minPrice: input.minPrice } : {}),
       ...(input.maxPrice != null ? { maxPrice: input.maxPrice } : {}),
+      ...(input.onSale ? { onSale: true } : {}),
       ...(input.sort ? { sort: input.sort } : {}),
       page: page - 1,
       size: limit,

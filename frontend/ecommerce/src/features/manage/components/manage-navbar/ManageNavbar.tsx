@@ -5,7 +5,22 @@ import { ImageCustom } from '@/components/custom';
 import { Link, usePathname } from '@/i18n/routing';
 import { cn } from '@/lib/utils';
 import { PATH } from '@/utils/constants/path';
-import { Bell, Heart, KeyRound, MapPin, MessageSquareText, MessagesSquare, Package, Repeat, ShoppingCart, Undo2, UserRound, Wallet, type LucideIcon } from 'lucide-react';
+import {
+  Bell,
+  Heart,
+  KeyRound,
+  MapPin,
+  MessageSquareText,
+  MessagesSquare,
+  Package,
+  Repeat,
+  ShieldCheck,
+  ShoppingCart,
+  Undo2,
+  UserRound,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useTranslations } from 'next-intl';
 
@@ -16,6 +31,7 @@ const ITEMS: Item[] = [
   { key: 'change_password', icon: KeyRound, url: PATH.MANAGE_PATH_URL.CHANGE_PASSWORD, nested: true },
   { key: 'address', icon: MapPin, url: PATH.MANAGE_PATH_URL.ADDRESS, nested: true },
   { key: 'notification_settings', icon: Bell, url: PATH.MANAGE_PATH_URL.NOTIFICATION_SETTINGS, nested: true },
+  { key: 'privacy', icon: ShieldCheck, url: PATH.MANAGE_PATH_URL.PRIVACY, nested: true },
   { key: 'wallet', icon: Wallet, url: PATH.MANAGE_PATH_URL.WALLET },
   { key: 'cart', icon: ShoppingCart, url: PATH.CART_PATH_URL.CART },
   { key: 'order', icon: Package, url: PATH.ORDER_PATH_URL.ORDER },

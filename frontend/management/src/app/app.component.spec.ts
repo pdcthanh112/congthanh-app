@@ -22,8 +22,8 @@ describe('AppComponent', () => {
 
   it('ADMIN thấy menu ba nhóm (catalog, bán hàng, khách hàng) và tên đăng nhập', async () => {
     const el = await render(true);
-    expect(el.querySelectorAll('nav').length).toBe(3);
-    expect(el.querySelectorAll('nav a').length).toBe(20);
+    expect(el.querySelectorAll('nav .nav-label').length).toBe(3);
+    expect(el.querySelectorAll('nav a').length).toBe(22);
     expect(el.textContent).toContain('admin1');
   });
 

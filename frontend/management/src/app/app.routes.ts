@@ -91,6 +91,11 @@ export const routes: Routes = [
         loadComponent: () => import('./disputes/disputes-page.component').then((m) => m.DisputesPageComponent),
       },
       {
+        path: 'claims',
+        title: 'Khiếu nại đơn hàng',
+        loadComponent: () => import('./claims/claims-page.component').then((m) => m.ClaimsPageComponent),
+      },
+      {
         path: 'support',
         title: 'Hỗ trợ khách',
         loadComponent: () => import('./support/support-page.component').then((m) => m.SupportPageComponent),
@@ -104,6 +109,11 @@ export const routes: Routes = [
         path: 'reviews',
         title: 'Đánh giá',
         loadComponent: () => import('./reviews/reviews-page.component').then((m) => m.ReviewsPageComponent),
+      },
+      {
+        path: 'questions',
+        title: 'Hỏi đáp sản phẩm',
+        loadComponent: () => import('./questions/questions-page.component').then((m) => m.QuestionsPageComponent),
       },
       {
         path: 'broadcasts',

@@ -66,10 +66,7 @@ export class NotificationResolver {
   }
 
   @Mutation(() => Int, { description: 'Số thông báo vừa đánh dấu đã đọc' })
-  markNotificationsRead(
-    @CurrentPrincipal() p: Principal,
-    @Args('ids', { type: () => [ID], nullable: true, description: 'Bỏ trống = tất cả' }) ids?: string[] | null,
-  ) {
+  markNotificationsRead(@CurrentPrincipal() p: Principal, @Args('ids', { type: () => [ID], nullable: true, description: 'Bỏ trống = tất cả' }) ids?: string[] | null) {
     return this.notifications.markRead(p.id, ids ?? 'ALL');
   }
 
@@ -91,20 +88,30 @@ export class NotificationResolver {
   }
 
   @Mutation(() => Boolean)
-  async registerFcmToken(
-    @CurrentPrincipal() p: Principal,
-    @Args('token') token: string,
-    @Args('platform', { defaultValue: 'android' }) platform: string,
-  ) {
+  async registerFcmToken(@CurrentPrincipal() p: Principal, @Args('token') token: string, @Args('platform', { defaultValue: 'android' }) platform: string) {
     await this.notifications.registerFcmToken(p.id, token, platform);
     return true;
   }
 
+  @Query(() => Boolean, { description: 'Người dùng đã đăng ký báo khi sản phẩm có hàng lại chưa' })
+  hasStockAlert(@CurrentPrincipal() p: Principal, @Args('productId', { type: () => ID }) productId: string) {
+    return this.notifications.hasStockAlert(p.id, productId);
+  }
+
+  @Mutation(() => Boolean, { description: 'Báo một lần khi sản phẩm có hàng lại' })
+  async subscribeStockAlert(@CurrentPrincipal() p: Principal, @Args('productId', { type: () => ID }) productId: string) {
+    await this.notifications.subscribeStockAlert(p.id, productId);
+    return true;
+  }
+
+  @Mutation(() => Boolean)
+  async unsubscribeStockAlert(@CurrentPrincipal() p: Principal, @Args('productId', { type: () => ID }) productId: string) {
+    await this.notifications.unsubscribeStockAlert(p.id, productId);
+    return true;
+  }
+
   @Mutation(() => Boolean, { description: 'Gỡ thiết bị khi đăng xuất' })
-  async unregisterDevice(
-    @Args('fcmToken', { nullable: true }) fcmToken?: string,
-    @Args('webPushEndpoint', { nullable: true }) endpoint?: string,
-  ) {
+  async unregisterDevice(@Args('fcmToken', { nullable: true }) fcmToken?: string, @Args('webPushEndpoint', { nullable: true }) endpoint?: string) {
     if (fcmToken) await this.notifications.read.devices.removeFcmToken(fcmToken);
     if (endpoint) await this.notifications.read.devices.removeWebPush(endpoint);
     return true;

@@ -17,17 +17,7 @@ import type { Broadcast } from '../../../domain/broadcast.js';
 import type { Category, Channel, Delivery, Notification } from '../../../domain/notification.js';
 import { defaultPreferences, type Preferences } from '../../../domain/preferences.js';
 import type * as schema from './schema.js';
-import {
-  broadcasts,
-  deliveries,
-  fcmTokens,
-  notifications,
-  orderCustomers,
-  preferences,
-  productStates,
-  productWatchers,
-  webPushSubscriptions,
-} from './schema.js';
+import { broadcasts, deliveries, fcmTokens, notifications, orderCustomers, preferences, productStates, productWatchers, stockAlerts, webPushSubscriptions } from './schema.js';
 
 export type Conn = Pick<Database<typeof schema>, 'select' | 'insert' | 'update' | 'delete' | 'execute'>;
 
@@ -67,17 +57,9 @@ export class DrizzleNotificationRepository implements NotificationRepository {
   }
 
   async list(userId: string, unreadOnly: boolean, limit: number, offset: number) {
-    const cond = unreadOnly
-      ? and(eq(notifications.userId, userId), isNull(notifications.readAt))
-      : eq(notifications.userId, userId);
+    const cond = unreadOnly ? and(eq(notifications.userId, userId), isNull(notifications.readAt)) : eq(notifications.userId, userId);
     const [rows, [total]] = await Promise.all([
-      this.db
-        .select()
-        .from(notifications)
-        .where(cond)
-        .orderBy(desc(notifications.createdAt))
-        .limit(limit)
-        .offset(offset),
+      this.db.select().from(notifications).where(cond).orderBy(desc(notifications.createdAt)).limit(limit).offset(offset),
       this.db.select({ n: count() }).from(notifications).where(cond),
     ]);
     return { items: rows.map(toNotification), total: total?.n ?? 0 };
@@ -95,11 +77,7 @@ export class DrizzleNotificationRepository implements NotificationRepository {
     const base = and(eq(notifications.userId, userId), isNull(notifications.readAt));
     const cond = ids === 'ALL' ? base : and(base, inArray(notifications.id, [...ids]));
     if (ids !== 'ALL' && ids.length === 0) return 0;
-    const rows = await this.db
-      .update(notifications)
-      .set({ readAt: at })
-      .where(cond)
-      .returning({ id: notifications.id });
+    const rows = await this.db.update(notifications).set({ readAt: at }).where(cond).returning({ id: notifications.id });
     return rows.length;
   }
 
@@ -126,12 +104,7 @@ export class DrizzlePreferenceRepository implements PreferenceRepository {
             .select()
             .from(preferences)
             .where(inArray(preferences.userId, [...userIds]));
-    const byUserId = new Map<string, Preferences>(
-      rows.map((r) => [
-        r.userId,
-        { userId: r.userId, disabled: new Set(r.disabled), quietHours: r.quietHours ?? null },
-      ]),
-    );
+    const byUserId = new Map<string, Preferences>(rows.map((r) => [r.userId, { userId: r.userId, disabled: new Set(r.disabled), quietHours: r.quietHours ?? null }]));
     for (const id of userIds) {
       if (!byUserId.has(id)) byUserId.set(id, defaultPreferences(id));
     }
@@ -172,10 +145,7 @@ export class DrizzleDeviceRepository implements DeviceRepository {
       .where(eq(webPushSubscriptions.userId, userId));
   }
   async addFcmToken(userId: string, token: string, platform: string) {
-    await this.db
-      .insert(fcmTokens)
-      .values({ token, userId, platform })
-      .onConflictDoUpdate({ target: fcmTokens.token, set: { userId, platform } });
+    await this.db.insert(fcmTokens).values({ token, userId, platform }).onConflictDoUpdate({ target: fcmTokens.token, set: { userId, platform } });
   }
   async removeFcmToken(token: string) {
     await this.db.delete(fcmTokens).where(eq(fcmTokens.token, token));
@@ -260,26 +230,32 @@ export class DrizzleLocalViews implements LocalViews {
     await this.db.insert(productWatchers).values({ customerId, productId }).onConflictDoNothing();
   }
   async unwatch(customerId: string, productId: string) {
-    await this.db
-      .delete(productWatchers)
-      .where(and(eq(productWatchers.customerId, customerId), eq(productWatchers.productId, productId)));
+    await this.db.delete(productWatchers).where(and(eq(productWatchers.customerId, customerId), eq(productWatchers.productId, productId)));
   }
   async watchers(productId: string) {
-    const rows = await this.db
-      .select({ id: productWatchers.customerId })
-      .from(productWatchers)
-      .where(eq(productWatchers.productId, productId));
+    const rows = await this.db.select({ id: productWatchers.customerId }).from(productWatchers).where(eq(productWatchers.productId, productId));
     return rows.map((r) => r.id);
   }
-  async updateProduct(
-    productId: string,
-    patch: { name?: string; priceMinor?: number; currency?: string; available?: number },
-  ) {
-    const [before] = await this.db
-      .select()
-      .from(productStates)
-      .where(eq(productStates.productId, productId))
-      .for('update');
+  async addStockAlert(customerId: string, productId: string) {
+    await this.db.insert(stockAlerts).values({ customerId, productId }).onConflictDoNothing();
+    await this.db.insert(productStates).values({ productId, available: 0 }).onConflictDoNothing();
+  }
+  async removeStockAlert(customerId: string, productId: string) {
+    await this.db.delete(stockAlerts).where(and(eq(stockAlerts.customerId, customerId), eq(stockAlerts.productId, productId)));
+  }
+  async hasStockAlert(customerId: string, productId: string) {
+    const [row] = await this.db
+      .select({ id: stockAlerts.customerId })
+      .from(stockAlerts)
+      .where(and(eq(stockAlerts.customerId, customerId), eq(stockAlerts.productId, productId)));
+    return !!row;
+  }
+  async takeStockAlerts(productId: string) {
+    const rows = await this.db.delete(stockAlerts).where(eq(stockAlerts.productId, productId)).returning({ id: stockAlerts.customerId });
+    return rows.map((r) => r.id);
+  }
+  async updateProduct(productId: string, patch: { name?: string; priceMinor?: number; currency?: string; available?: number }) {
+    const [before] = await this.db.select().from(productStates).where(eq(productStates.productId, productId)).for('update');
     await this.db
       .insert(productStates)
       .values({ productId, ...patch })
@@ -353,21 +329,11 @@ export class DrizzleBroadcastRepository implements BroadcastRepository {
     const due = this.db
       .select({ id: broadcasts.id })
       .from(broadcasts)
-      .where(
-        and(
-          inArray(broadcasts.status, ['SCHEDULED', 'EXPANDING']),
-          lte(broadcasts.scheduledAt, now),
-          or(isNull(broadcasts.leaseUntil), lt(broadcasts.leaseUntil, now)),
-        ),
-      )
+      .where(and(inArray(broadcasts.status, ['SCHEDULED', 'EXPANDING']), lte(broadcasts.scheduledAt, now), or(isNull(broadcasts.leaseUntil), lt(broadcasts.leaseUntil, now))))
       .orderBy(broadcasts.scheduledAt)
       .limit(1)
       .for('update', { skipLocked: true });
-    const [row] = await this.db
-      .update(broadcasts)
-      .set({ status: 'EXPANDING', leaseUntil: lease })
-      .where(inArray(broadcasts.id, due))
-      .returning();
+    const [row] = await this.db.update(broadcasts).set({ status: 'EXPANDING', leaseUntil: lease }).where(inArray(broadcasts.id, due)).returning();
     return row && toBroadcast(row);
   }
 
@@ -387,10 +353,7 @@ export class DrizzleBroadcastRepository implements BroadcastRepository {
   }
 
   async cancel(id: string, at: Date) {
-    await this.db
-      .update(broadcasts)
-      .set({ status: 'CANCELLED', cancelledAt: at, leaseUntil: null })
-      .where(eq(broadcasts.id, id));
+    await this.db.update(broadcasts).set({ status: 'CANCELLED', cancelledAt: at, leaseUntil: null }).where(eq(broadcasts.id, id));
     const skipped = await this.db
       .update(deliveries)
       .set({ status: 'SKIPPED', lastError: 'broadcast cancelled' })
@@ -403,12 +366,7 @@ export class DrizzleBroadcastRepository implements BroadcastRepository {
     const rows = await this.db
       .update(broadcasts)
       .set({ status: 'COMPLETED', completedAt: at })
-      .where(
-        and(
-          eq(broadcasts.status, 'SENDING'),
-          sql`not exists (select 1 from ${deliveries} d where d.broadcast_id = ${broadcasts.id} and d.status = 'PENDING')`,
-        ),
-      )
+      .where(and(eq(broadcasts.status, 'SENDING'), sql`not exists (select 1 from ${deliveries} d where d.broadcast_id = ${broadcasts.id} and d.status = 'PENDING')`))
       .returning({ id: broadcasts.id });
     return rows.map((r) => r.id);
   }

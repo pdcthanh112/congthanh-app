@@ -10,26 +10,16 @@ import { Link } from '@/i18n/routing';
 import { login } from '@/lib/auth/actions';
 import { IMAGE, PATH } from '@/utils/constants/path';
 import { useSession } from 'next-auth/react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'react-toastify';
 
 export default function CartView() {
   const t = useTranslations();
+  const locale = useLocale();
   const errorMessage = useErrorMessage();
   const { status } = useSession();
-  const { data: cart, isLoading, isError, error } = useMyCart();
+  const { data: cart, isLoading, isError, error, isGuest } = useMyCart();
   const { mutate: clear } = useClearCart();
-
-  if (status === 'unauthenticated') {
-    return (
-      <div className="p-4 text-center bg-yellow-100 rounded-md">
-        <h2 className="text-lg font-medium">{t('cart.please_signin_to_view_your_cart')}</h2>
-        <ButtonCustom variant="link" onClick={() => login()}>
-          {t('cart.login_to_view')}
-        </ButtonCustom>
-      </div>
-    );
-  }
 
   if (status === 'loading' || isLoading) {
     return (
@@ -83,21 +73,32 @@ export default function CartView() {
         </div>
         <div className="flex justify-between">
           <span>{t('common.shipping')}</span>
-          <span>{t('common.free')}</span>
+          <span>{t('cart.shipping_at_checkout')}</span>
         </div>
         <Separator className="my-3" />
         <div className="flex justify-between font-medium">
           <span>{t('cart.subtotal')}</span>
           <span>{cart.subtotal.formatted}</span>
         </div>
-        {!cart.checkoutReady && (
-          <p role="alert" className="mt-2 text-sm text-red-600">
-            {t('cart.not_ready')}
-          </p>
+        {isGuest ? (
+          <>
+            <p className="mt-2 text-sm text-muted-foreground">{t('cart.guest_notice')}</p>
+            <ButtonCustom className="w-full bg-primary text-primary-foreground hover:bg-primary/90 mt-3" onClick={() => login(`/${locale}/checkout`)}>
+              {t('cart.login_to_checkout')}
+            </ButtonCustom>
+          </>
+        ) : (
+          <>
+            {!cart.checkoutReady && (
+              <p role="alert" className="mt-2 text-sm text-red-600">
+                {t('cart.not_ready')}
+              </p>
+            )}
+            <ButtonCustom asChild={cart.checkoutReady} disabled={!cart.checkoutReady} className="w-full bg-primary text-primary-foreground hover:bg-primary/90 mt-3">
+              {cart.checkoutReady ? <Link href="/checkout">{t('common.checkout')}</Link> : <span>{t('common.checkout')}</span>}
+            </ButtonCustom>
+          </>
         )}
-        <ButtonCustom asChild={cart.checkoutReady} disabled={!cart.checkoutReady} className="w-full bg-primary text-primary-foreground hover:bg-primary/90 mt-3">
-          {cart.checkoutReady ? <Link href="/checkout">{t('common.checkout')}</Link> : <span>{t('common.checkout')}</span>}
-        </ButtonCustom>
       </aside>
     </div>
   );

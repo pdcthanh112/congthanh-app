@@ -17,3 +17,17 @@ export const cancelSubscription = async (id: string, reason?: string | null): Pr
 
 export const changeSubscriptionInterval = async (id: string, intervalDays: number): Promise<Subscription> =>
   (await axiosInstance.patch<Subscription>(path(id), { intervalDays })).data;
+
+export type CreateSubscriptionInput = {
+  lines: { productId: string; quantity: number }[];
+  intervalDays: number;
+  /** yyyy-MM-dd */
+  firstDeliveryDate: string;
+  /** Token thẻ đã lưu; payment-service kiểm thẻ thuộc đúng khách trước khi trừ tiền. */
+  paymentMethodRef: string;
+  currency: string;
+  addressId?: string | null;
+};
+
+export const createSubscription = async (input: CreateSubscriptionInput): Promise<Subscription> =>
+  (await axiosInstance.post<Subscription>('subscriptions', input)).data;

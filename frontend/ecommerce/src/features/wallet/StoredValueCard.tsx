@@ -13,6 +13,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Gift } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import GiftCardRedeemForm from './GiftCardRedeemForm';
 
 function AccountHistory({ account }: { account: StoredValueAccount }) {
   const t = useTranslations('wallet');
@@ -59,6 +60,7 @@ export default function StoredValueCard() {
         <Gift size={18} aria-hidden />
         {t('balance')}
       </h2>
+      <GiftCardRedeemForm />
       {isPending && <Skeleton className="h-16 w-full" />}
       {isError && <QueryError onRetry={() => refetch()} />}
       {data?.length === 0 && <EmptyState icon={Gift} title={t('no_balance')} className="py-4" />}

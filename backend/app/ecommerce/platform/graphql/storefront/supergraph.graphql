@@ -92,11 +92,18 @@ type CheckoutResult {
   """Theo dõi tiến trình bằng checkoutProgress(orderCode)"""
   checkoutUrl: String
   discount: Money!
+  """Phiên hết hạn nếu không đặt trước thời điểm này"""
+  expiresAt: DateTime
   """Lý do khi bị từ chối"""
   failureReason: String
   orderCode: String
   orderId: ID
+  promotionCode: String
+  """Lý do mã giảm giá không áp được (NOT_FOUND, EXPIRED…)"""
+  promotionError: String
   shippingFee: Money!
+  """Rỗng khi chưa có địa chỉ giao hoặc phiên đã đặt"""
+  shippingOptions: [CheckoutShippingOption!]!
   """
   PLACED = đã tạo đơn; PENDING_REVIEW = chờ duyệt (chưa có đơn); REJECTED
   """
@@ -104,6 +111,16 @@ type CheckoutResult {
   subtotal: Money!
   tax: Money!
   total: Money!
+}
+
+type CheckoutShippingOption {
+  carrier: String!
+  estimatedDaysMax: Int!
+  estimatedDaysMin: Int!
+  fee: Money!
+  selected: Boolean!
+  serviceCode: String!
+  serviceName: String
 }
 
 """
@@ -149,11 +166,19 @@ type Mutation {
   """
   checkout(input: CheckoutInput!): CheckoutResult!
   clearCart: Cart!
+  """
+  Mở phiên checkout từ giỏ mặc định: báo giá phí ship, thuế, giảm giá và các lựa chọn vận chuyển
+  """
+  openCheckout(input: OpenCheckoutInput!): CheckoutResult!
+  """Đặt đơn cho phiên đã mở (có thể trừ store credit, điểm thưởng)"""
+  placeCheckout(id: ID!, input: PlaceCheckoutInput!): CheckoutResult!
   removeCartItem(itemId: ID!): Cart!
   """Ghi nhận khách xem sản phẩm (tín hiệu cho gợi ý)"""
   trackProductView(productId: ID!): Boolean!
   """quantity = 0 thì xoá dòng"""
   updateCartItem(itemId: ID!, quantity: Int!): Cart!
+  """Đổi địa chỉ, mã giảm giá, hãng vận chuyển hoặc ghi chú rồi báo giá lại"""
+  updateCheckout(id: ID!, input: UpdateCheckoutInput!): CheckoutResult!
   createBanner(input: BannerInput!): Banner!
   createBrand(input: BrandInput!): Brand!
   createCategory(input: CreateCategoryInput!): Category!
@@ -176,10 +201,16 @@ type Mutation {
   removeSearch(keyword: String!): Boolean!
   setDefaultShippingAddress(id: ID!): ShippingAddress!
   updateShippingAddress(id: ID!, input: AddressInput!): ShippingAddress!
+  """Trả lời câu hỏi; người bán và nhân viên được gắn nhãn"""
+  answerProductQuestion(content: String!, questionId: ID!): ProductAnswer!
+  """Đặt câu hỏi về sản phẩm (cần đăng nhập)"""
+  askProductQuestion(content: String!, productId: ID!): ProductQuestion!
   deleteMyReview(id: ID!): Boolean!
   editReview(id: ID!, input: EditReviewInput!, version: Int!): Review!
   """Đánh dấu "hữu ích" (mỗi người một lần)"""
   markReviewHelpful(id: ID!): Boolean!
+  moderateProductAnswer(id: ID!, status: ReviewStatus!): ProductAnswer!
+  moderateProductQuestion(id: ID!, status: ReviewStatus!): ProductQuestion!
   moderateReview(id: ID!, reason: String, status: ReviewStatus!, version: Int!): Review!
   replyToReview(id: ID!, reply: String!, version: Int!): Review!
   submitReview(input: SubmitReviewInput!): Review!
@@ -198,8 +229,11 @@ type Mutation {
   registerWebPush(subscription: WebPushInput!): Boolean!
   """CSKH/Admin gửi thông báo cho một người dùng"""
   sendNotification(input: SendNotificationInput!): Notification
+  """Báo một lần khi sản phẩm có hàng lại"""
+  subscribeStockAlert(productId: ID!): Boolean!
   """Gỡ thiết bị khi đăng xuất"""
   unregisterDevice(fcmToken: String, webPushEndpoint: String): Boolean!
+  unsubscribeStockAlert(productId: ID!): Boolean!
   updateNotificationPreferences(clearQuietHours: Boolean! = false, quietHours: QuietHoursInput, settings: [SettingInput!]! = []): NotificationPreferences!
   """Hỏi người bán về sản phẩm (mở hội thoại hoặc dùng lại hội thoại cũ)"""
   contactSeller(message: MessageInput!, productId: ID!): StartConversationResult!
@@ -208,6 +242,17 @@ type Mutation {
   sendMessage(conversationId: ID!, message: MessageInput!): ChatMessage!
   """Báo "đang gõ" (không lưu, chỉ đẩy realtime)"""
   sendTyping(conversationId: ID!): Boolean!
+}
+
+input OpenCheckoutInput {
+  """
+  Sinh một lần cho mỗi lần vào trang checkout (16-64 ký tự); gửi lại trả đúng phiên cũ
+  """
+  idempotencyKey: String!
+  note: String
+  promotionCode: String
+  """Bỏ trống = địa chỉ mặc định"""
+  shippingAddressId: ID
 }
 
 type Order {
@@ -268,6 +313,30 @@ enum PaymentMethod {
   PAYPAL
 }
 
+input PlaceCheckoutInput {
+  """Mã thiết bị (fingerprint) cho kiểm tra gian lận"""
+  deviceId: String
+  """Tổng tiền khách đang thấy; lệch thì trả lỗi PRICE_CHANGED"""
+  expectedTotal: Float
+  """
+  Sinh một lần cho mỗi lần bấm "Đặt hàng" (16-64 ký tự); gửi lại không tạo đơn mới
+  """
+  idempotencyKey: String!
+  """Số điểm thưởng muốn đổi"""
+  loyaltyPoints: Int
+  paymentMethod: PaymentMethod!
+  """
+  ConfirmationToken (ctoken_...) từ Stripe Payment Element; bỏ trống với PayPal
+  """
+  paymentToken: String
+  """
+  Bắt buộc với PayPal và trả góp: trang quay về sau khi khách duyệt thanh toán
+  """
+  returnUrl: String
+  """Phần trả bằng store credit, theo currency của phiên"""
+  storeCredit: Float
+}
+
 """Sản phẩm (dữ liệu gốc ở product-service)"""
 type Product {
   active: Boolean!
@@ -301,6 +370,8 @@ type Product {
   variants: [ProductVariant!]!
   tags: [Tag!]!
   inWishlist: Boolean!
+  """Hỏi đáp về sản phẩm, câu nhiều trả lời trước"""
+  questions(page: Int! = 1, size: Int! = 10): ProductQuestionPage!
   ratingSummary: RatingSummary!
   reviews(page: Int! = 1, rating: Int, size: Int! = 10, sort: ReviewSort! = HELPFUL, withMedia: Boolean! = false): ReviewPage!
 }
@@ -342,6 +413,8 @@ input ProductSearchInput {
   limit: Int! = 20
   maxPrice: Float
   minPrice: Float
+  """Chỉ sản phẩm đang giảm giá ở bảng giá công khai"""
+  onSale: Boolean
   """Lọc theo trục variant (key = tên trục)"""
   options: [FacetFilterInput!]
   page: Int! = 1
@@ -363,6 +436,7 @@ type ProductSearchResult {
 }
 
 enum ProductSort {
+  DISCOUNT
   NEWEST
   PRICE_ASC
   PRICE_DESC
@@ -439,6 +513,8 @@ type Query {
   me: Customer!
   """Từ khoá được nhiều khách tìm trong 7 ngày gần nhất"""
   trendingSearches(limit: Int! = 10): [String!]!
+  """Backoffice: lọc câu hỏi để kiểm duyệt (gồm cả nội dung đã ẩn)"""
+  adminQuestions(page: Int! = 1, productId: ID, size: Int! = 20, status: ReviewStatus): ProductQuestionPage!
   """Backoffice: lọc đánh giá để kiểm duyệt"""
   adminReviews(page: Int! = 1, productId: ID, rating: Int, size: Int! = 20, status: ReviewStatus): ReviewPage!
   """Sản phẩm đã mua đang chờ khách đánh giá"""
@@ -446,6 +522,8 @@ type Query {
   myReviews(page: Int! = 1, size: Int! = 10): ReviewPage!
   broadcast(id: ID!): Broadcast!
   broadcasts(page: Int! = 1, size: Int! = 20): BroadcastPage!
+  """Người dùng đã đăng ký báo khi sản phẩm có hàng lại chưa"""
+  hasStockAlert(productId: ID!): Boolean!
   myNotificationPreferences: NotificationPreferences!
   myNotifications(page: Int! = 1, size: Int! = 20, unreadOnly: Boolean! = false): NotificationPage!
   unreadNotificationCount: Int!
@@ -481,6 +559,21 @@ enum StockStatus {
   IN_STOCK
   LOW_STOCK
   OUT_OF_STOCK
+}
+
+"""
+Trường bỏ trống là giữ nguyên; carrier và serviceCode phải đi cùng nhau
+"""
+input UpdateCheckoutInput {
+  """Hãng vận chuyển, lấy từ shippingOptions"""
+  carrier: String
+  note: String
+  promotionCode: String
+  """true = bỏ mã giảm giá đang áp"""
+  removePromotion: Boolean
+  """Mã dịch vụ của hãng, lấy từ shippingOptions"""
+  serviceCode: String
+  shippingAddressId: ID
 }
 
 type VariantOptionValue {
@@ -650,6 +743,12 @@ type WishlistPage {
   total: Int!
 }
 
+enum AnswerRole {
+  CUSTOMER
+  SELLER
+  STAFF
+}
+
 input EditReviewInput {
   content: String
   mediaUrls: [String!]! = []
@@ -662,6 +761,37 @@ type PendingReview {
   orderId: ID!
   product: Product!
   purchasedAt: DateTime
+}
+
+type ProductAnswer {
+  """
+  Tên người trả lời (khách khác bị che bớt, người bán và nhân viên giữ nguyên)
+  """
+  authorName: String!
+  content: String!
+  createdAt: DateTime!
+  id: ID!
+  role: AnswerRole!
+  status: ReviewStatus!
+  """Khách trả lời đã mua sản phẩm"""
+  verifiedBuyer: Boolean!
+}
+
+type ProductQuestion {
+  answerCount: Int!
+  answers: [ProductAnswer!]!
+  """Tên người hỏi (đã che bớt với người khác)"""
+  authorName: String!
+  content: String!
+  createdAt: DateTime!
+  id: ID!
+  product: Product!
+  status: ReviewStatus!
+}
+
+type ProductQuestionPage {
+  items: [ProductQuestion!]!
+  total: Int!
 }
 
 type RatingSummary {

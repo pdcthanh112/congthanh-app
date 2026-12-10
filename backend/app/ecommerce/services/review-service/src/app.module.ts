@@ -14,6 +14,7 @@ import {
 } from '@ecommerce/platform';
 import { type DynamicModule, Module } from '@nestjs/common';
 import { GraphQLModule } from '@nestjs/graphql';
+import { ProductQuestionsResolver, QuestionResolver } from './adapters/in/graphql/question.resolver.js';
 import { ProductReviewsResolver, ReviewResolver } from './adapters/in/graphql/review.resolver.js';
 import { ProductRef } from './adapters/in/graphql/types.js';
 import { moderationEventsConsumer } from './adapters/in/kafka/moderation-events.consumer.js';
@@ -23,15 +24,8 @@ import * as schema from './adapters/out/persistence/schema.js';
 import { DrizzleUnitOfWork, readRepositories } from './adapters/out/persistence/unit-of-work.js';
 import { GrpcProductDirectory } from './adapters/out/product-directory.grpc.js';
 import { OrderEventsHandler } from './application/order-events.handler.js';
-import {
-  CLOCK,
-  CONTENT_MODERATION,
-  ID_GENERATOR,
-  PRODUCT_DIRECTORY,
-  READ_REPOSITORIES,
-  REVIEW_SETTINGS,
-  UNIT_OF_WORK,
-} from './application/ports.js';
+import { CLOCK, CONTENT_MODERATION, ID_GENERATOR, PRODUCT_DIRECTORY, READ_REPOSITORIES, REVIEW_SETTINGS, UNIT_OF_WORK } from './application/ports.js';
+import { QuestionService } from './application/question.service.js';
 import { ReviewService } from './application/review.service.js';
 import type { Env } from './config/env.js';
 
@@ -74,12 +68,14 @@ export class AppModule {
         OrderEventsHandler,
         ReviewResolver,
         ProductReviewsResolver,
+        QuestionService,
+        QuestionResolver,
+        ProductQuestionsResolver,
         { provide: UNIT_OF_WORK, useClass: DrizzleUnitOfWork },
         {
           provide: PRIVACY_CONSUMER,
           inject: [DB],
-          useFactory: (db: Database<typeof schema>) =>
-            erasureConsumer(db, env.KAFKA_BROKERS, env.KAFKA_CLIENT_ID ?? env.SERVICE_NAME),
+          useFactory: (db: Database<typeof schema>) => erasureConsumer(db, env.KAFKA_BROKERS, env.KAFKA_CLIENT_ID ?? env.SERVICE_NAME),
         },
         { provide: READ_REPOSITORIES, inject: [DB], useFactory: (db: Database<typeof schema>) => readRepositories(db) },
         { provide: CLOCK, useValue: { now: () => new Date() } },
@@ -88,20 +84,17 @@ export class AppModule {
         { provide: PRODUCT_DIRECTORY, useFactory: () => new GrpcProductDirectory(env.PRODUCT_GRPC_ADDR) },
         {
           provide: CONTENT_MODERATION,
-          useFactory: () =>
-            env.MODERATION_URL ? new ModerationClient(env.MODERATION_URL) : { check: async () => null },
+          useFactory: () => (env.MODERATION_URL ? new ModerationClient(env.MODERATION_URL) : { check: async () => null }),
         },
         {
           provide: KafkaEventConsumer,
           inject: [OrderEventsHandler],
-          useFactory: (h: OrderEventsHandler) =>
-            orderEventsConsumer(h, env.KAFKA_BROKERS, env.KAFKA_CLIENT_ID ?? env.SERVICE_NAME),
+          useFactory: (h: OrderEventsHandler) => orderEventsConsumer(h, env.KAFKA_BROKERS, env.KAFKA_CLIENT_ID ?? env.SERVICE_NAME),
         },
         {
           provide: MODERATION_CONSUMER,
           inject: [ReviewService],
-          useFactory: (r: ReviewService) =>
-            moderationEventsConsumer(r, env.KAFKA_BROKERS, env.KAFKA_CLIENT_ID ?? env.SERVICE_NAME),
+          useFactory: (r: ReviewService) => moderationEventsConsumer(r, env.KAFKA_BROKERS, env.KAFKA_CLIENT_ID ?? env.SERVICE_NAME),
         },
       ],
     };

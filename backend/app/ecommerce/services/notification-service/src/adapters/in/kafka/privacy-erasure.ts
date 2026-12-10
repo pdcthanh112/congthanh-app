@@ -13,6 +13,7 @@ export const erasureTarget: ErasureTarget = {
     await tx.execute(sql`DELETE FROM notification_service.web_push_subscriptions WHERE user_id = ${subjectId}`);
     await tx.execute(sql`DELETE FROM notification_service.preferences WHERE user_id = ${subjectId}`);
     await tx.execute(sql`DELETE FROM notification_service.product_watchers WHERE customer_id = ${subjectId}`);
+    await tx.execute(sql`DELETE FROM notification_service.stock_alerts WHERE customer_id = ${subjectId}`);
     await tx.execute(sql`DELETE FROM notification_service.order_customers WHERE customer_id = ${subjectId}`);
     return null;
   },

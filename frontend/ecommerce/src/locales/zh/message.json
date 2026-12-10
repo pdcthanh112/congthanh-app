@@ -80,7 +80,17 @@
     "cancel": "取消",
     "confirm": "确认",
     "pause_slideshow": "暂停轮播",
-    "play_slideshow": "继续轮播"
+    "play_slideshow": "继续轮播",
+    "load_error": "无法加载此内容。",
+    "retry": "重试",
+    "page_error": "加载此页面时出错。",
+    "not_found_title": "找不到页面",
+    "not_found_description": "您要找的页面不存在或已被移动。",
+    "subtotal": "小计",
+    "remove": "移除",
+    "upload_too_many": "最多可附加 {max} 个文件",
+    "upload_type_not_allowed": "{name}：不允许此文件类型",
+    "upload_too_large": "{name} 超过 {max} MB"
   },
   "manage": {
     "profile": "个人资料",
@@ -95,7 +105,14 @@
     "profile_subtitle": "管理您的个人资料，保障账户安全",
     "name": "姓名",
     "phone": "手机号码",
-    "dob": "出生日期"
+    "dob": "出生日期",
+    "notification_settings": "通知设置",
+    "wallet": "积分与余额",
+    "return": "退货",
+    "review": "我的评价",
+    "subscription": "订阅",
+    "messages": "消息",
+    "privacy": "隐私与数据"
   },
   "header": {
     "your_shopping": "您的购物",
@@ -221,7 +238,31 @@
     "related_products": "相似商品",
     "choose_options": "请选择所有商品规格",
     "stock_left": "仅剩 {count} 件",
-    "sku": "SKU"
+    "sku": "SKU",
+    "sort_by": "排序方式",
+    "sort": {
+      "DEFAULT": "默认",
+      "RELEVANCE": "相关度",
+      "NEWEST": "最新",
+      "PRICE_ASC": "价格从低到高",
+      "PRICE_DESC": "价格从高到低",
+      "DISCOUNT": "折扣最大"
+    },
+    "share": "分享",
+    "link_copied": "链接已复制",
+    "add_to_compare": "对比",
+    "remove_from_compare": "移出对比",
+    "view_compare": "查看对比（{count}）",
+    "compare_full": "最多可对比 {max} 件商品",
+    "compare_title": "商品对比",
+    "compare_empty": "还没有可对比的商品",
+    "browse_products": "浏览商品",
+    "clear_compare": "全部清除",
+    "availability": "库存情况",
+    "stock_alert": "到货通知我",
+    "stock_alert_cancel": "取消到货通知",
+    "stock_alert_on": "商品到货后我们会通知您",
+    "stock_alert_off": "已取消到货通知"
   },
   "cart": {
     "your_cart": "您的购物车",
@@ -246,7 +287,10 @@
     "view_detail_of": "查看 {name} 的详情",
     "login_to_view": "立即登录",
     "quantity_of": "{name} 的数量",
-    "add_item_successfully": "已加入购物车"
+    "add_item_successfully": "已加入购物车",
+    "shipping_at_checkout": "结账时计算",
+    "guest_notice": "购物车已保存在此设备上。登录后即可结账，商品将转入您的账户。",
+    "login_to_checkout": "登录后结账"
   },
   "wishlist": {
     "add_item_to_wishlist_successfully": "成功将商品加入心愿单",
@@ -335,7 +379,24 @@
     "payment_failed": "支付失败",
     "payment_pending": "您的支付尚未完成。",
     "continue_payment": "继续支付",
-    "processing": "正在处理您的订单..."
+    "processing": "正在处理您的订单...",
+    "shipping_method": "配送方式",
+    "no_shipping_options": "此地址没有可用的配送方式",
+    "delivery_days": "{count, plural, other {# 天}}内送达",
+    "delivery_days_range": "{min}–{max} 天内送达",
+    "free_shipping": "免费",
+    "use_wallet": "使用余额",
+    "store_credit_label": "商城余额 / 礼品卡（可用 {available}）",
+    "loyalty_points_label": "要使用的积分（可用 {available}）",
+    "calculated_after_address": "选择地址后计算",
+    "voucher_applied_code": "已使用优惠券 {code}",
+    "amount_due": "扣除余额后应付金额",
+    "pay_with_stripe": "银行卡、Apple Pay、Google Pay 或先买后付",
+    "stripe_not_ready": "支付表单仍在加载，请重试",
+    "payment_method_unsupported": "不支持此支付方式",
+    "pending_review": "您的订单正在审核中，确认后我们会通知您。",
+    "price_changed": "价格已变动，请核对新的总价后重新下单。",
+    "session_expired": "结账会话已过期并已刷新，请核对后重试。"
   },
   "search": {
     "placeholder": "搜索商品...",
@@ -367,11 +428,49 @@
     "mark_all_read": "全部标为已读",
     "unread_count": "{count} 条未读",
     "need_signin": "登录后即可查看通知。",
-    "actions": "通知操作"
+    "actions": "通知操作",
+    "settings": {
+      "title": "通知设置",
+      "table_caption": "选择每个渠道接收哪些通知",
+      "category": "类型",
+      "channel": {
+        "EMAIL": "邮件",
+        "FCM": "手机应用",
+        "IN_APP": "站内",
+        "SMS": "短信",
+        "WEB_PUSH": "浏览器"
+      },
+      "category_name": {
+        "INVENTORY": "到货",
+        "MESSAGE": "消息",
+        "ORDER": "订单",
+        "PAYMENT": "支付",
+        "PROMOTION": "促销",
+        "REVIEW": "评价",
+        "SYSTEM": "系统",
+        "WISHLIST": "心愿单"
+      },
+      "locked_hint": "订单和支付相关的站内通知与邮件无法关闭。",
+      "quiet_hours": "免打扰时段",
+      "quiet_hours_enable": "免打扰时段内不发送通知",
+      "from": "从",
+      "to": "至",
+      "save": "保存设置",
+      "saved": "通知设置已保存。",
+      "push_title": "浏览器通知",
+      "push_description": "即使未打开商城，也能在此设备上接收通知。",
+      "push_enable": "开启",
+      "push_disable": "关闭",
+      "push_enabled": "浏览器通知已开启。",
+      "push_denied": "浏览器设置中已屏蔽通知。"
+    }
   },
   "home": {
     "recent_products": "为您推荐",
-    "popular_categories": "热门分类"
+    "popular_categories": "热门分类",
+    "categories": "按分类选购",
+    "trending": "热门商品",
+    "for_you": "为您推荐"
   },
   "order": {
     "my_orders": "我的订单",
@@ -414,7 +513,38 @@
         "delivery_too_long": "配送时间太长",
         "other": "其他"
       }
-    }
+    },
+    "write_review": "写评价",
+    "shipment": {
+      "title": "物流",
+      "load_error": "无法加载物流跟踪信息。",
+      "carrier": "承运商",
+      "tracking_number": "运单号",
+      "status_label": "状态",
+      "status": {
+        "PENDING": "准备发货",
+        "LABEL_CREATED": "已生成面单",
+        "PICKED_UP": "已揽收",
+        "IN_TRANSIT": "运输中",
+        "OUT_FOR_DELIVERY": "派送中",
+        "DELIVERED": "已送达",
+        "FAILED": "派送失败",
+        "RETURNED": "已退回发件人",
+        "CANCELLED": "已取消"
+      }
+    },
+    "buy_again": "再次购买",
+    "buy_again_failed": "这些商品目前都无法加入购物车",
+    "buy_again_partial": "有 {count, plural, other {# 件商品}}未能加入（已下架或缺货）",
+    "view_invoice": "发票",
+    "invoice": "发票",
+    "print_invoice": "打印 / 另存为 PDF",
+    "back_to_order": "返回订单",
+    "bill_to": "账单寄送至",
+    "item": "商品",
+    "quantity": "数量",
+    "unit_price": "单价",
+    "line_total": "金额"
   },
   "supplier": {
     "products": "商品",
@@ -470,6 +600,486 @@
     "frontend": "前端与云",
     "contact": "联系方式",
     "copyright": "© {year} CongThanhApp。保留所有权利。",
-    "made_by": "由 pdcthanh 设计和开发"
+    "made_by": "由 pdcthanh 设计和开发",
+    "policies": "政策与信息"
+  },
+  "review": {
+    "page_title": "我的评价",
+    "tab_pending": "待评价",
+    "tab_mine": "我的评价",
+    "star_label": "{count, plural, other {# 星}}",
+    "write": "写评价",
+    "edit": "编辑",
+    "delete": "删除",
+    "write_title": "写评价",
+    "edit_title": "编辑评价",
+    "rating": "您的评分",
+    "title_label": "标题（可选）",
+    "content_label": "您的评价",
+    "content_placeholder": "您喜欢或不喜欢哪些地方？您是如何使用这件商品的？",
+    "cancel": "取消",
+    "submit": "提交评价",
+    "save": "保存",
+    "submitted": "谢谢！您的评价已提交。",
+    "updated": "您的评价已更新。",
+    "deleted": "您的评价已删除。",
+    "delete_confirm": "删除这条评价？",
+    "validation": {
+      "rating": "请选择评分。",
+      "title_too_long": "标题太长。",
+      "content_too_long": "评价太长。"
+    },
+    "verified_purchase": "已验证购买",
+    "media_alt": "评价图片 {index}",
+    "seller_reply": "卖家回复",
+    "helpful": "有用（{count}）",
+    "out_of_5": "{value} / 5",
+    "all": "全部",
+    "with_media": "有图/视频",
+    "sort_by": "排序方式",
+    "sort": {
+      "HELPFUL": "最有用",
+      "NEWEST": "最新",
+      "RATING_HIGH": "评分最高",
+      "RATING_LOW": "评分最低"
+    },
+    "empty": "暂无评价。",
+    "pending_empty": "没有待评价的商品。",
+    "mine_empty": "您还没有写过评价。",
+    "purchased_at": "购买于 {date}",
+    "hidden": "此评价已对其他顾客隐藏。原因：{reason}",
+    "media_label": "图片或视频"
+  },
+  "message": {
+    "title": "消息",
+    "conversations": "会话",
+    "select_conversation": "选择一个会话开始聊天。",
+    "support": "客服",
+    "seller": "卖家",
+    "empty": "还没有会话",
+    "empty_hint": "可在商品页向卖家提问，或联系客服。",
+    "unread": "{count} 条未读",
+    "view_product": "查看商品",
+    "load_older": "加载更早的消息",
+    "compose": "输入消息",
+    "send": "发送",
+    "cancel": "取消",
+    "contact_seller": "联系卖家",
+    "contact_support": "联系客服",
+    "first_message_hint": "写下您的问题；之后可在“消息”中继续对话。"
+  },
+  "return": {
+    "title": "退货与退款",
+    "request": "申请退货",
+    "request_title": "申请退货",
+    "request_description": "选择要退回的商品并告诉我们原因。",
+    "quantity": "数量",
+    "reason": "原因",
+    "reasons": {
+      "DAMAGED": "损坏或有缺陷",
+      "WRONG_ITEM": "收到错误商品",
+      "NOT_AS_DESCRIBED": "与描述不符",
+      "NO_LONGER_NEEDED": "不再需要",
+      "OTHER": "其他"
+    },
+    "refund_method": "退款至",
+    "refund_methods": {
+      "ORIGINAL_PAYMENT": "原支付方式",
+      "STORE_CREDIT": "商城余额"
+    },
+    "cancel": "取消",
+    "submit": "提交申请",
+    "submitted": "退货申请已提交。",
+    "cancelled": "退货申请已取消。",
+    "cancel_request": "取消申请",
+    "cancel_confirm": "取消此退货申请？",
+    "empty": "没有退货申请",
+    "empty_hint": "可以从已送达的订单申请退货。",
+    "created_at": "申请于 {date}",
+    "item_count": "{count, plural, other {# 件商品}}",
+    "refund_amount": "退款金额",
+    "status": {
+      "REQUESTED": "等待审核",
+      "APPROVED": "已批准，请寄回商品",
+      "REJECTED": "已拒绝",
+      "RECEIVED": "已收到商品",
+      "REFUND_PENDING": "退款处理中",
+      "REFUNDED": "已退款",
+      "REFUND_FAILED": "退款失败",
+      "CANCELLED": "已取消"
+    }
+  },
+  "wallet": {
+    "title": "积分与余额",
+    "loyalty": "奖励积分",
+    "tier": "等级",
+    "tiers": {
+      "MEMBER": "会员",
+      "SILVER": "白银",
+      "GOLD": "黄金"
+    },
+    "available_points": "可用积分",
+    "pending_points": "待到账积分",
+    "points_value": "价值",
+    "expiring": "即将过期",
+    "expiring_line": "{points} 积分将于 {date} 过期",
+    "balance": "商城余额与礼品卡",
+    "no_balance": "您没有商城余额或礼品卡。",
+    "available": "可用",
+    "kind": {
+      "STORE_CREDIT": "商城余额",
+      "GIFT_CARD": "礼品卡"
+    },
+    "account_status": {
+      "ACTIVE": "正常",
+      "FROZEN": "已冻结"
+    },
+    "show_history": "明细",
+    "hide_history": "隐藏明细",
+    "no_history": "暂无交易。",
+    "movement": {
+      "CREDIT": "存入",
+      "HOLD": "为订单冻结",
+      "DEBIT": "已使用",
+      "RELEASE": "已解冻"
+    },
+    "points_history": "积分明细",
+    "no_points_history": "暂无积分记录。",
+    "activity": {
+      "EARNED": "获得",
+      "REDEEMED": "使用"
+    },
+    "order_ref": "订单 {id}",
+    "load_more": "加载更多",
+    "gift_card_code": "礼品卡卡号",
+    "redeem": "兑换",
+    "gift_card_redeemed": "已将 {amount} 存入您的余额",
+    "saved_cards": "已保存的卡",
+    "add_card": "添加银行卡",
+    "no_cards": "您没有已保存的卡。",
+    "card": "银行卡",
+    "card_expires": "有效期至 {month}/{year}",
+    "default_card": "默认",
+    "make_default": "设为默认",
+    "remove_card": "移除",
+    "card_saved": "银行卡已保存",
+    "card_save_failed": "无法保存银行卡",
+    "save_card": "保存银行卡"
+  },
+  "subscription": {
+    "title": "订阅",
+    "empty": "没有订阅",
+    "empty_hint": "订阅常买的商品，即可自动配送。",
+    "every_days": "{count, plural, other {每 # 天}}",
+    "next_delivery": "下次配送：{date}",
+    "paused_until": "已暂停至 {date}",
+    "cancel_reason": "已取消：{reason}",
+    "cancel_confirm": "取消此订阅？",
+    "status": {
+      "ACTIVE": "生效中",
+      "PAUSED": "已暂停",
+      "PAST_DUE": "付款逾期",
+      "CANCELLED": "已取消"
+    },
+    "actions": {
+      "skip": "跳过下次配送",
+      "pause": "暂停",
+      "resume": "恢复",
+      "cancel": "取消订阅"
+    },
+    "done": {
+      "skip": "已跳过下次配送。",
+      "pause": "订阅已暂停。",
+      "resume": "订阅已恢复。",
+      "cancel": "订阅已取消。"
+    },
+    "subscribe": "订阅",
+    "subscribe_title": "定期配送",
+    "subscribe_description": "我们会按计划配送此商品，并在每次配送时从您保存的银行卡扣款。",
+    "cancel": "取消",
+    "created": "订阅已创建",
+    "interval": "配送间隔",
+    "first_delivery": "首次配送",
+    "need_card": "定期配送将从已保存的银行卡扣款。",
+    "add_card_link": "添加银行卡",
+    "payment_card": "扣款银行卡"
+  },
+  "deal": {
+    "title": "优惠",
+    "all": "全部优惠",
+    "codes": "优惠码",
+    "no_codes": "目前没有可用的优惠券",
+    "discounted_products": "折扣最大",
+    "percent_off": "减 {value}%",
+    "copy_code": "复制优惠码",
+    "code_copied": "已复制优惠码 {code}，结账时粘贴即可。",
+    "min_order": "订单满 {amount}",
+    "max_discount": "最多减 {amount}",
+    "ends_at": "{date} 结束",
+    "type": {
+      "FLASH_SALE": "限时秒杀",
+      "SALE": "特卖",
+      "DISCOUNT": "折扣",
+      "VOUCHER": "优惠券",
+      "FREE_SHIPPING": "包邮",
+      "BUY_ONE_GET_ONE": "买一送一",
+      "LOYALTY_PROGRAM": "会员专享",
+      "BUNDLE_DEAL": "组合优惠",
+      "FIRST_PURCHASE_DISCOUNT": "首单优惠",
+      "REFERRAL_DISCOUNT": "邀请好友",
+      "SEASONAL_PROMOTION": "季节促销",
+      "CASHBACK": "返现"
+    },
+    "flash_sales": "限时秒杀",
+    "flash_opens": "{date} 开始",
+    "flash_live": "进行中",
+    "flash_remaining": "剩余 {remaining}/{initial}",
+    "flash_limit": "每人限购 {limit} 件"
+  },
+  "privacy": {
+    "title": "隐私与数据",
+    "consents_title": "我们如何使用您的数据",
+    "saved": "您的选择已保存",
+    "purpose": {
+      "SALE_SHARING": {
+        "title": "出售或共享我的个人信息",
+        "description": "关闭后，即拒绝将您的信息出售或共享给合作伙伴。"
+      },
+      "TARGETED_ADS": {
+        "title": "个性化广告",
+        "description": "根据您在本站及其他地方浏览和购买的内容展示的广告。"
+      },
+      "MARKETING_EMAIL": {
+        "title": "营销邮件",
+        "description": "通过邮件发送优惠、新品和资讯。订单邮件始终会发送。"
+      },
+      "MARKETING_SMS": {
+        "title": "营销短信",
+        "description": "通过短信发送优惠，可能产生短信和流量费用。"
+      },
+      "ANALYTICS": {
+        "title": "数据分析",
+        "description": "帮助我们改进商城的使用统计。"
+      }
+    },
+    "requests_title": "您的数据请求",
+    "request": {
+      "ACCESS": {
+        "action": "下载我的数据",
+        "confirm": "申请获取我们保存的您的个人数据副本？",
+        "name": "我的数据副本"
+      },
+      "DELETE": {
+        "action": "删除我的账户",
+        "confirm": "删除您的账户和个人数据？依法须保留的订单记录将被保留。此操作无法撤销。",
+        "name": "删除账户"
+      },
+      "OPT_OUT": {
+        "action": "拒绝",
+        "confirm": "拒绝出售和共享您的数据？",
+        "name": "拒绝共享"
+      }
+    },
+    "request_opened": "已收到请求，完成后我们会发邮件通知您。",
+    "status": {
+      "IN_PROGRESS": "处理中",
+      "COMPLETED": "已完成",
+      "PARTIALLY_COMPLETED": "部分完成",
+      "REJECTED": "已拒绝"
+    },
+    "due_at": "截止 {date}",
+    "completed_at": "完成于 {date}"
+  },
+  "cookie": {
+    "title": "Cookie 设置",
+    "message": "我们使用必要的 Cookie 来保证商城正常运行。经您同意后，我们还会使用分析和广告 Cookie。",
+    "learn_more": "隐私政策",
+    "accept": "全部接受",
+    "reject": "仅必要"
+  },
+  "info": {
+    "nav_label": "信息",
+    "updated_at": "最后更新：{date}",
+    "last_updated": "2026 年 12 月",
+    "about": {
+      "title": "关于我们",
+      "intro": "CongThanh Ecommerce 是连接买家与独立卖家的电商平台。",
+      "sections": [
+        {
+          "heading": "我们做什么",
+          "body": "我们帮助卖家触达顾客，为买家提供简单、安全的购物体验：价格清晰、物流可追踪、退货方便。"
+        },
+        {
+          "heading": "我们如何运作",
+          "body": "每笔订单都会进行欺诈检查，通过认证支付服务商付款，并由可靠的承运商配送。客服团队可通过站内消息联系。"
+        }
+      ]
+    },
+    "faq": {
+      "title": "常见问题",
+      "intro": "顾客最常问的问题解答。",
+      "sections": [
+        {
+          "heading": "如何跟踪我的订单？",
+          "body": "打开我的订单并选择该订单。每次承运商扫描包裹时，物流信息都会更新。"
+        },
+        {
+          "heading": "支持哪些支付方式？",
+          "body": "银行卡、Apple Pay、Google Pay、PayPal 以及先买后付（Klarna、Affirm、Afterpay，视地区而定）。也可以使用商城余额、礼品卡和奖励积分。"
+        },
+        {
+          "heading": "可以修改或取消订单吗？",
+          "body": "在交给承运商之前，您可以在订单详情页取消订单。"
+        },
+        {
+          "heading": "如何退货？",
+          "body": "打开已送达的订单并选择退货。期限和条件请参阅退货政策。"
+        },
+        {
+          "heading": "购物需要注册账户吗？",
+          "body": "无需账户即可将商品加入购物车。结账时需要登录，购物车会保留。"
+        }
+      ]
+    },
+    "contact": {
+      "title": "联系我们",
+      "intro": "最快的方式是从您的账户发送消息；我们通常在一个工作日内回复。",
+      "chat_with_support": "给客服发消息",
+      "sections": [
+        {
+          "heading": "订单相关问题",
+          "body": "打开订单并选择联系客服，我们就能立即看到订单详情。"
+        }
+      ]
+    },
+    "returns": {
+      "title": "退货政策",
+      "intro": "如果对商品不满意，可在以下条件下退货。",
+      "sections": [
+        {
+          "heading": "期限",
+          "body": "请在签收后 30 天内申请退货。个人护理用品或定制商品等部分类别仅在有质量问题时可退。"
+        },
+        {
+          "heading": "商品状态",
+          "body": "商品须未使用、保留原包装并附带全部配件。"
+        },
+        {
+          "heading": "退款",
+          "body": "收到并检查商品后，我们会按您在申请中的选择退款至原支付方式或商城余额。"
+        },
+        {
+          "heading": "有缺陷或发错的商品",
+          "body": "如果商品损坏、有缺陷或与订购不符，退货免费。"
+        }
+      ]
+    },
+    "shipping": {
+      "title": "配送政策",
+      "intro": "您地址可用的配送方式、费用和时效会在结账时显示。",
+      "sections": [
+        {
+          "heading": "运费",
+          "body": "运费取决于承运商、服务和目的地，并在付款前计算。包邮优惠券在结账时使用。"
+        },
+        {
+          "heading": "配送时效",
+          "body": "每种配送方式都会显示预计送达时间。订单通常在 1–2 个工作日内交给承运商。"
+        },
+        {
+          "heading": "物流跟踪",
+          "body": "您可以在订单详情页跟踪每个包裹。"
+        }
+      ]
+    },
+    "privacy": {
+      "title": "隐私政策",
+      "intro": "本政策说明我们收集哪些个人数据、原因以及您的选择。",
+      "sections": [
+        {
+          "heading": "我们收集的数据",
+          "body": "账户信息、地址、订单、支付（由支付服务商处理，我们从不保存完整卡号）、消息以及您使用商城的情况。"
+        },
+        {
+          "heading": "使用目的",
+          "body": "用于处理订单和支付、防范欺诈、提供支持，以及在您同意后个性化推荐和统计使用情况。"
+        },
+        {
+          "heading": "您的选择",
+          "body": "在账户的“隐私与数据”中，您可以拒绝出售或共享数据、关闭营销、下载数据副本或删除账户。"
+        },
+        {
+          "heading": "Cookie",
+          "body": "必要的 Cookie 用于保持登录和记住购物车。分析和广告 Cookie 仅在您同意后使用。"
+        }
+      ]
+    },
+    "terms": {
+      "title": "服务条款",
+      "intro": "使用本商城即表示您同意这些条款。",
+      "sections": [
+        {
+          "heading": "订单",
+          "body": "支付授权后订单即确认。对于价格有误或未通过欺诈检查的订单，我们可能会取消并退款。"
+        },
+        {
+          "heading": "价格",
+          "body": "价格以商品所列货币显示。运费和税费在结账时加收。"
+        },
+        {
+          "heading": "账户",
+          "body": "请妥善保管登录信息；您需对账户中的活动负责。"
+        },
+        {
+          "heading": "卖家",
+          "body": "商品由独立卖家销售。我们代表卖家处理支付、客服和退货。"
+        }
+      ]
+    }
+  },
+  "question": {
+    "title": "问答",
+    "ask_label": "提问",
+    "ask_placeholder": "关于这件商品，您想了解什么？",
+    "ask_hint": "至少 {min} 个字符",
+    "ask": "提问",
+    "login_to_ask": "登录后提问",
+    "asked": "您的问题已发布",
+    "empty": "暂无问题，来提第一个吧。",
+    "asked_by": "{name} 提问于 {date}",
+    "role": {
+      "SELLER": "卖家",
+      "STAFF": "工作人员"
+    },
+    "verified_buyer": "已验证买家",
+    "your_answer": "写下回答",
+    "answer": "回答",
+    "answered": "您的回答已发布"
+  },
+  "claim": {
+    "title": "此订单的问题",
+    "open": "反馈问题",
+    "open_title": "反馈此订单的问题",
+    "open_description": "客服团队会进行审核并在此回复，通常在 2 个工作日内。",
+    "cancel": "取消",
+    "submit": "提交",
+    "type_label": "发生了什么？",
+    "type": {
+      "NOT_RECEIVED": "没有收到",
+      "DAMAGED": "收到时已损坏",
+      "WRONG_ITEM": "商品发错",
+      "NOT_AS_DESCRIBED": "与描述不符",
+      "OTHER": "其他"
+    },
+    "description": "详细说明",
+    "description_hint": "请用至少 {min} 个字符描述问题",
+    "none": "此订单没有反馈过问题。",
+    "status": {
+      "OPEN": "审核中",
+      "RESOLVED": "已解决",
+      "REJECTED": "已拒绝"
+    },
+    "response": "我们的回复",
+    "submitted": "谢谢，我们已收到您的反馈"
   }
 }

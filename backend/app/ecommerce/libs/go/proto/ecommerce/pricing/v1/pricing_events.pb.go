@@ -24,13 +24,16 @@ const (
 )
 
 type PriceChanged struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ProductId     string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
-	PriceList     string                 `protobuf:"bytes,2,opt,name=price_list,json=priceList,proto3" json:"price_list,omitempty"`
-	OldPrice      *v1.Money              `protobuf:"bytes,3,opt,name=old_price,json=oldPrice,proto3" json:"old_price,omitempty"`
-	NewPrice      *v1.Money              `protobuf:"bytes,4,opt,name=new_price,json=newPrice,proto3" json:"new_price,omitempty"`
-	Reason        string                 `protobuf:"bytes,5,opt,name=reason,proto3" json:"reason,omitempty"`
-	EffectiveAt   *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=effective_at,json=effectiveAt,proto3" json:"effective_at,omitempty"`
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	ProductId   string                 `protobuf:"bytes,1,opt,name=product_id,json=productId,proto3" json:"product_id,omitempty"`
+	PriceList   string                 `protobuf:"bytes,2,opt,name=price_list,json=priceList,proto3" json:"price_list,omitempty"`
+	OldPrice    *v1.Money              `protobuf:"bytes,3,opt,name=old_price,json=oldPrice,proto3" json:"old_price,omitempty"`
+	NewPrice    *v1.Money              `protobuf:"bytes,4,opt,name=new_price,json=newPrice,proto3" json:"new_price,omitempty"`
+	Reason      string                 `protobuf:"bytes,5,opt,name=reason,proto3" json:"reason,omitempty"`
+	EffectiveAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=effective_at,json=effectiveAt,proto3" json:"effective_at,omitempty"`
+	// Giá gạch ngang của bảng giá lúc đổi: max(giá thường, compare_at khai báo). Bằng new_price khi không có giảm giá;
+	// trống ở event cũ. Search dùng để tính % giảm khi sắp xếp theo mức giảm.
+	CompareAt     *v1.Money `protobuf:"bytes,7,opt,name=compare_at,json=compareAt,proto3" json:"compare_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -107,11 +110,18 @@ func (x *PriceChanged) GetEffectiveAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *PriceChanged) GetCompareAt() *v1.Money {
+	if x != nil {
+		return x.CompareAt
+	}
+	return nil
+}
+
 var File_ecommerce_pricing_v1_pricing_events_proto protoreflect.FileDescriptor
 
 const file_ecommerce_pricing_v1_pricing_events_proto_rawDesc = "" +
 	"\n" +
-	")ecommerce/pricing/v1/pricing_events.proto\x12\x14ecommerce.pricing.v1\x1a\x1fecommerce/common/v1/money.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x95\x02\n" +
+	")ecommerce/pricing/v1/pricing_events.proto\x12\x14ecommerce.pricing.v1\x1a\x1fecommerce/common/v1/money.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd0\x02\n" +
 	"\fPriceChanged\x12\x1d\n" +
 	"\n" +
 	"product_id\x18\x01 \x01(\tR\tproductId\x12\x1d\n" +
@@ -120,7 +130,9 @@ const file_ecommerce_pricing_v1_pricing_events_proto_rawDesc = "" +
 	"\told_price\x18\x03 \x01(\v2\x1a.ecommerce.common.v1.MoneyR\boldPrice\x127\n" +
 	"\tnew_price\x18\x04 \x01(\v2\x1a.ecommerce.common.v1.MoneyR\bnewPrice\x12\x16\n" +
 	"\x06reason\x18\x05 \x01(\tR\x06reason\x12=\n" +
-	"\feffective_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\veffectiveAtB\x88\x02\n" +
+	"\feffective_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\veffectiveAt\x129\n" +
+	"\n" +
+	"compare_at\x18\a \x01(\v2\x1a.ecommerce.common.v1.MoneyR\tcompareAtB\x88\x02\n" +
 	"\x18com.ecommerce.pricing.v1B\x12PricingEventsProtoP\x01Zfgithub.com/pdcthanh112/CongThanhApp/backend/app/ecommerce/libs/go/proto/ecommerce/pricing/v1;pricingv1\xa2\x02\x03EPX\xaa\x02\x14Ecommerce.Pricing.V1\xca\x02\x14Ecommerce\\Pricing\\V1\xe2\x02 Ecommerce\\Pricing\\V1\\GPBMetadata\xea\x02\x16Ecommerce::Pricing::V1b\x06proto3"
 
 var (
@@ -145,11 +157,12 @@ var file_ecommerce_pricing_v1_pricing_events_proto_depIdxs = []int32{
 	1, // 0: ecommerce.pricing.v1.PriceChanged.old_price:type_name -> ecommerce.common.v1.Money
 	1, // 1: ecommerce.pricing.v1.PriceChanged.new_price:type_name -> ecommerce.common.v1.Money
 	2, // 2: ecommerce.pricing.v1.PriceChanged.effective_at:type_name -> google.protobuf.Timestamp
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	1, // 3: ecommerce.pricing.v1.PriceChanged.compare_at:type_name -> ecommerce.common.v1.Money
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_ecommerce_pricing_v1_pricing_events_proto_init() }

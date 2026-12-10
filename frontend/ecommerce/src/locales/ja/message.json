@@ -73,7 +73,17 @@
     "cancel": "キャンセル",
     "confirm": "確認",
     "pause_slideshow": "スライドショーを一時停止",
-    "play_slideshow": "スライドショーを再生"
+    "play_slideshow": "スライドショーを再生",
+    "load_error": "このコンテンツを読み込めませんでした。",
+    "retry": "再試行",
+    "page_error": "ページの読み込み中にエラーが発生しました。",
+    "not_found_title": "ページが見つかりません",
+    "not_found_description": "お探しのページは存在しないか、移動されました。",
+    "subtotal": "小計",
+    "remove": "削除",
+    "upload_too_many": "添付できるファイルは最大{max}件です",
+    "upload_type_not_allowed": "{name}：このファイル形式は使用できません",
+    "upload_too_large": "{name}は{max}MBを超えています"
   },
   "manage": {
     "profile": "プロフィール",
@@ -88,7 +98,14 @@
     "profile_subtitle": "アカウントを安全に保つため、プロフィール情報を管理してください",
     "name": "氏名",
     "phone": "電話番号",
-    "dob": "生年月日"
+    "dob": "生年月日",
+    "notification_settings": "通知設定",
+    "wallet": "ポイントと残高",
+    "return": "返品",
+    "review": "マイレビュー",
+    "subscription": "定期購入",
+    "messages": "メッセージ",
+    "privacy": "プライバシーとデータ"
   },
   "header": {
     "your_shopping": "お買い物",
@@ -214,7 +231,31 @@
     "related_products": "類似商品",
     "choose_options": "商品のオプションをすべて選択してください",
     "stock_left": "残り {count} 点",
-    "sku": "SKU"
+    "sku": "SKU",
+    "sort_by": "並び替え",
+    "sort": {
+      "DEFAULT": "おすすめ順",
+      "RELEVANCE": "関連度順",
+      "NEWEST": "新着順",
+      "PRICE_ASC": "価格の安い順",
+      "PRICE_DESC": "価格の高い順",
+      "DISCOUNT": "割引率の高い順"
+    },
+    "share": "共有",
+    "link_copied": "リンクをコピーしました",
+    "add_to_compare": "比較する",
+    "remove_from_compare": "比較から外す",
+    "view_compare": "比較を見る（{count}）",
+    "compare_full": "比較できるのは最大{max}件です",
+    "compare_title": "商品を比較",
+    "compare_empty": "比較する商品がまだありません",
+    "browse_products": "商品を見る",
+    "clear_compare": "すべてクリア",
+    "availability": "在庫状況",
+    "stock_alert": "入荷したら知らせる",
+    "stock_alert_cancel": "入荷通知を解除",
+    "stock_alert_on": "再入荷したらお知らせします",
+    "stock_alert_off": "入荷通知を解除しました"
   },
   "cart": {
     "your_cart": "カート",
@@ -239,7 +280,10 @@
     "view_detail_of": "{name} の詳細を見る",
     "login_to_view": "今すぐログイン",
     "quantity_of": "{name} の数量",
-    "add_item_successfully": "カートに追加しました"
+    "add_item_successfully": "カートに追加しました",
+    "shipping_at_checkout": "購入手続きで計算されます",
+    "guest_notice": "カートはこの端末に保存されています。ログインして購入手続きへ進むと、商品はアカウントに移ります。",
+    "login_to_checkout": "ログインして購入手続きへ"
   },
   "wishlist": {
     "add_item_to_wishlist_successfully": "追加しました",
@@ -328,7 +372,24 @@
     "payment_failed": "お支払いに失敗しました",
     "payment_pending": "お支払いはまだ完了していません。",
     "continue_payment": "お支払いを続ける",
-    "processing": "ご注文を処理しています..."
+    "processing": "ご注文を処理しています...",
+    "shipping_method": "配送方法",
+    "no_shipping_options": "この住所で利用できる配送方法がありません",
+    "delivery_days": "{count, plural, other {#日}}でお届け",
+    "delivery_days_range": "{min}〜{max}日でお届け",
+    "free_shipping": "無料",
+    "use_wallet": "残高を使う",
+    "store_credit_label": "ストアクレジット／ギフトカード（利用可能 {available}）",
+    "loyalty_points_label": "使用するポイント（利用可能 {available}）",
+    "calculated_after_address": "住所を選択すると計算されます",
+    "voucher_applied_code": "クーポン{code}を適用しました",
+    "amount_due": "残高適用後のお支払い額",
+    "pay_with_stripe": "カード、Apple Pay、Google Pay、後払い",
+    "stripe_not_ready": "支払いフォームを読み込み中です。もう一度お試しください",
+    "payment_method_unsupported": "この支払い方法には対応していません",
+    "pending_review": "ご注文は確認中です。確定しましたらお知らせします。",
+    "price_changed": "価格が変更されました。新しい合計を確認して、もう一度注文してください。",
+    "session_expired": "購入手続きの有効期限が切れたため更新しました。内容を確認して再度お試しください。"
   },
   "search": {
     "placeholder": "商品を検索...",
@@ -360,11 +421,49 @@
     "mark_all_read": "すべて既読にする",
     "unread_count": "未読 {count} 件",
     "need_signin": "お知らせを見るにはログインしてください。",
-    "actions": "お知らせの操作"
+    "actions": "お知らせの操作",
+    "settings": {
+      "title": "通知設定",
+      "table_caption": "チャネルごとに受け取る通知を選択してください",
+      "category": "種類",
+      "channel": {
+        "EMAIL": "メール",
+        "FCM": "モバイルアプリ",
+        "IN_APP": "アプリ内",
+        "SMS": "SMS",
+        "WEB_PUSH": "ブラウザ"
+      },
+      "category_name": {
+        "INVENTORY": "再入荷",
+        "MESSAGE": "メッセージ",
+        "ORDER": "注文",
+        "PAYMENT": "支払い",
+        "PROMOTION": "キャンペーン",
+        "REVIEW": "レビュー",
+        "SYSTEM": "システム",
+        "WISHLIST": "ほしい物リスト"
+      },
+      "locked_hint": "注文と支払いに関するアプリ内通知とメールはオフにできません。",
+      "quiet_hours": "おやすみ時間",
+      "quiet_hours_enable": "おやすみ時間中は通知を送らない",
+      "from": "開始",
+      "to": "終了",
+      "save": "設定を保存",
+      "saved": "通知設定を保存しました。",
+      "push_title": "ブラウザ通知",
+      "push_description": "ストアを開いていないときも、この端末で通知を受け取れます。",
+      "push_enable": "オンにする",
+      "push_disable": "オフにする",
+      "push_enabled": "ブラウザ通知はオンです。",
+      "push_denied": "ブラウザの設定で通知がブロックされています。"
+    }
   },
   "home": {
     "recent_products": "あなたへのおすすめ",
-    "popular_categories": "人気のカテゴリ"
+    "popular_categories": "人気のカテゴリ",
+    "categories": "カテゴリから探す",
+    "trending": "人気の商品",
+    "for_you": "あなたへのおすすめ"
   },
   "order": {
     "my_orders": "注文履歴",
@@ -407,7 +506,38 @@
         "delivery_too_long": "配送に時間がかかりすぎる",
         "other": "その他"
       }
-    }
+    },
+    "write_review": "レビューを書く",
+    "shipment": {
+      "title": "配送",
+      "load_error": "配送状況を読み込めませんでした。",
+      "carrier": "配送業者",
+      "tracking_number": "追跡番号",
+      "status_label": "ステータス",
+      "status": {
+        "PENDING": "発送準備中",
+        "LABEL_CREATED": "送り状作成済み",
+        "PICKED_UP": "集荷済み",
+        "IN_TRANSIT": "輸送中",
+        "OUT_FOR_DELIVERY": "配達中",
+        "DELIVERED": "配達済み",
+        "FAILED": "配達できませんでした",
+        "RETURNED": "差出人に返送",
+        "CANCELLED": "キャンセル済み"
+      }
+    },
+    "buy_again": "もう一度購入",
+    "buy_again_failed": "現在、これらの商品はいずれもカートに追加できません",
+    "buy_again_partial": "{count, plural, other {#件の商品}}を追加できませんでした（販売停止または在庫切れ）",
+    "view_invoice": "請求書",
+    "invoice": "請求書",
+    "print_invoice": "印刷／PDFで保存",
+    "back_to_order": "注文に戻る",
+    "bill_to": "請求先",
+    "item": "商品",
+    "quantity": "数量",
+    "unit_price": "単価",
+    "line_total": "金額"
   },
   "supplier": {
     "products": "商品",
@@ -438,6 +568,486 @@
     "frontend": "フロントエンド & クラウド",
     "contact": "お問い合わせ",
     "copyright": "© {year} CongThanhApp. All rights reserved.",
-    "made_by": "デザイン・開発: pdcthanh"
+    "made_by": "デザイン・開発: pdcthanh",
+    "policies": "ポリシーと情報"
+  },
+  "review": {
+    "page_title": "マイレビュー",
+    "tab_pending": "レビュー待ち",
+    "tab_mine": "マイレビュー",
+    "star_label": "{count, plural, other {星#つ}}",
+    "write": "レビューを書く",
+    "edit": "編集",
+    "delete": "削除",
+    "write_title": "レビューを書く",
+    "edit_title": "レビューを編集",
+    "rating": "評価",
+    "title_label": "タイトル（任意）",
+    "content_label": "レビュー",
+    "content_placeholder": "良かった点・気になった点は？どのように使いましたか？",
+    "cancel": "キャンセル",
+    "submit": "レビューを投稿",
+    "save": "保存",
+    "submitted": "ありがとうございます。レビューを投稿しました。",
+    "updated": "レビューを更新しました。",
+    "deleted": "レビューを削除しました。",
+    "delete_confirm": "このレビューを削除しますか？",
+    "validation": {
+      "rating": "評価を選択してください。",
+      "title_too_long": "タイトルが長すぎます。",
+      "content_too_long": "レビューが長すぎます。"
+    },
+    "verified_purchase": "購入済み",
+    "media_alt": "レビュー写真 {index}",
+    "seller_reply": "出品者からの返信",
+    "helpful": "参考になった（{count}）",
+    "out_of_5": "5点中{value}点",
+    "all": "すべて",
+    "with_media": "写真・動画あり",
+    "sort_by": "並び替え",
+    "sort": {
+      "HELPFUL": "参考になった順",
+      "NEWEST": "新しい順",
+      "RATING_HIGH": "評価の高い順",
+      "RATING_LOW": "評価の低い順"
+    },
+    "empty": "まだレビューはありません。",
+    "pending_empty": "レビュー待ちの商品はありません。",
+    "mine_empty": "まだレビューを書いていません。",
+    "purchased_at": "{date}に購入",
+    "hidden": "このレビューは他のお客様には表示されません。理由：{reason}",
+    "media_label": "写真または動画"
+  },
+  "message": {
+    "title": "メッセージ",
+    "conversations": "会話",
+    "select_conversation": "会話を選択してチャットを始めましょう。",
+    "support": "カスタマーサポート",
+    "seller": "出品者",
+    "empty": "まだ会話はありません",
+    "empty_hint": "商品ページから出品者に質問するか、サポートにお問い合わせください。",
+    "unread": "未読 {count}件",
+    "view_product": "商品を見る",
+    "load_older": "以前のメッセージを読み込む",
+    "compose": "メッセージを入力",
+    "send": "送信",
+    "cancel": "キャンセル",
+    "contact_seller": "出品者とチャット",
+    "contact_support": "サポートに問い合わせる",
+    "first_message_hint": "質問を入力してください。会話はメッセージで続けられます。"
+  },
+  "return": {
+    "title": "返品・返金",
+    "request": "返品を申請",
+    "request_title": "返品を申請",
+    "request_description": "返品する商品を選び、理由を入力してください。",
+    "quantity": "数量",
+    "reason": "理由",
+    "reasons": {
+      "DAMAGED": "破損・不良",
+      "WRONG_ITEM": "違う商品が届いた",
+      "NOT_AS_DESCRIBED": "説明と異なる",
+      "NO_LONGER_NEEDED": "不要になった",
+      "OTHER": "その他"
+    },
+    "refund_method": "返金先",
+    "refund_methods": {
+      "ORIGINAL_PAYMENT": "元の支払い方法",
+      "STORE_CREDIT": "ストアクレジット"
+    },
+    "cancel": "キャンセル",
+    "submit": "申請を送信",
+    "submitted": "返品申請を送信しました。",
+    "cancelled": "返品申請を取り消しました。",
+    "cancel_request": "申請を取り消す",
+    "cancel_confirm": "この返品申請を取り消しますか？",
+    "empty": "返品申請はありません",
+    "empty_hint": "配達済みの注文から返品を申請できます。",
+    "created_at": "{date}に申請",
+    "item_count": "{count, plural, other {#点}}",
+    "refund_amount": "返金額",
+    "status": {
+      "REQUESTED": "確認待ち",
+      "APPROVED": "承認済み、商品を返送してください",
+      "REJECTED": "却下",
+      "RECEIVED": "商品を受領",
+      "REFUND_PENDING": "返金処理中",
+      "REFUNDED": "返金済み",
+      "REFUND_FAILED": "返金に失敗",
+      "CANCELLED": "取り消し済み"
+    }
+  },
+  "wallet": {
+    "title": "ポイントと残高",
+    "loyalty": "リワードポイント",
+    "tier": "ランク",
+    "tiers": {
+      "MEMBER": "メンバー",
+      "SILVER": "シルバー",
+      "GOLD": "ゴールド"
+    },
+    "available_points": "利用可能ポイント",
+    "pending_points": "付与予定ポイント",
+    "points_value": "価値",
+    "expiring": "まもなく失効",
+    "expiring_line": "{points}ポイントが{date}に失効します",
+    "balance": "ストアクレジットとギフトカード",
+    "no_balance": "ストアクレジットやギフトカードはありません。",
+    "available": "利用可能",
+    "kind": {
+      "STORE_CREDIT": "ストアクレジット",
+      "GIFT_CARD": "ギフトカード"
+    },
+    "account_status": {
+      "ACTIVE": "有効",
+      "FROZEN": "凍結中"
+    },
+    "show_history": "履歴",
+    "hide_history": "履歴を閉じる",
+    "no_history": "まだ取引はありません。",
+    "movement": {
+      "CREDIT": "追加",
+      "HOLD": "注文のために確保",
+      "DEBIT": "使用",
+      "RELEASE": "確保を解除"
+    },
+    "points_history": "ポイント履歴",
+    "no_points_history": "まだポイントの履歴はありません。",
+    "activity": {
+      "EARNED": "獲得",
+      "REDEEMED": "使用"
+    },
+    "order_ref": "注文 {id}",
+    "load_more": "さらに読み込む",
+    "gift_card_code": "ギフトカードコード",
+    "redeem": "登録する",
+    "gift_card_redeemed": "{amount}を残高に追加しました",
+    "saved_cards": "保存済みカード",
+    "add_card": "カードを追加",
+    "no_cards": "保存済みのカードはありません。",
+    "card": "カード",
+    "card_expires": "有効期限 {month}/{year}",
+    "default_card": "デフォルト",
+    "make_default": "デフォルトにする",
+    "remove_card": "削除",
+    "card_saved": "カードを保存しました",
+    "card_save_failed": "カードを保存できませんでした",
+    "save_card": "カードを保存"
+  },
+  "subscription": {
+    "title": "定期購入",
+    "empty": "定期購入はありません",
+    "empty_hint": "よく購入する商品を定期購入にすると、自動でお届けします。",
+    "every_days": "{count, plural, other {#日ごと}}",
+    "next_delivery": "次回お届け：{date}",
+    "paused_until": "{date}まで一時停止中",
+    "cancel_reason": "解約済み：{reason}",
+    "cancel_confirm": "この定期購入を解約しますか？",
+    "status": {
+      "ACTIVE": "有効",
+      "PAUSED": "一時停止中",
+      "PAST_DUE": "支払い期限切れ",
+      "CANCELLED": "解約済み"
+    },
+    "actions": {
+      "skip": "次回をスキップ",
+      "pause": "一時停止",
+      "resume": "再開",
+      "cancel": "解約する"
+    },
+    "done": {
+      "skip": "次回のお届けをスキップしました。",
+      "pause": "定期購入を一時停止しました。",
+      "resume": "定期購入を再開しました。",
+      "cancel": "定期購入を解約しました。"
+    },
+    "subscribe": "定期購入する",
+    "subscribe_title": "定期お届け",
+    "subscribe_description": "この商品を決まった間隔でお届けし、そのたびに保存済みカードに請求します。",
+    "cancel": "キャンセル",
+    "created": "定期購入を作成しました",
+    "interval": "お届け間隔",
+    "first_delivery": "初回お届け日",
+    "need_card": "定期お届けは保存済みカードに請求されます。",
+    "add_card_link": "カードを追加",
+    "payment_card": "請求するカード"
+  },
+  "deal": {
+    "title": "セール",
+    "all": "すべてのセール",
+    "codes": "割引コード",
+    "no_codes": "現在使えるクーポンはありません",
+    "discounted_products": "大幅値下げ",
+    "percent_off": "{value}%オフ",
+    "copy_code": "コードをコピー",
+    "code_copied": "コード{code}をコピーしました。購入手続きで貼り付けてください。",
+    "min_order": "{amount}以上のご注文",
+    "max_discount": "最大{amount}割引",
+    "ends_at": "{date}まで",
+    "type": {
+      "FLASH_SALE": "タイムセール",
+      "SALE": "セール",
+      "DISCOUNT": "割引",
+      "VOUCHER": "クーポン",
+      "FREE_SHIPPING": "送料無料",
+      "BUY_ONE_GET_ONE": "1つ買うと1つ無料",
+      "LOYALTY_PROGRAM": "会員限定",
+      "BUNDLE_DEAL": "セット割",
+      "FIRST_PURCHASE_DISCOUNT": "初回購入",
+      "REFERRAL_DISCOUNT": "友達紹介",
+      "SEASONAL_PROMOTION": "季節限定",
+      "CASHBACK": "キャッシュバック"
+    },
+    "flash_sales": "タイムセール",
+    "flash_opens": "{date}開始",
+    "flash_live": "開催中",
+    "flash_remaining": "残り{remaining}／{initial}",
+    "flash_limit": "お一人様{limit}点まで"
+  },
+  "privacy": {
+    "title": "プライバシーとデータ",
+    "consents_title": "データの利用方法",
+    "saved": "選択内容を保存しました",
+    "purpose": {
+      "SALE_SHARING": {
+        "title": "個人情報の販売・共有",
+        "description": "オフにすると、パートナーへの個人情報の販売・共有を拒否できます。"
+      },
+      "TARGETED_ADS": {
+        "title": "パーソナライズ広告",
+        "description": "このサイトや他のサイトで閲覧・購入した内容に基づく広告です。"
+      },
+      "MARKETING_EMAIL": {
+        "title": "マーケティングメール",
+        "description": "お得な情報、新商品、ニュースレターをメールでお届けします。注文に関するメールは常に送信されます。"
+      },
+      "MARKETING_SMS": {
+        "title": "マーケティングSMS",
+        "description": "お得な情報をSMSでお届けします。通信料がかかる場合があります。"
+      },
+      "ANALYTICS": {
+        "title": "分析",
+        "description": "ストア改善に役立つ利用統計です。"
+      }
+    },
+    "requests_title": "データに関するリクエスト",
+    "request": {
+      "ACCESS": {
+        "action": "データをダウンロード",
+        "confirm": "当社が保有するあなたの個人データのコピーを請求しますか？",
+        "name": "データのコピー"
+      },
+      "DELETE": {
+        "action": "アカウントを削除",
+        "confirm": "アカウントと個人データを削除しますか？法律で保管が義務付けられた注文記録は残ります。この操作は元に戻せません。",
+        "name": "アカウント削除"
+      },
+      "OPT_OUT": {
+        "action": "拒否する",
+        "confirm": "データの販売・共有を拒否しますか？",
+        "name": "オプトアウト"
+      }
+    },
+    "request_opened": "リクエストを受け付けました。完了したらメールでお知らせします。",
+    "status": {
+      "IN_PROGRESS": "処理中",
+      "COMPLETED": "完了",
+      "PARTIALLY_COMPLETED": "一部完了",
+      "REJECTED": "却下"
+    },
+    "due_at": "期限 {date}",
+    "completed_at": "{date}に完了"
+  },
+  "cookie": {
+    "title": "Cookieの設定",
+    "message": "ストアの動作に必要なCookieを使用しています。同意いただいた場合は、分析・広告用Cookieも使用します。",
+    "learn_more": "プライバシーポリシー",
+    "accept": "すべて許可",
+    "reject": "必要なもののみ"
+  },
+  "info": {
+    "nav_label": "情報",
+    "updated_at": "最終更新日：{date}",
+    "last_updated": "2026年12月",
+    "about": {
+      "title": "会社概要",
+      "intro": "CongThanh Ecommerceは、購入者と独立した出品者をつなぐマーケットプレイスです。",
+      "sections": [
+        {
+          "heading": "私たちの仕事",
+          "body": "出品者がお客様に届くよう支援し、購入者には明確な価格、追跡できる配送、簡単な返品で、シンプルかつ安全な買い物を提供します。"
+        },
+        {
+          "heading": "取り組み方",
+          "body": "すべての注文は不正チェックを行い、認定決済事業者を通じて支払われ、信頼できる配送業者が発送します。サポートチームにはアプリ内メッセージでご連絡いただけます。"
+        }
+      ]
+    },
+    "faq": {
+      "title": "よくある質問",
+      "intro": "お客様からよく寄せられる質問への回答です。",
+      "sections": [
+        {
+          "heading": "注文の配送状況はどう確認できますか？",
+          "body": "注文履歴を開いて注文を選択してください。配送業者が荷物をスキャンするたびに配送状況が更新されます。"
+        },
+        {
+          "heading": "使える支払い方法は？",
+          "body": "カード、Apple Pay、Google Pay、PayPal、後払い（Klarna、Affirm、Afterpay、対応地域のみ）。ストアクレジット、ギフトカード、リワードポイントも使えます。"
+        },
+        {
+          "heading": "注文の変更やキャンセルはできますか？",
+          "body": "配送業者に引き渡される前であれば、注文詳細ページからキャンセルできます。"
+        },
+        {
+          "heading": "返品の方法は？",
+          "body": "配達済みの注文を開き、「返品」を選んでください。期限や条件は返品ポリシーをご覧ください。"
+        },
+        {
+          "heading": "購入にアカウントは必要ですか？",
+          "body": "アカウントがなくてもカートに商品を追加できます。購入手続きにはログインが必要ですが、カートはそのまま引き継がれます。"
+        }
+      ]
+    },
+    "contact": {
+      "title": "お問い合わせ",
+      "intro": "アカウントからメッセージを送っていただくのが最も早い方法です。通常1営業日以内に返信します。",
+      "chat_with_support": "サポートにメッセージを送る",
+      "sections": [
+        {
+          "heading": "注文に関するご質問",
+          "body": "注文を開いて「サポートに問い合わせる」を選ぶと、注文の詳細をすぐに確認できます。"
+        }
+      ]
+    },
+    "returns": {
+      "title": "返品ポリシー",
+      "intro": "商品にご満足いただけない場合は、以下の条件で返品できます。",
+      "sections": [
+        {
+          "heading": "期限",
+          "body": "配達から30日以内に返品を申請してください。パーソナルケア用品やオーダーメイド品など一部のカテゴリは、不良品の場合のみ返品できます。"
+        },
+        {
+          "heading": "状態",
+          "body": "未使用で、元の箱に入っており、付属品がすべて揃っている必要があります。"
+        },
+        {
+          "heading": "返金",
+          "body": "商品を受け取り確認した後、申請時に選んだとおり元の支払い方法またはストアクレジットに返金します。"
+        },
+        {
+          "heading": "不良品・誤配送",
+          "body": "商品が破損・不良、または注文と異なる場合、返送は無料です。"
+        }
+      ]
+    },
+    "shipping": {
+      "title": "配送ポリシー",
+      "intro": "お届け先住所の配送方法・料金・日数は購入手続きで表示されます。",
+      "sections": [
+        {
+          "heading": "送料",
+          "body": "送料は配送業者、サービス、お届け先によって異なり、お支払い前に計算されます。送料無料クーポンは購入手続きで適用されます。"
+        },
+        {
+          "heading": "お届け日数",
+          "body": "各配送方法にお届け予定日数が表示されます。通常、ご注文から1〜2営業日で配送業者に引き渡されます。"
+        },
+        {
+          "heading": "追跡",
+          "body": "各荷物は注文詳細ページから追跡できます。"
+        }
+      ]
+    },
+    "privacy": {
+      "title": "プライバシーポリシー",
+      "intro": "当社が収集する個人データ、その理由、お客様が選べる内容について説明します。",
+      "sections": [
+        {
+          "heading": "収集するデータ",
+          "body": "アカウント情報、住所、注文、支払い（決済事業者が処理し、カード番号全体を当社が保存することはありません）、メッセージ、ストアの利用状況。"
+        },
+        {
+          "heading": "利用目的",
+          "body": "注文と支払いの処理、不正防止、サポート提供、および同意を得た場合のおすすめのパーソナライズと利用状況の測定のため。"
+        },
+        {
+          "heading": "お客様の選択",
+          "body": "アカウントの「プライバシーとデータ」で、データの販売・共有の拒否、マーケティングのオフ、データのコピーのダウンロード、アカウント削除ができます。"
+        },
+        {
+          "heading": "Cookie",
+          "body": "必要なCookieはログイン状態とカートを保持します。分析・広告用Cookieは同意いただいた場合のみ使用します。"
+        }
+      ]
+    },
+    "terms": {
+      "title": "利用規約",
+      "intro": "ストアを利用することで、本規約に同意したものとみなされます。",
+      "sections": [
+        {
+          "heading": "注文",
+          "body": "支払いが承認された時点で注文が確定します。価格に誤りがある注文や不正チェックを通過しない注文はキャンセルし、返金することがあります。"
+        },
+        {
+          "heading": "価格",
+          "body": "価格は出品の通貨で表示されます。送料と税金は購入手続きで加算されます。"
+        },
+        {
+          "heading": "アカウント",
+          "body": "ログイン情報は安全に管理してください。アカウントでの行為はお客様の責任となります。"
+        },
+        {
+          "heading": "出品者",
+          "body": "商品は独立した出品者が販売しています。支払い、サポート、返品は当社が出品者に代わって対応します。"
+        }
+      ]
+    }
+  },
+  "question": {
+    "title": "質問と回答",
+    "ask_label": "質問する",
+    "ask_placeholder": "この商品について知りたいことは？",
+    "ask_hint": "{min}文字以上",
+    "ask": "質問する",
+    "login_to_ask": "ログインして質問",
+    "asked": "質問を投稿しました",
+    "empty": "まだ質問はありません。最初の質問をしてみましょう。",
+    "asked_by": "{name}さんの質問（{date}）",
+    "role": {
+      "SELLER": "出品者",
+      "STAFF": "スタッフ"
+    },
+    "verified_buyer": "購入者",
+    "your_answer": "回答を書く",
+    "answer": "回答する",
+    "answered": "回答を投稿しました"
+  },
+  "claim": {
+    "title": "この注文の問題",
+    "open": "問題を報告",
+    "open_title": "この注文の問題を報告",
+    "open_description": "サポートチームが確認し、通常2営業日以内にここで回答します。",
+    "cancel": "キャンセル",
+    "submit": "送信",
+    "type_label": "何がありましたか？",
+    "type": {
+      "NOT_RECEIVED": "届いていない",
+      "DAMAGED": "破損して届いた",
+      "WRONG_ITEM": "違う商品",
+      "NOT_AS_DESCRIBED": "説明と異なる",
+      "OTHER": "その他"
+    },
+    "description": "詳細",
+    "description_hint": "問題を{min}文字以上で説明してください",
+    "none": "この注文で報告された問題はありません。",
+    "status": {
+      "OPEN": "確認中",
+      "RESOLVED": "解決済み",
+      "REJECTED": "却下"
+    },
+    "response": "当社からの回答",
+    "submitted": "ご報告ありがとうございます。受け付けました"
   }
 }

@@ -9,13 +9,25 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	commonv1 "github.com/pdcthanh112/CongThanhApp/backend/app/ecommerce/libs/go/proto/ecommerce/common/v1"
+	pricingv1 "github.com/pdcthanh112/CongThanhApp/backend/app/ecommerce/libs/go/proto/ecommerce/pricing/v1"
 	productv1 "github.com/pdcthanh112/CongThanhApp/backend/app/ecommerce/libs/go/proto/ecommerce/product/v1"
 	"github.com/pdcthanh112/CongThanhApp/backend/app/ecommerce/services/search-service/internal/domain"
 )
 
+type priceCall struct {
+	productID, priceList string
+	price, compareAt     int64
+}
+
 type rec struct {
 	applied []domain.Product
 	removed []string
+	prices  []priceCall
+}
+
+func (r *rec) ApplyPrice(_ context.Context, productID, priceList string, price, compareAt int64) error {
+	r.prices = append(r.prices, priceCall{productID, priceList, price, compareAt})
+	return nil
 }
 
 func (r *rec) Apply(_ context.Context, p domain.Product, _ time.Time) error {
@@ -85,5 +97,32 @@ func TestToProductFoldsVariantsAttributesAndOptions(t *testing.T) {
 	// Black chỉ một lần; Pink thuộc variant ngừng bán nên không vào facet.
 	if len(p.Options) != 3 || p.Options[0] != (domain.Option{Name: "Color", Value: "Black"}) {
 		t.Fatalf("options: %+v", p.Options)
+	}
+}
+
+func TestPriceChangedPassesCompareAt(t *testing.T) {
+	cases := []struct {
+		name          string
+		ev            *pricingv1.PriceChanged
+		wantCompareAt int64
+	}{
+		{"có giá gạch ngang", &pricingv1.PriceChanged{ProductId: "p1", PriceList: "default",
+			NewPrice: &commonv1.Money{CurrencyCode: "USD", Units: 15}, CompareAt: &commonv1.Money{CurrencyCode: "USD", Units: 20}}, 2000},
+		{"event cũ không có compare_at", &pricingv1.PriceChanged{ProductId: "p1", PriceList: "default",
+			NewPrice: &commonv1.Money{CurrencyCode: "USD", Units: 15}}, 1500},
+		{"compare_at khác currency", &pricingv1.PriceChanged{ProductId: "p1", PriceList: "default",
+			NewPrice: &commonv1.Money{CurrencyCode: "USD", Units: 15}, CompareAt: &commonv1.Money{CurrencyCode: "EUR", Units: 20}}, 1500},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			r := &rec{}
+			payload, _ := anypb.New(c.ev)
+			if err := Handler(r)(context.Background(), nil, &commonv1.EventEnvelope{Type: priceChangedType, Payload: payload}); err != nil {
+				t.Fatal(err)
+			}
+			if len(r.prices) != 1 || r.prices[0].price != 1500 || r.prices[0].compareAt != c.wantCompareAt {
+				t.Fatalf("got %+v, want price=1500 compareAt=%d", r.prices, c.wantCompareAt)
+			}
+		})
 	}
 }

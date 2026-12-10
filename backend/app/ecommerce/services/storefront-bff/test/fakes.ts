@@ -1,4 +1,4 @@
-import type { CartView, CheckoutSessionDto, OpenSessionBody, PlaceBody, ProductSummary, StockLevel } from '@ecommerce/clients';
+import type { CartView, CheckoutSessionDto, OpenSessionBody, PlaceBody, ProductSummary, StockLevel, UpdateSessionBody } from '@ecommerce/clients';
 import { DomainError } from '@ecommerce/platform';
 import { usd } from '@ecommerce/shared';
 import type { Backends } from '../src/app.module.js';
@@ -33,6 +33,7 @@ export function fakeBackends() {
     detail: 0,
     opens: [] as { body: OpenSessionBody; key: string | undefined }[],
     places: [] as { sessionId: string; body: PlaceBody; key: string }[],
+    updates: [] as { sessionId: string; body: UpdateSessionBody }[],
     tracked: [] as { type: string; productId: string; token: string | undefined; sessionId: string | undefined }[],
   };
 
@@ -226,6 +227,10 @@ export function fakeBackends() {
           unpricedProductIds: [],
           promotionCode: body.promotionCode ?? null,
           promotionError: body.promotionCode && body.promotionCode !== 'SAVE10' ? 'NOT_FOUND' : null,
+          shippingOptions: [
+            { carrier: 'UPS', serviceCode: 'GROUND', serviceName: 'Ground', fee: m(500), estimatedDaysMin: 3, estimatedDaysMax: 5, selected: true },
+            { carrier: 'UPS', serviceCode: 'AIR', serviceName: 'Next Day Air', fee: m(1_500), estimatedDaysMin: 1, estimatedDaysMax: 1, selected: false },
+          ],
           totals: {
             subtotal: m(subtotal),
             discount: m(discount),
@@ -236,6 +241,21 @@ export function fakeBackends() {
         };
         sessions.set(s.id, s);
         return s;
+      },
+      async update(_t, id, body) {
+        calls.updates.push({ sessionId: id, body });
+        const s = sessions.get(id);
+        if (!s) throw DomainError.notFound('session');
+        const options = (s.shippingOptions ?? []).map((o) => ({
+          ...o,
+          selected: body.shipping ? o.carrier === body.shipping.carrier && o.serviceCode === body.shipping.serviceCode : o.selected,
+        }));
+        const fee = options.find((o) => o.selected)?.fee ?? s.totals.shippingFee;
+        const t = s.totals;
+        const total = Number(t.subtotal.amount) - Number(t.discount.amount) + Number(fee.amount) + Number(t.tax.amount);
+        const next = { ...s, shippingOptions: options, totals: { ...t, shippingFee: fee, total: { amount: total, currency: s.currency } } };
+        sessions.set(id, next);
+        return next;
       },
       async place(_t, id, body, key) {
         calls.places.push({ sessionId: id, body, key });

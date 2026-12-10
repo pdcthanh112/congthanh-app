@@ -7,7 +7,7 @@ ports:
   grpc: 9098
 env:
   KAFKA_BROKERS: ecommerce-kafka-bootstrap.messaging.svc.cluster.local:9092
-  ELASTICSEARCH_INDEX: products-v2
+  ELASTICSEARCH_INDEX: products-v3
   JWT_JWKS_URL: http://keycloak-service.identity.svc.cluster.local:8080/realms/ecommerce/protocol/openid-connect/certs
 secretEnv:
   # Elastic Cloud (infra/terraform/modules/elastic-cloud): URL PrivateLink theo từng môi trường (output

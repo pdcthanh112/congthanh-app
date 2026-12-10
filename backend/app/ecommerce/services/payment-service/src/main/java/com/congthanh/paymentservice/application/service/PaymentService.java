@@ -7,12 +7,14 @@ import com.congthanh.paymentservice.application.port.out.PaymentProvider;
 import com.congthanh.paymentservice.application.port.out.PaymentProvider.ProviderResult;
 import com.congthanh.paymentservice.application.port.out.PaymentProviders;
 import com.congthanh.paymentservice.application.port.out.PaymentRepository;
+import com.congthanh.paymentservice.application.port.out.SavedMethodRepository;
 import com.congthanh.paymentservice.domain.exception.PaymentException;
 import com.congthanh.paymentservice.domain.model.InstallmentPolicy;
 import com.congthanh.paymentservice.domain.model.Money;
 import com.congthanh.paymentservice.domain.model.Payment;
 import com.congthanh.paymentservice.domain.model.PaymentMethod;
 import com.congthanh.paymentservice.domain.model.PaymentStatus;
+import com.congthanh.paymentservice.domain.model.SavedPaymentMethod;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,9 +41,13 @@ public class PaymentService implements PaymentUseCases {
     private final TransactionTemplate tx;
     private final Clock clock;
     private final InstallmentPolicy installments;
+    private final SavedMethodRepository savedMethods;
 
     @Override
     public Authorization authorize(AuthorizeCommand cmd) {
+        if (SavedPaymentMethod.isSavedToken(cmd.paymentToken()) && !savedMethods.ownsToken(cmd.customerId(), cmd.paymentToken())) {
+            throw PaymentException.declined("saved payment method does not belong to the customer");
+        }
         PaymentProvider provider = providers.forMethod(cmd.method());
         Payment payment = payments.findByOrderId(cmd.orderId()).orElse(null);
         if (payment == null) {

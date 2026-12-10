@@ -1,5 +1,6 @@
 import { Directive, Field, Float, ID, InputType, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
 import type { ReviewSort } from '../../../application/ports.js';
+import type { AnswerRole } from '../../../domain/question.js';
 import type { ReviewStatus } from '../../../domain/review.js';
 
 /** Giá trị lấy đúng từ ReviewStatus của domain: thêm/bớt giá trị ở domain mà quên sửa ở đây thì tsc báo lỗi. */
@@ -10,6 +11,10 @@ export const ReviewSortGql = { NEWEST: 'NEWEST', HELPFUL: 'HELPFUL', RATING_HIGH
 export type ReviewSortGql = ReviewSort;
 registerEnumType(ReviewStatusGql, { name: 'ReviewStatus' });
 registerEnumType(ReviewSortGql, { name: 'ReviewSort' });
+/** Giá trị lấy đúng từ AnswerRole của domain. */
+export const AnswerRoleGql = { SELLER: 'SELLER', STAFF: 'STAFF', CUSTOMER: 'CUSTOMER' } as const satisfies { [K in AnswerRole]: K };
+export type AnswerRoleGql = AnswerRole;
+registerEnumType(AnswerRoleGql, { name: 'AnswerRole' });
 
 @ObjectType('Product')
 @Directive('@key(fields: "id")')
@@ -74,4 +79,34 @@ export class EditReviewInput {
   @Field(() => String, { nullable: true }) title?: string | null;
   @Field(() => String, { nullable: true }) content?: string | null;
   @Field(() => [String], { defaultValue: [] }) mediaUrls!: string[];
+}
+
+@ObjectType('ProductAnswer')
+export class AnswerModel {
+  @Field(() => ID) id!: string;
+  @Field({ description: 'Tên người trả lời (khách khác bị che bớt, người bán và nhân viên giữ nguyên)' })
+  authorName!: string;
+  @Field(() => AnswerRoleGql) role!: AnswerRoleGql;
+  @Field({ description: 'Khách trả lời đã mua sản phẩm' }) verifiedBuyer!: boolean;
+  @Field() content!: string;
+  @Field(() => ReviewStatusGql) status!: ReviewStatusGql;
+  @Field() createdAt!: Date;
+}
+
+@ObjectType('ProductQuestion')
+export class QuestionModel {
+  @Field(() => ID) id!: string;
+  @Field(() => ProductRef) product!: ProductRef;
+  @Field({ description: 'Tên người hỏi (đã che bớt với người khác)' }) authorName!: string;
+  @Field() content!: string;
+  @Field(() => ReviewStatusGql) status!: ReviewStatusGql;
+  @Field(() => Int) answerCount!: number;
+  @Field(() => [AnswerModel]) answers!: AnswerModel[];
+  @Field() createdAt!: Date;
+}
+
+@ObjectType('ProductQuestionPage')
+export class QuestionPageModel {
+  @Field(() => [QuestionModel]) items!: QuestionModel[];
+  @Field(() => Int) total!: number;
 }

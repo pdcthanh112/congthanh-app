@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -38,6 +39,8 @@ func TestBuildSearch(t *testing.T) {
 func TestIndexAgainstFake(t *testing.T) {
 	var mu sync.Mutex
 	versions := map[string]string{}
+	discounts := map[string]int{}
+	indexed := map[string]string{}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
 		defer mu.Unlock()
@@ -49,6 +52,26 @@ func TestIndexAgainstFake(t *testing.T) {
 			if !strings.Contains(string(body), "asciifolding") {
 				t.Error("mapping not sent")
 			}
+		case r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/products/_doc/"):
+			id := strings.TrimPrefix(r.URL.Path, "/products/_doc/")
+			if _, ok := versions[r.URL.Path]; !ok {
+				w.WriteHeader(http.StatusNotFound)
+				return
+			}
+			_, _ = w.Write([]byte(`{"_source":{"discountPercent":` + strconv.Itoa(discounts[id]) + `}}`))
+		case r.Method == http.MethodPost && strings.HasPrefix(r.URL.Path, "/products/_update/"):
+			id := strings.TrimPrefix(r.URL.Path, "/products/_update/")
+			if _, ok := versions["/products/_doc/"+id]; !ok {
+				w.WriteHeader(http.StatusNotFound)
+				return
+			}
+			var body struct {
+				Doc struct {
+					DiscountPercent int `json:"discountPercent"`
+				} `json:"doc"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&body)
+			discounts[id] = body.Doc.DiscountPercent
 		case r.Method == http.MethodPut:
 			v := r.URL.Query().Get("version")
 			if old, ok := versions[r.URL.Path]; ok && old > v {
@@ -56,6 +79,8 @@ func TestIndexAgainstFake(t *testing.T) {
 				return
 			}
 			versions[r.URL.Path] = v
+			body, _ := io.ReadAll(r.Body)
+			indexed[r.URL.Path] = string(body)
 			w.WriteHeader(http.StatusCreated)
 		case r.Method == http.MethodDelete:
 			w.WriteHeader(http.StatusNotFound)
@@ -77,6 +102,18 @@ func TestIndexAgainstFake(t *testing.T) {
 	}
 	if err := x.Upsert(ctx, domain.Product{ID: "p1"}, 100); err != nil {
 		t.Fatalf("stale event must be ignored, got %v", err)
+	}
+	if err := x.SetDiscount(ctx, "missing", 10); err != nil {
+		t.Fatalf("discount of a product not indexed yet must be ignored, got %v", err)
+	}
+	if err := x.SetDiscount(ctx, "p1", 25); err != nil {
+		t.Fatal(err)
+	}
+	if err := x.Upsert(ctx, domain.Product{ID: "p1"}, 300); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(indexed["/products/_doc/p1"], `"discountPercent":25`) {
+		t.Errorf("discount must survive product upsert, got %s", indexed["/products/_doc/p1"])
 	}
 	if err := x.Delete(ctx, "missing", 1); err != nil {
 		t.Fatalf("delete missing must be ok, got %v", err)
@@ -107,5 +144,15 @@ func TestAPIKeyAuth(t *testing.T) {
 	}
 	if got != "ApiKey aWQ6a2V5" {
 		t.Fatalf("Authorization = %q", got)
+	}
+}
+
+func TestBuildSearchDiscountSortAndOnSale(t *testing.T) {
+	js, _ := json.Marshal(BuildSearch(domain.Query{Sort: domain.SortDiscount, OnSale: true, Size: 10}))
+	s := string(js)
+	for _, want := range []string{`{"range":{"discountPercent":{"gt":0}}}`, `{"discountPercent":{"missing":"_last","order":"desc"}}`} {
+		if !strings.Contains(s, want) {
+			t.Errorf("missing %s in %s", want, s)
+		}
 	}
 }

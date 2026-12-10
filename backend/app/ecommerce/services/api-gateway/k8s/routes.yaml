@@ -113,6 +113,35 @@ spec:
 apiVersion: apisix.apache.org/v2
 kind: ApisixRoute
 metadata:
+  name: flash-sale-list
+  namespace: gateway
+spec:
+  ingressClassName: apisix
+  http:
+  - name: flash-sale-list
+    priority: 10
+    match:
+      paths:
+      - /api/ecommerce/flash-sales
+    backends:
+    - serviceName: inventory-service
+      servicePort: 80
+      resolveGranularity: service
+    plugins:
+    - name: limit-count
+      enable: true
+      config:
+        count: 300
+        time_window: 60
+        key: remote_addr
+        rejected_code: 429
+        policy: redis
+        redis_host: redis.data.svc.cluster.local
+        allow_degradation: true
+---
+apiVersion: apisix.apache.org/v2
+kind: ApisixRoute
+metadata:
   name: order
   namespace: gateway
 spec:
@@ -760,6 +789,44 @@ spec:
 apiVersion: apisix.apache.org/v2
 kind: ApisixRoute
 metadata:
+  name: gift-card-redeem
+  namespace: gateway
+spec:
+  ingressClassName: apisix
+  http:
+  - name: gift-card-redeem
+    priority: 10
+    match:
+      paths:
+      - /api/ecommerce/stored-value/gift-cards/redeem
+    backends:
+    - serviceName: stored-value-service
+      servicePort: 80
+      resolveGranularity: service
+    plugins:
+    - name: limit-count
+      enable: true
+      config:
+        count: 5
+        time_window: 300
+        key: consumer_name
+        rejected_code: 429
+        policy: redis
+        redis_host: redis.data.svc.cluster.local
+        allow_degradation: true
+    - name: openid-connect
+      enable: true
+      config:
+        discovery: http://keycloak.identity.svc.cluster.local/realms/ecommerce/.well-known/openid-configuration
+        client_id: apisix-gateway
+        client_secret: $secret://vault/apisix/keycloak-client-secret
+        bearer_only: true
+        use_jwks: true
+        set_userinfo_header: false
+---
+apiVersion: apisix.apache.org/v2
+kind: ApisixRoute
+metadata:
   name: disputes
   namespace: gateway
 spec:
@@ -769,6 +836,44 @@ spec:
     match:
       paths:
       - /api/ecommerce/disputes*
+    backends:
+    - serviceName: dispute-service
+      servicePort: 80
+      resolveGranularity: service
+    plugins:
+    - name: limit-count
+      enable: true
+      config:
+        count: 300
+        time_window: 60
+        key: remote_addr
+        rejected_code: 429
+        policy: redis
+        redis_host: redis.data.svc.cluster.local
+        allow_degradation: true
+    - name: openid-connect
+      enable: true
+      config:
+        discovery: http://keycloak.identity.svc.cluster.local/realms/ecommerce/.well-known/openid-configuration
+        client_id: apisix-gateway
+        client_secret: $secret://vault/apisix/keycloak-client-secret
+        bearer_only: true
+        use_jwks: true
+        set_userinfo_header: false
+---
+apiVersion: apisix.apache.org/v2
+kind: ApisixRoute
+metadata:
+  name: dispute-claims
+  namespace: gateway
+spec:
+  ingressClassName: apisix
+  http:
+  - name: dispute-claims
+    priority: 10
+    match:
+      paths:
+      - /api/ecommerce/disputes/claims*
     backends:
     - serviceName: dispute-service
       servicePort: 80

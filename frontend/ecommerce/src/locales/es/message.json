@@ -80,7 +80,17 @@
     "cancel": "Cancelar",
     "confirm": "Confirmar",
     "pause_slideshow": "Pausar presentación",
-    "play_slideshow": "Reanudar presentación"
+    "play_slideshow": "Reanudar presentación",
+    "load_error": "No pudimos cargar este contenido.",
+    "retry": "Reintentar",
+    "page_error": "Algo salió mal al cargar esta página.",
+    "not_found_title": "Página no encontrada",
+    "not_found_description": "La página que buscas no existe o se ha movido.",
+    "subtotal": "Subtotal",
+    "remove": "Quitar",
+    "upload_too_many": "Puedes adjuntar hasta {max} archivos",
+    "upload_type_not_allowed": "{name}: este tipo de archivo no está permitido",
+    "upload_too_large": "{name} supera los {max} MB"
   },
   "manage": {
     "profile": "Perfil",
@@ -95,7 +105,14 @@
     "profile_subtitle": "Gestiona la información de tu perfil para mantener tu cuenta segura",
     "name": "Nombre",
     "phone": "Teléfono",
-    "dob": "Fecha de nacimiento"
+    "dob": "Fecha de nacimiento",
+    "notification_settings": "Ajustes de notificaciones",
+    "wallet": "Puntos y saldo",
+    "return": "Devoluciones",
+    "review": "Mis reseñas",
+    "subscription": "Suscripciones",
+    "messages": "Mensajes",
+    "privacy": "Privacidad y datos"
   },
   "header": {
     "your_shopping": "Tu compra",
@@ -221,7 +238,31 @@
     "related_products": "Productos similares",
     "choose_options": "Selecciona todas las opciones del producto",
     "stock_left": "Quedan {count} en stock",
-    "sku": "SKU"
+    "sku": "SKU",
+    "sort_by": "Ordenar por",
+    "sort": {
+      "DEFAULT": "Predeterminado",
+      "RELEVANCE": "Relevancia",
+      "NEWEST": "Más recientes",
+      "PRICE_ASC": "Precio: menor a mayor",
+      "PRICE_DESC": "Precio: mayor a menor",
+      "DISCOUNT": "Mayor descuento"
+    },
+    "share": "Compartir",
+    "link_copied": "Enlace copiado",
+    "add_to_compare": "Comparar",
+    "remove_from_compare": "Quitar de la comparación",
+    "view_compare": "Ver comparación ({count})",
+    "compare_full": "Puedes comparar hasta {max} productos",
+    "compare_title": "Comparar productos",
+    "compare_empty": "Aún no hay productos para comparar",
+    "browse_products": "Ver productos",
+    "clear_compare": "Borrar todo",
+    "availability": "Disponibilidad",
+    "stock_alert": "Avisarme cuando esté disponible",
+    "stock_alert_cancel": "Dejar de avisarme",
+    "stock_alert_on": "Te avisaremos cuando vuelva a estar en stock",
+    "stock_alert_off": "Aviso de reposición eliminado"
   },
   "cart": {
     "your_cart": "Tu carrito",
@@ -246,7 +287,10 @@
     "view_detail_of": "Ver detalles de {name}",
     "login_to_view": "Inicia sesión ahora",
     "quantity_of": "Cantidad de {name}",
-    "add_item_successfully": "Añadido al carrito"
+    "add_item_successfully": "Añadido al carrito",
+    "shipping_at_checkout": "Se calcula al pagar",
+    "guest_notice": "Tu carrito se guarda en este dispositivo. Inicia sesión para pagar; los artículos pasarán a tu cuenta.",
+    "login_to_checkout": "Inicia sesión para pagar"
   },
   "wishlist": {
     "add_item_to_wishlist_successfully": "Artículo agregado a la lista de deseos con éxito",
@@ -335,7 +379,24 @@
     "payment_failed": "El pago ha fallado",
     "payment_pending": "Tu pago aún no se ha completado.",
     "continue_payment": "Continuar con el pago",
-    "processing": "Procesando tu pedido..."
+    "processing": "Procesando tu pedido...",
+    "shipping_method": "Método de envío",
+    "no_shipping_options": "No hay métodos de envío disponibles para esta dirección",
+    "delivery_days": "Entrega en {count, plural, one {# día} other {# días}}",
+    "delivery_days_range": "Entrega en {min}–{max} días",
+    "free_shipping": "Gratis",
+    "use_wallet": "Usar tu saldo",
+    "store_credit_label": "Saldo / tarjeta regalo (disponible {available})",
+    "loyalty_points_label": "Puntos a canjear (disponibles {available})",
+    "calculated_after_address": "Se calcula al elegir la dirección",
+    "voucher_applied_code": "Cupón {code} aplicado",
+    "amount_due": "Importe a pagar tras el saldo",
+    "pay_with_stripe": "Tarjeta, Apple Pay, Google Pay o pago aplazado",
+    "stripe_not_ready": "El formulario de pago aún se está cargando, inténtalo de nuevo",
+    "payment_method_unsupported": "Este método de pago no es compatible",
+    "pending_review": "Tu pedido está en revisión. Te avisaremos cuando se confirme.",
+    "price_changed": "Los precios han cambiado. Revisa el nuevo total y vuelve a realizar el pedido.",
+    "session_expired": "Tu sesión de pago caducó y se ha renovado. Revisa e inténtalo de nuevo."
   },
   "search": {
     "placeholder": "Buscar productos...",
@@ -367,11 +428,49 @@
     "mark_all_read": "Marcar todas como leídas",
     "unread_count": "{count} sin leer",
     "need_signin": "Inicia sesión para ver tus notificaciones.",
-    "actions": "Acciones de la notificación"
+    "actions": "Acciones de la notificación",
+    "settings": {
+      "title": "Ajustes de notificaciones",
+      "table_caption": "Elige qué notificaciones recibes en cada canal",
+      "category": "Tipo",
+      "channel": {
+        "EMAIL": "Correo",
+        "FCM": "App móvil",
+        "IN_APP": "En la app",
+        "SMS": "SMS",
+        "WEB_PUSH": "Navegador"
+      },
+      "category_name": {
+        "INVENTORY": "Reposición",
+        "MESSAGE": "Mensajes",
+        "ORDER": "Pedidos",
+        "PAYMENT": "Pagos",
+        "PROMOTION": "Promociones",
+        "REVIEW": "Reseñas",
+        "SYSTEM": "Sistema",
+        "WISHLIST": "Lista de deseos"
+      },
+      "locked_hint": "Las notificaciones de pedidos y pagos en la app y por correo no se pueden desactivar.",
+      "quiet_hours": "Horas de silencio",
+      "quiet_hours_enable": "No enviar notificaciones en horas de silencio",
+      "from": "Desde",
+      "to": "hasta",
+      "save": "Guardar ajustes",
+      "saved": "Tus ajustes de notificaciones se han guardado.",
+      "push_title": "Notificaciones del navegador",
+      "push_description": "Recibe avisos en este dispositivo aunque la tienda no esté abierta.",
+      "push_enable": "Activar",
+      "push_disable": "Desactivar",
+      "push_enabled": "Las notificaciones del navegador están activadas.",
+      "push_denied": "Las notificaciones están bloqueadas en los ajustes del navegador."
+    }
   },
   "home": {
     "recent_products": "Productos para ti",
-    "popular_categories": "Categorías populares"
+    "popular_categories": "Categorías populares",
+    "categories": "Comprar por categoría",
+    "trending": "Tendencias",
+    "for_you": "Recomendado para ti"
   },
   "order": {
     "my_orders": "Mis pedidos",
@@ -414,7 +513,38 @@
         "delivery_too_long": "La entrega tarda demasiado",
         "other": "Otro"
       }
-    }
+    },
+    "write_review": "Escribir reseñas",
+    "shipment": {
+      "title": "Envío",
+      "load_error": "No pudimos cargar el seguimiento del envío.",
+      "carrier": "Transportista",
+      "tracking_number": "Número de seguimiento",
+      "status_label": "Estado",
+      "status": {
+        "PENDING": "Preparando envío",
+        "LABEL_CREATED": "Etiqueta creada",
+        "PICKED_UP": "Recogido",
+        "IN_TRANSIT": "En tránsito",
+        "OUT_FOR_DELIVERY": "En reparto",
+        "DELIVERED": "Entregado",
+        "FAILED": "Entrega fallida",
+        "RETURNED": "Devuelto al remitente",
+        "CANCELLED": "Cancelado"
+      }
+    },
+    "buy_again": "Volver a comprar",
+    "buy_again_failed": "Ninguno de estos productos se puede añadir al carrito ahora",
+    "buy_again_partial": "{count, plural, one {# producto no se pudo añadir} other {# productos no se pudieron añadir}} (no disponible o agotado)",
+    "view_invoice": "Factura",
+    "invoice": "Factura",
+    "print_invoice": "Imprimir / guardar como PDF",
+    "back_to_order": "Volver al pedido",
+    "bill_to": "Facturar a",
+    "item": "Artículo",
+    "quantity": "Cant.",
+    "unit_price": "Precio unitario",
+    "line_total": "Importe"
   },
   "supplier": {
     "products": "Productos",
@@ -470,6 +600,486 @@
     "frontend": "Frontend y Cloud",
     "contact": "Contacto",
     "copyright": "© {year} CongThanhApp. Todos los derechos reservados.",
-    "made_by": "Diseñado y desarrollado por pdcthanh"
+    "made_by": "Diseñado y desarrollado por pdcthanh",
+    "policies": "Políticas e información"
+  },
+  "review": {
+    "page_title": "Mis reseñas",
+    "tab_pending": "Por reseñar",
+    "tab_mine": "Mis reseñas",
+    "star_label": "{count, plural, one {# estrella} other {# estrellas}}",
+    "write": "Escribir reseña",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "write_title": "Escribir una reseña",
+    "edit_title": "Editar tu reseña",
+    "rating": "Tu valoración",
+    "title_label": "Título (opcional)",
+    "content_label": "Tu reseña",
+    "content_placeholder": "¿Qué te gustó o no? ¿Cómo usaste el producto?",
+    "cancel": "Cancelar",
+    "submit": "Enviar reseña",
+    "save": "Guardar",
+    "submitted": "¡Gracias! Tu reseña se ha enviado.",
+    "updated": "Tu reseña se ha actualizado.",
+    "deleted": "Tu reseña se ha eliminado.",
+    "delete_confirm": "¿Eliminar esta reseña?",
+    "validation": {
+      "rating": "Elige una valoración.",
+      "title_too_long": "El título es demasiado largo.",
+      "content_too_long": "La reseña es demasiado larga."
+    },
+    "verified_purchase": "Compra verificada",
+    "media_alt": "Foto de la reseña {index}",
+    "seller_reply": "Respuesta del vendedor",
+    "helpful": "Útil ({count})",
+    "out_of_5": "{value} de 5",
+    "all": "Todas",
+    "with_media": "Con fotos/vídeos",
+    "sort_by": "Ordenar por",
+    "sort": {
+      "HELPFUL": "Más útiles",
+      "NEWEST": "Más recientes",
+      "RATING_HIGH": "Mejor valoradas",
+      "RATING_LOW": "Peor valoradas"
+    },
+    "empty": "Aún no hay reseñas.",
+    "pending_empty": "No tienes productos pendientes de reseña.",
+    "mine_empty": "Aún no has escrito reseñas.",
+    "purchased_at": "Comprado el {date}",
+    "hidden": "Esta reseña está oculta para otros clientes. Motivo: {reason}",
+    "media_label": "Fotos o vídeos"
+  },
+  "message": {
+    "title": "Mensajes",
+    "conversations": "Conversaciones",
+    "select_conversation": "Selecciona una conversación para chatear.",
+    "support": "Atención al cliente",
+    "seller": "Vendedor",
+    "empty": "Aún no hay conversaciones",
+    "empty_hint": "Pregunta a un vendedor desde la página del producto o contacta con atención al cliente.",
+    "unread": "{count} sin leer",
+    "view_product": "Ver producto",
+    "load_older": "Cargar mensajes anteriores",
+    "compose": "Escribe un mensaje",
+    "send": "Enviar",
+    "cancel": "Cancelar",
+    "contact_seller": "Chatear con el vendedor",
+    "contact_support": "Contactar con atención al cliente",
+    "first_message_hint": "Escribe tu pregunta; puedes continuar la conversación en Mensajes."
+  },
+  "return": {
+    "title": "Devoluciones y reembolsos",
+    "request": "Solicitar devolución",
+    "request_title": "Solicitar una devolución",
+    "request_description": "Elige los artículos que quieres devolver y dinos el motivo.",
+    "quantity": "Cantidad",
+    "reason": "Motivo",
+    "reasons": {
+      "DAMAGED": "Dañado o defectuoso",
+      "WRONG_ITEM": "Recibí un artículo equivocado",
+      "NOT_AS_DESCRIBED": "No coincide con la descripción",
+      "NO_LONGER_NEEDED": "Ya no lo necesito",
+      "OTHER": "Otro"
+    },
+    "refund_method": "Reembolsar a",
+    "refund_methods": {
+      "ORIGINAL_PAYMENT": "Método de pago original",
+      "STORE_CREDIT": "Saldo de la tienda"
+    },
+    "cancel": "Cancelar",
+    "submit": "Enviar solicitud",
+    "submitted": "Tu solicitud de devolución se ha enviado.",
+    "cancelled": "Tu solicitud de devolución se ha cancelado.",
+    "cancel_request": "Cancelar solicitud",
+    "cancel_confirm": "¿Cancelar esta solicitud de devolución?",
+    "empty": "No hay solicitudes de devolución",
+    "empty_hint": "Puedes solicitar una devolución desde un pedido entregado.",
+    "created_at": "Solicitada el {date}",
+    "item_count": "{count, plural, one {# artículo} other {# artículos}}",
+    "refund_amount": "Reembolso",
+    "status": {
+      "REQUESTED": "Pendiente de revisión",
+      "APPROVED": "Aprobada, envía los artículos de vuelta",
+      "REJECTED": "Rechazada",
+      "RECEIVED": "Artículos recibidos",
+      "REFUND_PENDING": "Reembolso en curso",
+      "REFUNDED": "Reembolsada",
+      "REFUND_FAILED": "Reembolso fallido",
+      "CANCELLED": "Cancelada"
+    }
+  },
+  "wallet": {
+    "title": "Puntos y saldo",
+    "loyalty": "Puntos de recompensa",
+    "tier": "Nivel",
+    "tiers": {
+      "MEMBER": "Miembro",
+      "SILVER": "Plata",
+      "GOLD": "Oro"
+    },
+    "available_points": "Puntos disponibles",
+    "pending_points": "Puntos pendientes",
+    "points_value": "Valor",
+    "expiring": "Caducan pronto",
+    "expiring_line": "{points} puntos caducan el {date}",
+    "balance": "Saldo y tarjetas regalo",
+    "no_balance": "No tienes saldo ni tarjetas regalo.",
+    "available": "Disponible",
+    "kind": {
+      "STORE_CREDIT": "Saldo de la tienda",
+      "GIFT_CARD": "Tarjeta regalo"
+    },
+    "account_status": {
+      "ACTIVE": "Activa",
+      "FROZEN": "Congelada"
+    },
+    "show_history": "Historial",
+    "hide_history": "Ocultar historial",
+    "no_history": "Aún no hay movimientos.",
+    "movement": {
+      "CREDIT": "Añadido",
+      "HOLD": "Reservado para un pedido",
+      "DEBIT": "Usado",
+      "RELEASE": "Liberado"
+    },
+    "points_history": "Historial de puntos",
+    "no_points_history": "Aún no hay movimientos de puntos.",
+    "activity": {
+      "EARNED": "Ganados",
+      "REDEEMED": "Usados"
+    },
+    "order_ref": "pedido {id}",
+    "load_more": "Cargar más",
+    "gift_card_code": "Código de la tarjeta regalo",
+    "redeem": "Canjear",
+    "gift_card_redeemed": "Se añadieron {amount} a tu saldo",
+    "saved_cards": "Tarjetas guardadas",
+    "add_card": "Añadir tarjeta",
+    "no_cards": "No tienes tarjetas guardadas.",
+    "card": "Tarjeta",
+    "card_expires": "caduca {month}/{year}",
+    "default_card": "Predeterminada",
+    "make_default": "Hacer predeterminada",
+    "remove_card": "Eliminar",
+    "card_saved": "Tarjeta guardada",
+    "card_save_failed": "No se pudo guardar la tarjeta",
+    "save_card": "Guardar tarjeta"
+  },
+  "subscription": {
+    "title": "Suscripciones",
+    "empty": "No hay suscripciones",
+    "empty_hint": "Suscríbete a los productos que compras con frecuencia para recibirlos automáticamente.",
+    "every_days": "{count, plural, one {Cada día} other {Cada # días}}",
+    "next_delivery": "Próxima entrega: {date}",
+    "paused_until": "En pausa hasta el {date}",
+    "cancel_reason": "Cancelada: {reason}",
+    "cancel_confirm": "¿Cancelar esta suscripción?",
+    "status": {
+      "ACTIVE": "Activa",
+      "PAUSED": "En pausa",
+      "PAST_DUE": "Pago atrasado",
+      "CANCELLED": "Cancelada"
+    },
+    "actions": {
+      "skip": "Saltar la próxima entrega",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "cancel": "Cancelar suscripción"
+    },
+    "done": {
+      "skip": "Se ha saltado la próxima entrega.",
+      "pause": "Tu suscripción está en pausa.",
+      "resume": "Tu suscripción se ha reanudado.",
+      "cancel": "Tu suscripción se ha cancelado."
+    },
+    "subscribe": "Suscribirse",
+    "subscribe_title": "Entrega periódica",
+    "subscribe_description": "Entregamos este producto según un calendario y cobramos tu tarjeta guardada cada vez.",
+    "cancel": "Cancelar",
+    "created": "Suscripción creada",
+    "interval": "Entrega cada",
+    "first_delivery": "Primera entrega",
+    "need_card": "La entrega periódica se cobra en una tarjeta guardada.",
+    "add_card_link": "Añadir una tarjeta",
+    "payment_card": "Tarjeta a cobrar"
+  },
+  "deal": {
+    "title": "Ofertas",
+    "all": "Todas las ofertas",
+    "codes": "Códigos de descuento",
+    "no_codes": "No hay cupones activos ahora",
+    "discounted_products": "Mayores descuentos",
+    "percent_off": "{value} % de descuento",
+    "copy_code": "Copiar código",
+    "code_copied": "Código {code} copiado. Pégalo al pagar.",
+    "min_order": "Pedidos desde {amount}",
+    "max_discount": "Hasta {amount} de descuento",
+    "ends_at": "Termina el {date}",
+    "type": {
+      "FLASH_SALE": "Oferta flash",
+      "SALE": "Rebajas",
+      "DISCOUNT": "Descuento",
+      "VOUCHER": "Cupón",
+      "FREE_SHIPPING": "Envío gratis",
+      "BUY_ONE_GET_ONE": "2x1",
+      "LOYALTY_PROGRAM": "Miembros",
+      "BUNDLE_DEAL": "Pack",
+      "FIRST_PURCHASE_DISCOUNT": "Primer pedido",
+      "REFERRAL_DISCOUNT": "Referidos",
+      "SEASONAL_PROMOTION": "De temporada",
+      "CASHBACK": "Reembolso"
+    },
+    "flash_sales": "Ofertas flash",
+    "flash_opens": "Empieza el {date}",
+    "flash_live": "En curso",
+    "flash_remaining": "Quedan {remaining} de {initial}",
+    "flash_limit": "máx. {limit} por cliente"
+  },
+  "privacy": {
+    "title": "Privacidad y datos",
+    "consents_title": "Cómo usamos tus datos",
+    "saved": "Tu elección se ha guardado",
+    "purpose": {
+      "SALE_SHARING": {
+        "title": "Vender o compartir mi información personal",
+        "description": "Desactívalo para excluirte de la venta o el intercambio de tu información con socios."
+      },
+      "TARGETED_ADS": {
+        "title": "Publicidad personalizada",
+        "description": "Anuncios basados en lo que ves y compras, en este sitio y en otros."
+      },
+      "MARKETING_EMAIL": {
+        "title": "Correos de marketing",
+        "description": "Ofertas, novedades y boletines por correo. Los correos de pedidos siempre se envían."
+      },
+      "MARKETING_SMS": {
+        "title": "SMS de marketing",
+        "description": "Ofertas por SMS. Pueden aplicarse tarifas de mensajes y datos."
+      },
+      "ANALYTICS": {
+        "title": "Analítica",
+        "description": "Estadísticas de uso que nos ayudan a mejorar la tienda."
+      }
+    },
+    "requests_title": "Tus solicitudes de datos",
+    "request": {
+      "ACCESS": {
+        "action": "Descargar mis datos",
+        "confirm": "¿Solicitar una copia de los datos personales que tenemos sobre ti?",
+        "name": "Copia de mis datos"
+      },
+      "DELETE": {
+        "action": "Eliminar mi cuenta",
+        "confirm": "¿Eliminar tu cuenta y tus datos personales? Se conservan los registros de pedidos que la ley nos obliga a guardar. No se puede deshacer.",
+        "name": "Eliminación de cuenta"
+      },
+      "OPT_OUT": {
+        "action": "Excluirme",
+        "confirm": "¿Excluirte de la venta y el intercambio de tus datos?",
+        "name": "Exclusión"
+      }
+    },
+    "request_opened": "Solicitud recibida. Te escribiremos cuando esté lista.",
+    "status": {
+      "IN_PROGRESS": "En curso",
+      "COMPLETED": "Completada",
+      "PARTIALLY_COMPLETED": "Completada en parte",
+      "REJECTED": "Rechazada"
+    },
+    "due_at": "Vence el {date}",
+    "completed_at": "Completada el {date}"
+  },
+  "cookie": {
+    "title": "Ajustes de cookies",
+    "message": "Usamos cookies esenciales para que la tienda funcione. Con tu consentimiento también usamos cookies de analítica y publicidad.",
+    "learn_more": "Política de privacidad",
+    "accept": "Aceptar todas",
+    "reject": "Solo esenciales"
+  },
+  "info": {
+    "nav_label": "Información",
+    "updated_at": "Última actualización: {date}",
+    "last_updated": "Diciembre de 2026",
+    "about": {
+      "title": "Sobre nosotros",
+      "intro": "CongThanh Ecommerce es un marketplace que une a compradores y vendedores independientes.",
+      "sections": [
+        {
+          "heading": "Qué hacemos",
+          "body": "Ayudamos a los vendedores a llegar a clientes y ofrecemos a los compradores una forma sencilla y segura de comprar: precios claros, entrega con seguimiento y devoluciones fáciles."
+        },
+        {
+          "heading": "Cómo trabajamos",
+          "body": "Cada pedido se revisa contra el fraude, se paga mediante proveedores certificados y lo envían transportistas de confianza. Nuestro equipo de atención está disponible por mensajes en la app."
+        }
+      ]
+    },
+    "faq": {
+      "title": "Preguntas frecuentes",
+      "intro": "Respuestas a las preguntas que más nos hacen.",
+      "sections": [
+        {
+          "heading": "¿Cómo sigo mi pedido?",
+          "body": "Abre Mis pedidos y selecciona el pedido. El seguimiento se actualiza cada vez que el transportista escanea el paquete."
+        },
+        {
+          "heading": "¿Qué métodos de pago aceptáis?",
+          "body": "Tarjetas, Apple Pay, Google Pay, PayPal y pago aplazado (Klarna, Affirm, Afterpay) donde esté disponible. También puedes usar saldo, tarjetas regalo y puntos."
+        },
+        {
+          "heading": "¿Puedo cambiar o cancelar mi pedido?",
+          "body": "Puedes cancelar un pedido desde su página de detalle hasta que se entregue al transportista."
+        },
+        {
+          "heading": "¿Cómo devuelvo un artículo?",
+          "body": "Abre el pedido entregado y elige Devolver. Consulta la política de devoluciones para plazos y condiciones."
+        },
+        {
+          "heading": "¿Necesito una cuenta para comprar?",
+          "body": "Puedes añadir artículos al carrito sin cuenta. Inicia sesión para pagar; tu carrito se conserva."
+        }
+      ]
+    },
+    "contact": {
+      "title": "Contacto",
+      "intro": "La forma más rápida de contactarnos es un mensaje desde tu cuenta; solemos responder en un día laborable.",
+      "chat_with_support": "Escribir a atención al cliente",
+      "sections": [
+        {
+          "heading": "Preguntas sobre un pedido",
+          "body": "Abre el pedido y elige Contactar con atención al cliente para que veamos sus detalles al momento."
+        }
+      ]
+    },
+    "returns": {
+      "title": "Política de devoluciones",
+      "intro": "Si no estás satisfecho con un artículo, puedes devolverlo en las condiciones siguientes.",
+      "sections": [
+        {
+          "heading": "Plazo",
+          "body": "Solicita la devolución en los 30 días posteriores a la entrega. Algunas categorías, como higiene personal o artículos personalizados, no se pueden devolver salvo defecto."
+        },
+        {
+          "heading": "Estado",
+          "body": "Los artículos deben estar sin usar, en su embalaje original y con todos los accesorios."
+        },
+        {
+          "heading": "Reembolsos",
+          "body": "Al recibir y revisar el artículo, reembolsamos al método de pago original o a tu saldo, según elegiste al solicitarla."
+        },
+        {
+          "heading": "Artículos defectuosos o equivocados",
+          "body": "Si el artículo está dañado, es defectuoso o no es lo que pediste, la devolución es gratuita."
+        }
+      ]
+    },
+    "shipping": {
+      "title": "Política de envíos",
+      "intro": "Las opciones, precios y plazos de envío para tu dirección se muestran al pagar.",
+      "sections": [
+        {
+          "heading": "Gastos de envío",
+          "body": "El coste depende del transportista, el servicio y el destino, y se calcula antes de pagar. Los cupones de envío gratis se aplican al pagar."
+        },
+        {
+          "heading": "Plazo de entrega",
+          "body": "Cada opción muestra un plazo estimado. Los pedidos suelen entregarse al transportista en 1–2 días laborables."
+        },
+        {
+          "heading": "Seguimiento",
+          "body": "Puedes seguir cada paquete desde la página de detalle del pedido."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Política de privacidad",
+      "intro": "Esta política explica qué datos personales recogemos, por qué y qué opciones tienes.",
+      "sections": [
+        {
+          "heading": "Datos que recogemos",
+          "body": "Datos de la cuenta, direcciones, pedidos, pagos (gestionados por nuestros proveedores; nunca guardamos números de tarjeta completos), mensajes y cómo usas la tienda."
+        },
+        {
+          "heading": "Para qué los usamos",
+          "body": "Para tramitar pedidos y pagos, prevenir el fraude, dar soporte y, con tu consentimiento, personalizar ofertas y medir el uso."
+        },
+        {
+          "heading": "Tus opciones",
+          "body": "En Privacidad y datos de tu cuenta puedes excluirte de la venta o intercambio de tus datos, desactivar el marketing, descargar una copia de tus datos o eliminar tu cuenta."
+        },
+        {
+          "heading": "Cookies",
+          "body": "Las cookies esenciales mantienen tu sesión y recuerdan tu carrito. Las de analítica y publicidad solo se usan si las aceptas."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Condiciones de uso",
+      "intro": "Al usar la tienda aceptas estas condiciones.",
+      "sections": [
+        {
+          "heading": "Pedidos",
+          "body": "Un pedido se confirma cuando se autoriza el pago. Podemos cancelar pedidos con errores de precio o que no superen nuestros controles de fraude, y reembolsar el pago."
+        },
+        {
+          "heading": "Precios",
+          "body": "Los precios se muestran en la moneda del anuncio. El envío y los impuestos se añaden al pagar."
+        },
+        {
+          "heading": "Cuentas",
+          "body": "Protege tus datos de acceso; eres responsable de la actividad de tu cuenta."
+        },
+        {
+          "heading": "Vendedores",
+          "body": "Los productos los venden vendedores independientes. Gestionamos el pago, el soporte y las devoluciones en su nombre."
+        }
+      ]
+    }
+  },
+  "question": {
+    "title": "Preguntas y respuestas",
+    "ask_label": "Hacer una pregunta",
+    "ask_placeholder": "¿Qué quieres saber sobre este producto?",
+    "ask_hint": "Al menos {min} caracteres",
+    "ask": "Preguntar",
+    "login_to_ask": "Inicia sesión para preguntar",
+    "asked": "Tu pregunta se ha publicado",
+    "empty": "Aún no hay preguntas. Sé el primero.",
+    "asked_by": "Preguntado por {name} el {date}",
+    "role": {
+      "SELLER": "Vendedor",
+      "STAFF": "Equipo"
+    },
+    "verified_buyer": "Comprador verificado",
+    "your_answer": "Escribe una respuesta",
+    "answer": "Responder",
+    "answered": "Tu respuesta se ha publicado"
+  },
+  "claim": {
+    "title": "Problemas con este pedido",
+    "open": "Informar de un problema",
+    "open_title": "Informar de un problema con este pedido",
+    "open_description": "Nuestro equipo de atención lo revisa y responde aquí, normalmente en 2 días laborables.",
+    "cancel": "Cancelar",
+    "submit": "Enviar",
+    "type_label": "¿Qué ha pasado?",
+    "type": {
+      "NOT_RECEIVED": "No lo he recibido",
+      "DAMAGED": "Llegó dañado",
+      "WRONG_ITEM": "Artículo equivocado",
+      "NOT_AS_DESCRIBED": "No coincide con la descripción",
+      "OTHER": "Otra cosa"
+    },
+    "description": "Detalles",
+    "description_hint": "Describe el problema con al menos {min} caracteres",
+    "none": "No se han informado problemas para este pedido.",
+    "status": {
+      "OPEN": "En revisión",
+      "RESOLVED": "Resuelto",
+      "REJECTED": "Rechazado"
+    },
+    "response": "Nuestra respuesta",
+    "submitted": "Gracias, hemos recibido tu aviso"
   }
 }

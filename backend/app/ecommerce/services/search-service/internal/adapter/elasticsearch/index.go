@@ -40,7 +40,7 @@ func New(cfg Config) *Index {
 
 // Mapping: tên sản phẩm phân tích có bỏ dấu (asciifolding) để "cafe" khớp "Café";
 // name.ac dùng edge n-gram cho gợi ý khi đang gõ. attributes/options là nested để bộ lọc "code=ram, value=8 GB"
-// khớp trên cùng một phần tử (ADR 0030). Mapping strict: đổi mapping thì tạo chỉ mục mới (đổi ELASTICSEARCH_INDEX)
+// khớp trên cùng một phần tử (ADR 0030). discountPercent thêm ở products-v3. Mapping strict: đổi mapping thì tạo chỉ mục mới (đổi ELASTICSEARCH_INDEX)
 // rồi dựng lại từ product-service.
 var mapping = map[string]any{
 	"settings": map[string]any{
@@ -72,12 +72,13 @@ var mapping = map[string]any{
 			"categoryIds": map[string]any{"type": "keyword"},
 			"brandId":     map[string]any{"type": "keyword"},
 			// scaling_factor 10000: đủ cho đơn vị tiền 3 chữ số lẻ (BHD, KWD).
-			"price":      map[string]any{"type": "scaled_float", "scaling_factor": 10000},
-			"priceMax":   map[string]any{"type": "scaled_float", "scaling_factor": 10000},
-			"currency":   map[string]any{"type": "keyword"},
-			"status":     map[string]any{"type": "keyword"},
-			"featured":   map[string]any{"type": "boolean"},
-			"searchText": map[string]any{"type": "text", "analyzer": "folded"},
+			"price":           map[string]any{"type": "scaled_float", "scaling_factor": 10000},
+			"priceMax":        map[string]any{"type": "scaled_float", "scaling_factor": 10000},
+			"currency":        map[string]any{"type": "keyword"},
+			"status":          map[string]any{"type": "keyword"},
+			"featured":        map[string]any{"type": "boolean"},
+			"discountPercent": map[string]any{"type": "integer"},
+			"searchText":      map[string]any{"type": "text", "analyzer": "folded"},
 			"attributes": map[string]any{"type": "nested", "properties": map[string]any{
 				"code":   map[string]any{"type": "keyword"},
 				"name":   map[string]any{"type": "keyword", "index": false},
@@ -121,8 +122,15 @@ func versionQS(v int64) string {
 	return "?version=" + strconv.FormatInt(v, 10) + "&version_type=external_gte"
 }
 
-// Upsert ghi tài liệu với version ngoài: event cũ hơn bản đang có (409) bị bỏ qua.
+// Upsert ghi tài liệu với version ngoài: event cũ hơn bản đang có (409) bị bỏ qua. % giảm đến từ pricing-service nên
+// giữ lại giá trị đang có trong chỉ mục; nếu PriceChanged đến xen giữa lần đọc và lần ghi thì % giảm cũ có thể bị ghi
+// đè cho tới lần đổi giá sau (chấp nhận được với việc sắp xếp).
 func (x *Index) Upsert(ctx context.Context, p domain.Product, version int64) error {
+	discount, err := x.currentDiscount(ctx, p.ID)
+	if err != nil {
+		return err
+	}
+	p.DiscountPercent = discount
 	code, body, err := x.do(ctx, http.MethodPut, "/"+x.cfg.Index+"/_doc/"+url.PathEscape(p.ID)+versionQS(version), p)
 	if err != nil {
 		return err
@@ -131,6 +139,41 @@ func (x *Index) Upsert(ctx context.Context, p domain.Product, version int64) err
 		return fmt.Errorf("index product %s: %d %s", p.ID, code, body)
 	}
 	return nil
+}
+
+// SetDiscount cập nhật một phần tài liệu; 404 (sản phẩm chưa lập chỉ mục) bị bỏ qua.
+func (x *Index) SetDiscount(ctx context.Context, productID string, percent int) error {
+	body := map[string]any{"doc": map[string]any{"discountPercent": percent}}
+	code, resp, err := x.do(ctx, http.MethodPost, "/"+x.cfg.Index+"/_update/"+url.PathEscape(productID)+"?retry_on_conflict=3", body)
+	if err != nil {
+		return err
+	}
+	if code >= 300 && code != http.StatusNotFound {
+		return fmt.Errorf("update discount %s: %d %s", productID, code, resp)
+	}
+	return nil
+}
+
+func (x *Index) currentDiscount(ctx context.Context, id string) (int, error) {
+	code, body, err := x.do(ctx, http.MethodGet, "/"+x.cfg.Index+"/_doc/"+url.PathEscape(id)+"?_source_includes=discountPercent", nil)
+	if err != nil {
+		return 0, err
+	}
+	if code == http.StatusNotFound {
+		return 0, nil
+	}
+	if code >= 300 {
+		return 0, fmt.Errorf("get product %s: %d %s", id, code, body)
+	}
+	var doc struct {
+		Source struct {
+			DiscountPercent int `json:"discountPercent"`
+		} `json:"_source"`
+	}
+	if err := json.Unmarshal(body, &doc); err != nil {
+		return 0, fmt.Errorf("decode product %s: %w", id, err)
+	}
+	return doc.Source.DiscountPercent, nil
 }
 
 func (x *Index) Delete(ctx context.Context, id string, version int64) error {
@@ -168,6 +211,9 @@ func BuildSearch(q domain.Query) map[string]any {
 			filters = append(filters, map[string]any{"range": map[string]any{"price": map[string]any{"lte": q.MaxPrice}}})
 		}
 	}
+	if q.OnSale {
+		filters = append(filters, map[string]any{"range": map[string]any{"discountPercent": map[string]any{"gt": 0}}})
+	}
 	if len(q.BrandIDs) > 0 {
 		filters = append(filters, map[string]any{"terms": map[string]any{"brandId": q.BrandIDs}})
 	}
@@ -199,6 +245,8 @@ func BuildSearch(q domain.Query) map[string]any {
 		body["sort"] = []any{map[string]any{"priceMax": "desc"}, "_score"}
 	case domain.SortNewest:
 		body["sort"] = []any{map[string]any{"updatedAt": "desc"}, "_score"}
+	case domain.SortDiscount:
+		body["sort"] = []any{map[string]any{"discountPercent": map[string]any{"order": "desc", "missing": "_last"}}, "_score"}
 	}
 	return body
 }

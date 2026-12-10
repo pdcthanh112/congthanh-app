@@ -25,4 +25,16 @@ describe('bộ lọc sản phẩm trên URL', () => {
 
     expect(parseProductFilter(filterToQuery(filter))).toMatchObject(filter);
   });
+
+  it('đọc và ghi facet thuộc tính, trục variant với tiền tố attr./opt.', () => {
+    const filter = parseProductFilter({ 'attr.material': 'cotton,linen', 'opt.Color': 'Red', 'attr.': 'x' });
+
+    expect(filter.attributes).toEqual({ material: ['cotton', 'linen'] });
+    expect(filter.options).toEqual({ Color: ['Red'] });
+    expect(filterToQuery(filter)).toEqual({ 'attr.material': 'cotton,linen', 'opt.Color': 'Red' });
+  });
+
+  it('bỏ nhóm facet rỗng khi ghi lên URL', () => {
+    expect(filterToQuery({ options: { Size: [] } })).toEqual({});
+  });
 });

@@ -163,9 +163,10 @@ func (r *Repository) Lowest30d(ctx context.Context, productIDs []string, since t
 	return out, rows.Err()
 }
 
-func priceChanged(l domain.PriceList, productID string, old *int64, now int64, reason string, at time.Time) outbox.Message {
+// priceChanged: reference là giá gạch ngang của bảng giá (max giá thường và compare_at); nhỏ hơn giá mới thì lấy giá mới.
+func priceChanged(l domain.PriceList, productID string, old *int64, now, reference int64, reason string, at time.Time) outbox.Message {
 	ev := &pricingv1.PriceChanged{ProductId: productID, PriceList: l.Code, NewPrice: money.FromMinor(now, l.Currency),
-		Reason: reason, EffectiveAt: timestamppb.New(at)}
+		Reason: reason, EffectiveAt: timestamppb.New(at), CompareAt: money.FromMinor(max(reference, now), l.Currency)}
 	if old != nil {
 		ev.OldPrice = money.FromMinor(*old, l.Currency)
 	}
@@ -213,7 +214,11 @@ func (r *Repository) upsert(ctx context.Context, l domain.PriceList, ps []domain
 			if err := history(ctx, tx, l.ID, p.ProductID, old, p.Amount, reason, by, now); err != nil {
 				return err
 			}
-			msgs = append(msgs, priceChanged(l, p.ProductID, old, p.Amount, reason, now))
+			reference := p.Amount
+			if p.CompareAt != nil {
+				reference = max(reference, *p.CompareAt)
+			}
+			msgs = append(msgs, priceChanged(l, p.ProductID, old, p.Amount, reference, reason, now))
 		}
 		if len(msgs) == 0 {
 			return nil
@@ -350,6 +355,17 @@ func (r *Repository) listByID(ctx context.Context, tx pgx.Tx, id int64) (domain.
 	return pgx.CollectExactlyOneRow(rows, scanList)
 }
 
+// referenceOf: giá gạch ngang của sản phẩm trong bảng giá, 0 khi chưa có giá thường.
+func (r *Repository) referenceOf(ctx context.Context, tx pgx.Tx, listID int64, productID string) (int64, error) {
+	var v int64
+	err := tx.QueryRow(ctx, `SELECT GREATEST(amount_minor, COALESCE(compare_at_minor, 0)) FROM prices
+		WHERE price_list_id=$1 AND product_id=$2`, listID, productID).Scan(&v)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, nil
+	}
+	return v, err
+}
+
 func (r *Repository) baseOf(ctx context.Context, tx pgx.Tx, listID int64, productID string) (*int64, error) {
 	var v int64
 	err := tx.QueryRow(ctx, `SELECT amount_minor FROM prices WHERE price_list_id=$1 AND product_id=$2`, listID, productID).Scan(&v)
@@ -368,11 +384,15 @@ func (r *Repository) startEffects(ctx context.Context, tx pgx.Tx, s domain.Sched
 	if err != nil {
 		return err
 	}
+	reference, err := r.referenceOf(ctx, tx, s.ListID, s.ProductID)
+	if err != nil {
+		return err
+	}
 	at := s.StartsAt
 	if err := history(ctx, tx, s.ListID, s.ProductID, base, s.Amount, ReasonScheduleStarted, "scheduler", at); err != nil {
 		return err
 	}
-	return outbox.Write(ctx, tx, Source, priceChanged(l, s.ProductID, base, s.Amount, ReasonScheduleStarted, at))
+	return outbox.Write(ctx, tx, Source, priceChanged(l, s.ProductID, base, s.Amount, reference, ReasonScheduleStarted, at))
 }
 
 // endEffects: đợt sale hết hiệu lực → giá quay về giá thường (nếu có).
@@ -389,11 +409,15 @@ func (r *Repository) endEffects(ctx context.Context, tx pgx.Tx, s domain.Schedul
 	if s.EndsAt != nil && s.EndsAt.Before(at) {
 		at = *s.EndsAt
 	}
+	reference, err := r.referenceOf(ctx, tx, s.ListID, s.ProductID)
+	if err != nil {
+		return err
+	}
 	old := s.Amount
 	if err := history(ctx, tx, s.ListID, s.ProductID, &old, *base, reason, by, at); err != nil {
 		return err
 	}
-	return outbox.Write(ctx, tx, Source, priceChanged(l, s.ProductID, &old, *base, reason, at))
+	return outbox.Write(ctx, tx, Source, priceChanged(l, s.ProductID, &old, *base, reference, reason, at))
 }
 
 // AdvanceSchedules: SKIP LOCKED để nhiều pod chạy song song không phát trùng event.

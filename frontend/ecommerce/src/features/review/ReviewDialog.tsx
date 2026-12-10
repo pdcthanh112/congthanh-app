@@ -1,11 +1,13 @@
 'use client';
 
+import MediaUploader from '@/components/common/MediaUploader';
 import { ButtonCustom, DialogCustom, InputCustom, TextareaCustom } from '@/components/custom';
 import { DialogFooter, Form, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui';
 import type { EditReviewInput, MyReview, ProductRef } from '@/graphql/types';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { reviewSchema, type ReviewFormValues } from '@/models/schema/reviewSchema';
-import { REVIEW_CONTENT_MAX, REVIEW_TITLE_MAX } from '@/utils/constants/limits';
+import { REVIEW_MEDIA_TYPES } from '@/utils/constants/enum';
+import { REVIEW_CONTENT_MAX, REVIEW_MEDIA_MAX_BYTES, REVIEW_MEDIA_MAX_FILES, REVIEW_TITLE_MAX } from '@/utils/constants/limits';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -27,6 +29,7 @@ export default function ReviewDialog(props: ReviewDialogProps) {
   const submit = useSubmitReview();
   const edit = useEditReview();
   const pending = submit.isPending || edit.isPending;
+  const [mediaUrls, setMediaUrls] = useState<string[]>(props.review?.mediaUrls ?? []);
 
   const form = useForm<ReviewFormValues>({
     resolver: zodResolver(reviewSchema(t)),
@@ -42,7 +45,7 @@ export default function ReviewDialog(props: ReviewDialogProps) {
       rating: v.rating,
       title: blankToNull(v.title),
       content: blankToNull(v.content),
-      mediaUrls: props.review?.mediaUrls ?? [],
+      mediaUrls,
     };
     const callbacks = {
       onSuccess: () => {
@@ -109,6 +112,15 @@ export default function ReviewDialog(props: ReviewDialogProps) {
             placeholder={t('content_placeholder')}
             error={errors.content?.message}
             {...form.register('content')}
+          />
+          <MediaUploader
+            purpose="REVIEW"
+            label={t('media_label')}
+            value={mediaUrls}
+            onChange={setMediaUrls}
+            accept={REVIEW_MEDIA_TYPES}
+            maxFiles={REVIEW_MEDIA_MAX_FILES}
+            maxBytes={REVIEW_MEDIA_MAX_BYTES}
           />
         </form>
       </Form>

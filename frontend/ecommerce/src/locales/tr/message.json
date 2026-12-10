@@ -73,7 +73,17 @@
     "cancel": "İptal",
     "confirm": "Onayla",
     "pause_slideshow": "Slayt gösterisini duraklat",
-    "play_slideshow": "Slayt gösterisini oynat"
+    "play_slideshow": "Slayt gösterisini oynat",
+    "load_error": "Bu içerik yüklenemedi.",
+    "retry": "Tekrar dene",
+    "page_error": "Bu sayfa yüklenirken bir sorun oluştu.",
+    "not_found_title": "Sayfa bulunamadı",
+    "not_found_description": "Aradığınız sayfa yok ya da taşınmış.",
+    "subtotal": "Ara toplam",
+    "remove": "Kaldır",
+    "upload_too_many": "En fazla {max} dosya ekleyebilirsiniz",
+    "upload_type_not_allowed": "{name}: bu dosya türüne izin verilmiyor",
+    "upload_too_large": "{name} {max} MB'den büyük"
   },
   "manage": {
     "profile": "Profil",
@@ -88,7 +98,14 @@
     "profile_subtitle": "Hesabınızı güvende tutmak için profil bilgilerinizi yönetin",
     "name": "Ad",
     "phone": "Telefon",
-    "dob": "Doğum tarihi"
+    "dob": "Doğum tarihi",
+    "notification_settings": "Bildirim ayarları",
+    "wallet": "Puan ve bakiye",
+    "return": "İadeler",
+    "review": "Değerlendirmelerim",
+    "subscription": "Abonelikler",
+    "messages": "Mesajlar",
+    "privacy": "Gizlilik ve veriler"
   },
   "header": {
     "your_shopping": "Alışverişiniz",
@@ -214,7 +231,31 @@
     "related_products": "Benzer ürünler",
     "choose_options": "Lütfen tüm ürün seçeneklerini seçin",
     "stock_left": "Stokta {count} adet kaldı",
-    "sku": "Stok kodu (SKU)"
+    "sku": "Stok kodu (SKU)",
+    "sort_by": "Sırala",
+    "sort": {
+      "DEFAULT": "Varsayılan",
+      "RELEVANCE": "İlgililik",
+      "NEWEST": "En yeni",
+      "PRICE_ASC": "Fiyat: düşükten yükseğe",
+      "PRICE_DESC": "Fiyat: yüksekten düşüğe",
+      "DISCOUNT": "En yüksek indirim"
+    },
+    "share": "Paylaş",
+    "link_copied": "Bağlantı kopyalandı",
+    "add_to_compare": "Karşılaştır",
+    "remove_from_compare": "Karşılaştırmadan çıkar",
+    "view_compare": "Karşılaştırmayı gör ({count})",
+    "compare_full": "En fazla {max} ürün karşılaştırabilirsiniz",
+    "compare_title": "Ürünleri karşılaştır",
+    "compare_empty": "Henüz karşılaştırılacak ürün yok",
+    "browse_products": "Ürünlere göz at",
+    "clear_compare": "Tümünü temizle",
+    "availability": "Stok durumu",
+    "stock_alert": "Stoğa girince haber ver",
+    "stock_alert_cancel": "Haber vermeyi durdur",
+    "stock_alert_on": "Ürün yeniden stoğa girdiğinde size haber vereceğiz",
+    "stock_alert_off": "Stok bildirimi kaldırıldı"
   },
   "cart": {
     "your_cart": "Sepetiniz",
@@ -239,7 +280,10 @@
     "view_detail_of": "{name} ayrıntılarını görüntüle",
     "login_to_view": "Hemen giriş yap",
     "quantity_of": "{name} adedi",
-    "add_item_successfully": "Sepete eklendi"
+    "add_item_successfully": "Sepete eklendi",
+    "shipping_at_checkout": "Ödeme sırasında hesaplanır",
+    "guest_notice": "Sepetiniz bu cihazda kayıtlı. Ödeme için giriş yapın; ürünler hesabınıza aktarılır.",
+    "login_to_checkout": "Ödeme için giriş yap"
   },
   "wishlist": {
     "add_item_to_wishlist_successfully": "Ürün eklendi",
@@ -328,7 +372,24 @@
     "payment_failed": "Ödeme başarısız oldu",
     "payment_pending": "Ödemeniz henüz tamamlanmadı.",
     "continue_payment": "Ödemeye devam et",
-    "processing": "Siparişiniz işleniyor..."
+    "processing": "Siparişiniz işleniyor...",
+    "shipping_method": "Kargo yöntemi",
+    "no_shipping_options": "Bu adres için kargo seçeneği yok",
+    "delivery_days": "{count, plural, one {# gün} other {# gün}} içinde teslim",
+    "delivery_days_range": "{min}–{max} gün içinde teslim",
+    "free_shipping": "Ücretsiz",
+    "use_wallet": "Bakiyenizi kullanın",
+    "store_credit_label": "Mağaza kredisi / hediye kartı (kullanılabilir {available})",
+    "loyalty_points_label": "Kullanılacak puan (kullanılabilir {available})",
+    "calculated_after_address": "Adres seçildikten sonra hesaplanır",
+    "voucher_applied_code": "{code} kuponu uygulandı",
+    "amount_due": "Bakiyeden sonra ödenecek tutar",
+    "pay_with_stripe": "Kart, Apple Pay, Google Pay veya sonra öde",
+    "stripe_not_ready": "Ödeme formu hâlâ yükleniyor, lütfen tekrar deneyin",
+    "payment_method_unsupported": "Bu ödeme yöntemi desteklenmiyor",
+    "pending_review": "Siparişiniz inceleniyor. Onaylandığında size bildireceğiz.",
+    "price_changed": "Fiyatlar değişti. Yeni toplamı kontrol edip siparişi yeniden verin.",
+    "session_expired": "Ödeme oturumunuzun süresi doldu ve yenilendi. Kontrol edip tekrar deneyin."
   },
   "search": {
     "placeholder": "Ürün ara...",
@@ -360,11 +421,49 @@
     "mark_all_read": "Tümünü okundu olarak işaretle",
     "unread_count": "{count} okunmamış",
     "need_signin": "Bildirimlerinizi görmek için giriş yapın.",
-    "actions": "Bildirim işlemleri"
+    "actions": "Bildirim işlemleri",
+    "settings": {
+      "title": "Bildirim ayarları",
+      "table_caption": "Her kanalda hangi bildirimleri alacağınızı seçin",
+      "category": "Tür",
+      "channel": {
+        "EMAIL": "E-posta",
+        "FCM": "Mobil uygulama",
+        "IN_APP": "Uygulama içi",
+        "SMS": "SMS",
+        "WEB_PUSH": "Tarayıcı"
+      },
+      "category_name": {
+        "INVENTORY": "Yeniden stokta",
+        "MESSAGE": "Mesajlar",
+        "ORDER": "Siparişler",
+        "PAYMENT": "Ödemeler",
+        "PROMOTION": "Kampanyalar",
+        "REVIEW": "Değerlendirmeler",
+        "SYSTEM": "Sistem",
+        "WISHLIST": "İstek listesi"
+      },
+      "locked_hint": "Uygulama içi ve e-posta ile gelen sipariş ve ödeme bildirimleri kapatılamaz.",
+      "quiet_hours": "Sessiz saatler",
+      "quiet_hours_enable": "Sessiz saatlerde bildirim gönderme",
+      "from": "Başlangıç",
+      "to": "bitiş",
+      "save": "Ayarları kaydet",
+      "saved": "Bildirim ayarlarınız kaydedildi.",
+      "push_title": "Tarayıcı bildirimleri",
+      "push_description": "Mağaza açık olmasa bile bu cihazda bildirim alın.",
+      "push_enable": "Aç",
+      "push_disable": "Kapat",
+      "push_enabled": "Tarayıcı bildirimleri açık.",
+      "push_denied": "Bildirimler tarayıcı ayarlarınızda engellenmiş."
+    }
   },
   "home": {
     "recent_products": "Size özel ürünler",
-    "popular_categories": "Popüler kategoriler"
+    "popular_categories": "Popüler kategoriler",
+    "categories": "Kategoriye göre alışveriş",
+    "trending": "Şu an popüler",
+    "for_you": "Size önerilenler"
   },
   "order": {
     "my_orders": "Siparişlerim",
@@ -407,7 +506,38 @@
         "delivery_too_long": "Teslimat çok uzun sürüyor",
         "other": "Diğer"
       }
-    }
+    },
+    "write_review": "Değerlendirme yaz",
+    "shipment": {
+      "title": "Gönderi",
+      "load_error": "Kargo takibi yüklenemedi.",
+      "carrier": "Kargo firması",
+      "tracking_number": "Takip numarası",
+      "status_label": "Durum",
+      "status": {
+        "PENDING": "Gönderi hazırlanıyor",
+        "LABEL_CREATED": "Etiket oluşturuldu",
+        "PICKED_UP": "Teslim alındı",
+        "IN_TRANSIT": "Yolda",
+        "OUT_FOR_DELIVERY": "Dağıtımda",
+        "DELIVERED": "Teslim edildi",
+        "FAILED": "Teslimat başarısız",
+        "RETURNED": "Göndericiye iade edildi",
+        "CANCELLED": "İptal edildi"
+      }
+    },
+    "buy_again": "Tekrar satın al",
+    "buy_again_failed": "Bu ürünlerin hiçbiri şu anda sepete eklenemiyor",
+    "buy_again_partial": "{count, plural, one {# ürün} other {# ürün}} eklenemedi (mevcut değil veya stokta yok)",
+    "view_invoice": "Fatura",
+    "invoice": "Fatura",
+    "print_invoice": "Yazdır / PDF olarak kaydet",
+    "back_to_order": "Siparişe dön",
+    "bill_to": "Fatura adresi",
+    "item": "Ürün",
+    "quantity": "Adet",
+    "unit_price": "Birim fiyat",
+    "line_total": "Tutar"
   },
   "supplier": {
     "products": "Ürünler",
@@ -438,6 +568,486 @@
     "frontend": "Frontend ve Bulut",
     "contact": "İletişim",
     "copyright": "© {year} CongThanhApp. Tüm hakları saklıdır.",
-    "made_by": "pdcthanh tarafından tasarlandı ve geliştirildi"
+    "made_by": "pdcthanh tarafından tasarlandı ve geliştirildi",
+    "policies": "Politikalar ve bilgiler"
+  },
+  "review": {
+    "page_title": "Değerlendirmelerim",
+    "tab_pending": "Değerlendirilecek",
+    "tab_mine": "Değerlendirmelerim",
+    "star_label": "{count, plural, one {# yıldız} other {# yıldız}}",
+    "write": "Değerlendirme yaz",
+    "edit": "Düzenle",
+    "delete": "Sil",
+    "write_title": "Değerlendirme yaz",
+    "edit_title": "Değerlendirmeyi düzenle",
+    "rating": "Puanınız",
+    "title_label": "Başlık (isteğe bağlı)",
+    "content_label": "Değerlendirmeniz",
+    "content_placeholder": "Neyi beğendiniz veya beğenmediniz? Ürünü nasıl kullandınız?",
+    "cancel": "İptal",
+    "submit": "Değerlendirmeyi gönder",
+    "save": "Kaydet",
+    "submitted": "Teşekkürler! Değerlendirmeniz gönderildi.",
+    "updated": "Değerlendirmeniz güncellendi.",
+    "deleted": "Değerlendirmeniz silindi.",
+    "delete_confirm": "Bu değerlendirme silinsin mi?",
+    "validation": {
+      "rating": "Lütfen bir puan seçin.",
+      "title_too_long": "Başlık çok uzun.",
+      "content_too_long": "Değerlendirme çok uzun."
+    },
+    "verified_purchase": "Doğrulanmış satın alma",
+    "media_alt": "Değerlendirme fotoğrafı {index}",
+    "seller_reply": "Satıcı yanıtı",
+    "helpful": "Faydalı ({count})",
+    "out_of_5": "5 üzerinden {value}",
+    "all": "Tümü",
+    "with_media": "Fotoğraflı/videolu",
+    "sort_by": "Sırala",
+    "sort": {
+      "HELPFUL": "En faydalı",
+      "NEWEST": "En yeni",
+      "RATING_HIGH": "En yüksek puan",
+      "RATING_LOW": "En düşük puan"
+    },
+    "empty": "Henüz değerlendirme yok.",
+    "pending_empty": "Değerlendirme bekleyen ürününüz yok.",
+    "mine_empty": "Henüz değerlendirme yazmadınız.",
+    "purchased_at": "{date} tarihinde satın alındı",
+    "hidden": "Bu değerlendirme diğer müşterilerden gizlendi. Neden: {reason}",
+    "media_label": "Fotoğraf veya video"
+  },
+  "message": {
+    "title": "Mesajlar",
+    "conversations": "Konuşmalar",
+    "select_conversation": "Sohbete başlamak için bir konuşma seçin.",
+    "support": "Müşteri desteği",
+    "seller": "Satıcı",
+    "empty": "Henüz konuşma yok",
+    "empty_hint": "Ürün sayfasından bir satıcıya soru sorun veya destekle iletişime geçin.",
+    "unread": "{count} okunmamış",
+    "view_product": "Ürünü gör",
+    "load_older": "Eski mesajları yükle",
+    "compose": "Bir mesaj yazın",
+    "send": "Gönder",
+    "cancel": "İptal",
+    "contact_seller": "Satıcıyla sohbet et",
+    "contact_support": "Destekle iletişime geç",
+    "first_message_hint": "Sorunuzu yazın; konuşmaya Mesajlar bölümünden devam edebilirsiniz."
+  },
+  "return": {
+    "title": "İadeler ve geri ödemeler",
+    "request": "İade talep et",
+    "request_title": "İade talebi",
+    "request_description": "İade etmek istediğiniz ürünleri seçin ve nedenini belirtin.",
+    "quantity": "Adet",
+    "reason": "Neden",
+    "reasons": {
+      "DAMAGED": "Hasarlı veya kusurlu",
+      "WRONG_ITEM": "Yanlış ürün geldi",
+      "NOT_AS_DESCRIBED": "Açıklamadaki gibi değil",
+      "NO_LONGER_NEEDED": "Artık gerek yok",
+      "OTHER": "Diğer"
+    },
+    "refund_method": "Geri ödeme yeri",
+    "refund_methods": {
+      "ORIGINAL_PAYMENT": "Orijinal ödeme yöntemi",
+      "STORE_CREDIT": "Mağaza kredisi"
+    },
+    "cancel": "İptal",
+    "submit": "Talebi gönder",
+    "submitted": "İade talebiniz gönderildi.",
+    "cancelled": "İade talebiniz iptal edildi.",
+    "cancel_request": "Talebi iptal et",
+    "cancel_confirm": "Bu iade talebi iptal edilsin mi?",
+    "empty": "İade talebi yok",
+    "empty_hint": "Teslim edilmiş bir siparişten iade talep edebilirsiniz.",
+    "created_at": "{date} tarihinde talep edildi",
+    "item_count": "{count, plural, one {# ürün} other {# ürün}}",
+    "refund_amount": "Geri ödeme",
+    "status": {
+      "REQUESTED": "İnceleme bekliyor",
+      "APPROVED": "Onaylandı, lütfen ürünleri geri gönderin",
+      "REJECTED": "Reddedildi",
+      "RECEIVED": "Ürünler alındı",
+      "REFUND_PENDING": "Geri ödeme sürüyor",
+      "REFUNDED": "Geri ödendi",
+      "REFUND_FAILED": "Geri ödeme başarısız",
+      "CANCELLED": "İptal edildi"
+    }
+  },
+  "wallet": {
+    "title": "Puan ve bakiye",
+    "loyalty": "Ödül puanları",
+    "tier": "Seviye",
+    "tiers": {
+      "MEMBER": "Üye",
+      "SILVER": "Gümüş",
+      "GOLD": "Altın"
+    },
+    "available_points": "Kullanılabilir puan",
+    "pending_points": "Bekleyen puan",
+    "points_value": "Değeri",
+    "expiring": "Yakında sona erecek",
+    "expiring_line": "{points} puanın süresi {date} tarihinde doluyor",
+    "balance": "Mağaza kredisi ve hediye kartları",
+    "no_balance": "Mağaza krediniz veya hediye kartınız yok.",
+    "available": "Kullanılabilir",
+    "kind": {
+      "STORE_CREDIT": "Mağaza kredisi",
+      "GIFT_CARD": "Hediye kartı"
+    },
+    "account_status": {
+      "ACTIVE": "Aktif",
+      "FROZEN": "Dondurulmuş"
+    },
+    "show_history": "Geçmiş",
+    "hide_history": "Geçmişi gizle",
+    "no_history": "Henüz işlem yok.",
+    "movement": {
+      "CREDIT": "Eklendi",
+      "HOLD": "Sipariş için ayrıldı",
+      "DEBIT": "Kullanıldı",
+      "RELEASE": "Serbest bırakıldı"
+    },
+    "points_history": "Puan geçmişi",
+    "no_points_history": "Henüz puan hareketi yok.",
+    "activity": {
+      "EARNED": "Kazanıldı",
+      "REDEEMED": "Kullanıldı"
+    },
+    "order_ref": "sipariş {id}",
+    "load_more": "Daha fazla yükle",
+    "gift_card_code": "Hediye kartı kodu",
+    "redeem": "Kullan",
+    "gift_card_redeemed": "Mağaza kredinize {amount} eklendi",
+    "saved_cards": "Kayıtlı kartlar",
+    "add_card": "Kart ekle",
+    "no_cards": "Kayıtlı kartınız yok.",
+    "card": "Kart",
+    "card_expires": "son kullanma {month}/{year}",
+    "default_card": "Varsayılan",
+    "make_default": "Varsayılan yap",
+    "remove_card": "Kaldır",
+    "card_saved": "Kart kaydedildi",
+    "card_save_failed": "Kart kaydedilemedi",
+    "save_card": "Kartı kaydet"
+  },
+  "subscription": {
+    "title": "Abonelikler",
+    "empty": "Abonelik yok",
+    "empty_hint": "Düzenli aldığınız ürünlere abone olun, otomatik olarak teslim edilsin.",
+    "every_days": "{count, plural, one {Her gün} other {Her # günde bir}}",
+    "next_delivery": "Sonraki teslimat: {date}",
+    "paused_until": "{date} tarihine kadar duraklatıldı",
+    "cancel_reason": "İptal edildi: {reason}",
+    "cancel_confirm": "Bu abonelik iptal edilsin mi?",
+    "status": {
+      "ACTIVE": "Aktif",
+      "PAUSED": "Duraklatıldı",
+      "PAST_DUE": "Ödeme gecikti",
+      "CANCELLED": "İptal edildi"
+    },
+    "actions": {
+      "skip": "Sonraki teslimatı atla",
+      "pause": "Duraklat",
+      "resume": "Devam ettir",
+      "cancel": "Aboneliği iptal et"
+    },
+    "done": {
+      "skip": "Sonraki teslimat atlandı.",
+      "pause": "Aboneliğiniz duraklatıldı.",
+      "resume": "Aboneliğiniz yeniden başladı.",
+      "cancel": "Aboneliğiniz iptal edildi."
+    },
+    "subscribe": "Abone ol",
+    "subscribe_title": "Düzenli teslimat",
+    "subscribe_description": "Bu ürünü bir takvime göre teslim eder ve her seferinde kayıtlı kartınızdan tahsil ederiz.",
+    "cancel": "İptal",
+    "created": "Abonelik oluşturuldu",
+    "interval": "Teslimat aralığı",
+    "first_delivery": "İlk teslimat",
+    "need_card": "Düzenli teslimat kayıtlı bir karttan tahsil edilir.",
+    "add_card_link": "Kart ekle",
+    "payment_card": "Tahsil edilecek kart"
+  },
+  "deal": {
+    "title": "Fırsatlar",
+    "all": "Tüm fırsatlar",
+    "codes": "İndirim kodları",
+    "no_codes": "Şu anda geçerli kupon yok",
+    "discounted_products": "En büyük indirimler",
+    "percent_off": "%{value} indirim",
+    "copy_code": "Kodu kopyala",
+    "code_copied": "{code} kodu kopyalandı. Ödeme sırasında yapıştırın.",
+    "min_order": "{amount} ve üzeri siparişler",
+    "max_discount": "{amount} değerine kadar indirim",
+    "ends_at": "{date} tarihinde bitiyor",
+    "type": {
+      "FLASH_SALE": "Flaş indirim",
+      "SALE": "İndirim",
+      "DISCOUNT": "İndirim",
+      "VOUCHER": "Kupon",
+      "FREE_SHIPPING": "Ücretsiz kargo",
+      "BUY_ONE_GET_ONE": "Bir alana bir bedava",
+      "LOYALTY_PROGRAM": "Üyeler",
+      "BUNDLE_DEAL": "Paket",
+      "FIRST_PURCHASE_DISCOUNT": "İlk sipariş",
+      "REFERRAL_DISCOUNT": "Arkadaşını davet et",
+      "SEASONAL_PROMOTION": "Sezonluk",
+      "CASHBACK": "Para iadesi"
+    },
+    "flash_sales": "Flaş indirimler",
+    "flash_opens": "{date} tarihinde başlıyor",
+    "flash_live": "Şu an devam ediyor",
+    "flash_remaining": "{initial} ürünün {remaining} tanesi kaldı",
+    "flash_limit": "müşteri başına en fazla {limit}"
+  },
+  "privacy": {
+    "title": "Gizlilik ve veriler",
+    "consents_title": "Verilerinizi nasıl kullanıyoruz",
+    "saved": "Seçiminiz kaydedildi",
+    "purpose": {
+      "SALE_SHARING": {
+        "title": "Kişisel bilgilerimi satma veya paylaşma",
+        "description": "Bilgilerinizin iş ortaklarına satılmasını veya paylaşılmasını reddetmek için kapatın."
+      },
+      "TARGETED_ADS": {
+        "title": "Kişiselleştirilmiş reklam",
+        "description": "Bu sitede ve başka yerlerde göz attığınız ve satın aldığınız ürünlere dayalı reklamlar."
+      },
+      "MARKETING_EMAIL": {
+        "title": "Pazarlama e-postaları",
+        "description": "E-postayla teklifler, yeni ürünler ve bültenler. Sipariş e-postaları her zaman gönderilir."
+      },
+      "MARKETING_SMS": {
+        "title": "Pazarlama SMS'leri",
+        "description": "SMS ile teklifler. Mesaj ve veri ücretleri uygulanabilir."
+      },
+      "ANALYTICS": {
+        "title": "Analiz",
+        "description": "Mağazayı geliştirmemize yardımcı olan kullanım istatistikleri."
+      }
+    },
+    "requests_title": "Veri talepleriniz",
+    "request": {
+      "ACCESS": {
+        "action": "Verilerimi indir",
+        "confirm": "Hakkınızda tuttuğumuz kişisel verilerin bir kopyasını talep etmek istiyor musunuz?",
+        "name": "Verilerimin kopyası"
+      },
+      "DELETE": {
+        "action": "Hesabımı sil",
+        "confirm": "Hesabınız ve kişisel verileriniz silinsin mi? Yasal olarak saklamamız gereken sipariş kayıtları korunur. Bu işlem geri alınamaz.",
+        "name": "Hesap silme"
+      },
+      "OPT_OUT": {
+        "action": "Reddet",
+        "confirm": "Verilerinizin satılmasını ve paylaşılmasını reddetmek istiyor musunuz?",
+        "name": "Ret"
+      }
+    },
+    "request_opened": "Talep alındı. Tamamlandığında size e-posta göndereceğiz.",
+    "status": {
+      "IN_PROGRESS": "İşleniyor",
+      "COMPLETED": "Tamamlandı",
+      "PARTIALLY_COMPLETED": "Kısmen tamamlandı",
+      "REJECTED": "Reddedildi"
+    },
+    "due_at": "Son tarih {date}",
+    "completed_at": "{date} tarihinde tamamlandı"
+  },
+  "cookie": {
+    "title": "Çerez ayarları",
+    "message": "Mağazanın çalışması için zorunlu çerezler kullanıyoruz. İzninizle analiz ve reklam çerezleri de kullanırız.",
+    "learn_more": "Gizlilik politikası",
+    "accept": "Tümünü kabul et",
+    "reject": "Yalnızca zorunlu"
+  },
+  "info": {
+    "nav_label": "Bilgi",
+    "updated_at": "Son güncelleme: {date}",
+    "last_updated": "Aralık 2026",
+    "about": {
+      "title": "Hakkımızda",
+      "intro": "CongThanh Ecommerce, alıcıları ve bağımsız satıcıları bir araya getiren bir pazaryeridir.",
+      "sections": [
+        {
+          "heading": "Ne yapıyoruz",
+          "body": "Satıcıların müşterilere ulaşmasına yardım ediyor, alıcılara basit ve güvenli bir alışveriş sunuyoruz: net fiyatlar, takip edilebilir teslimat ve kolay iade."
+        },
+        {
+          "heading": "Nasıl çalışıyoruz",
+          "body": "Her sipariş dolandırıcılığa karşı kontrol edilir, sertifikalı ödeme sağlayıcılarıyla ödenir ve güvenilir kargo firmalarıyla gönderilir. Destek ekibimize uygulama içi mesajlarla ulaşabilirsiniz."
+        }
+      ]
+    },
+    "faq": {
+      "title": "SSS",
+      "intro": "Müşterilerin en sık sorduğu soruların yanıtları.",
+      "sections": [
+        {
+          "heading": "Siparişimi nasıl takip ederim?",
+          "body": "Siparişlerim bölümünü açın ve siparişi seçin. Teslimat akışı, kargo firması paketinizi her taradığında güncellenir."
+        },
+        {
+          "heading": "Hangi ödeme yöntemlerini kabul ediyorsunuz?",
+          "body": "Kartlar, Apple Pay, Google Pay, PayPal ve uygun olduğunda sonra öde seçenekleri (Klarna, Affirm, Afterpay). Mağaza kredisi, hediye kartları ve ödül puanları da kullanabilirsiniz."
+        },
+        {
+          "heading": "Siparişimi değiştirebilir veya iptal edebilir miyim?",
+          "body": "Sipariş kargoya verilene kadar detay sayfasından iptal edebilirsiniz."
+        },
+        {
+          "heading": "Bir ürünü nasıl iade ederim?",
+          "body": "Teslim edilen siparişi açın ve İade'yi seçin. Süre ve koşullar için iade politikasına bakın."
+        },
+        {
+          "heading": "Alışveriş için hesap gerekli mi?",
+          "body": "Hesap olmadan sepete ürün ekleyebilirsiniz. Ödeme için giriş yapın; sepetiniz korunur."
+        }
+      ]
+    },
+    "contact": {
+      "title": "Bize ulaşın",
+      "intro": "Bize en hızlı ulaşmanın yolu hesabınızdan mesaj göndermektir; genellikle bir iş günü içinde yanıt veririz.",
+      "chat_with_support": "Müşteri desteğine yaz",
+      "sections": [
+        {
+          "heading": "Bir siparişle ilgili sorular",
+          "body": "Siparişi açın ve Destekle iletişime geç'i seçin, böylece sipariş ayrıntılarını hemen görebiliriz."
+        }
+      ]
+    },
+    "returns": {
+      "title": "İade politikası",
+      "intro": "Bir üründen memnun kalmazsanız aşağıdaki koşullarla iade edebilirsiniz.",
+      "sections": [
+        {
+          "heading": "Süre",
+          "body": "Teslimattan sonraki 30 gün içinde iade talep edin. Kişisel bakım veya kişiye özel ürünler gibi bazı kategoriler yalnızca kusurluysa iade edilebilir."
+        },
+        {
+          "heading": "Durum",
+          "body": "Ürünler kullanılmamış, orijinal ambalajında ve tüm aksesuarlarıyla olmalıdır."
+        },
+        {
+          "heading": "Geri ödemeler",
+          "body": "Ürünü alıp kontrol ettikten sonra, talepte seçtiğiniz şekilde orijinal ödeme yöntemine veya mağaza kredinize geri ödeme yaparız."
+        },
+        {
+          "heading": "Kusurlu veya yanlış ürünler",
+          "body": "Ürün hasarlı, kusurlu veya sipariş ettiğiniz ürün değilse iade kargosu ücretsizdir."
+        }
+      ]
+    },
+    "shipping": {
+      "title": "Kargo politikası",
+      "intro": "Adresinize göre kargo seçenekleri, ücretler ve teslim süreleri ödeme sırasında gösterilir.",
+      "sections": [
+        {
+          "heading": "Kargo ücreti",
+          "body": "Ücret kargo firmasına, hizmete ve varış yerine göre değişir ve ödemeden önce hesaplanır. Ücretsiz kargo kuponları ödeme sırasında uygulanır."
+        },
+        {
+          "heading": "Teslim süresi",
+          "body": "Her seçenek için tahmini teslim süresi gösterilir. Siparişler genellikle 1–2 iş günü içinde kargoya verilir."
+        },
+        {
+          "heading": "Takip",
+          "body": "Her paketi sipariş detay sayfasından takip edebilirsiniz."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Gizlilik politikası",
+      "intro": "Bu politika hangi kişisel verileri neden topladığımızı ve hangi seçeneklere sahip olduğunuzu açıklar.",
+      "sections": [
+        {
+          "heading": "Topladığımız veriler",
+          "body": "Hesap bilgileri, adresler, siparişler, ödemeler (ödeme sağlayıcılarımız işler; tam kart numaralarını asla saklamayız), mesajlar ve mağazayı nasıl kullandığınız."
+        },
+        {
+          "heading": "Neden kullanıyoruz",
+          "body": "Siparişleri ve ödemeleri işlemek, dolandırıcılığı önlemek, destek sağlamak ve izninizle teklifleri kişiselleştirip kullanımı ölçmek için."
+        },
+        {
+          "heading": "Seçenekleriniz",
+          "body": "Hesabınızdaki Gizlilik ve veriler bölümünden verilerinizin satılmasını veya paylaşılmasını reddedebilir, pazarlamayı kapatabilir, verilerinizin bir kopyasını indirebilir veya hesabınızı silebilirsiniz."
+        },
+        {
+          "heading": "Çerezler",
+          "body": "Zorunlu çerezler oturumunuzu açık tutar ve sepetinizi hatırlar. Analiz ve reklam çerezleri yalnızca kabul ederseniz kullanılır."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Kullanım koşulları",
+      "intro": "Mağazayı kullanarak bu koşulları kabul etmiş olursunuz.",
+      "sections": [
+        {
+          "heading": "Siparişler",
+          "body": "Ödeme onaylandığında sipariş kesinleşir. Fiyat hatası olan veya dolandırıcılık kontrolünü geçemeyen siparişleri iptal edip ödemeyi iade edebiliriz."
+        },
+        {
+          "heading": "Fiyatlar",
+          "body": "Fiyatlar ilanın para biriminde gösterilir. Kargo ve vergiler ödeme sırasında eklenir."
+        },
+        {
+          "heading": "Hesaplar",
+          "body": "Giriş bilgilerinizi güvende tutun; hesabınızdaki işlemlerden siz sorumlusunuz."
+        },
+        {
+          "heading": "Satıcılar",
+          "body": "Ürünler bağımsız satıcılar tarafından satılır. Ödeme, destek ve iadeleri onlar adına biz yürütürüz."
+        }
+      ]
+    }
+  },
+  "question": {
+    "title": "Sorular ve yanıtlar",
+    "ask_label": "Soru sor",
+    "ask_placeholder": "Bu ürün hakkında ne öğrenmek istersiniz?",
+    "ask_hint": "En az {min} karakter",
+    "ask": "Sor",
+    "login_to_ask": "Sormak için giriş yapın",
+    "asked": "Sorunuz yayınlandı",
+    "empty": "Henüz soru yok. İlk soruyu siz sorun.",
+    "asked_by": "{name}, {date} tarihinde sordu",
+    "role": {
+      "SELLER": "Satıcı",
+      "STAFF": "Personel"
+    },
+    "verified_buyer": "Doğrulanmış alıcı",
+    "your_answer": "Bir yanıt yazın",
+    "answer": "Yanıtla",
+    "answered": "Yanıtınız yayınlandı"
+  },
+  "claim": {
+    "title": "Bu siparişle ilgili sorunlar",
+    "open": "Sorun bildir",
+    "open_title": "Bu siparişle ilgili sorun bildir",
+    "open_description": "Destek ekibimiz inceler ve genellikle 2 iş günü içinde burada yanıtlar.",
+    "cancel": "İptal",
+    "submit": "Gönder",
+    "type_label": "Ne oldu?",
+    "type": {
+      "NOT_RECEIVED": "Siparişi almadım",
+      "DAMAGED": "Ürün hasarlı geldi",
+      "WRONG_ITEM": "Yanlış ürün",
+      "NOT_AS_DESCRIBED": "Açıklamadaki gibi değil",
+      "OTHER": "Başka bir şey"
+    },
+    "description": "Ayrıntılar",
+    "description_hint": "Sorunu en az {min} karakterle açıklayın",
+    "none": "Bu sipariş için bildirilmiş sorun yok.",
+    "status": {
+      "OPEN": "İnceleniyor",
+      "RESOLVED": "Çözüldü",
+      "REJECTED": "Reddedildi"
+    },
+    "response": "Yanıtımız",
+    "submitted": "Teşekkürler, bildiriminizi aldık"
   }
 }

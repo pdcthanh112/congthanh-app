@@ -78,7 +78,12 @@
     "cancel": "Cancel",
     "confirm": "Confirm",
     "pause_slideshow": "Pause slideshow",
-    "play_slideshow": "Play slideshow"
+    "play_slideshow": "Play slideshow",
+    "subtotal": "Subtotal",
+    "remove": "Remove",
+    "upload_too_many": "You can attach up to {max} files",
+    "upload_type_not_allowed": "{name}: this file type is not allowed",
+    "upload_too_large": "{name} is larger than {max} MB"
   },
   "manage": {
     "profile": "Profile",
@@ -99,7 +104,8 @@
     "return": "Returns",
     "review": "My reviews",
     "subscription": "Subscriptions",
-    "messages": "Messages"
+    "messages": "Messages",
+    "privacy": "Privacy & data"
   },
   "header": {
     "your_shopping": "Your shopping",
@@ -232,8 +238,24 @@
       "RELEVANCE": "Relevance",
       "NEWEST": "Newest",
       "PRICE_ASC": "Price: low to high",
-      "PRICE_DESC": "Price: high to low"
-    }
+      "PRICE_DESC": "Price: high to low",
+      "DISCOUNT": "Biggest discount"
+    },
+    "share": "Share",
+    "link_copied": "Link copied",
+    "add_to_compare": "Compare",
+    "remove_from_compare": "Remove from comparison",
+    "view_compare": "View comparison ({count})",
+    "compare_full": "You can compare up to {max} products",
+    "compare_title": "Compare products",
+    "compare_empty": "No products to compare yet",
+    "browse_products": "Browse products",
+    "clear_compare": "Clear all",
+    "availability": "Availability",
+    "stock_alert": "Notify me when available",
+    "stock_alert_cancel": "Stop notifying me",
+    "stock_alert_on": "We'll let you know when it's back in stock",
+    "stock_alert_off": "Back-in-stock alert removed"
   },
   "cart": {
     "your_cart": "Your cart",
@@ -258,7 +280,10 @@
     "view_detail_of": "View details for {name}",
     "login_to_view": "Sign in now",
     "quantity_of": "Quantity of {name}",
-    "add_item_successfully": "Added to cart"
+    "add_item_successfully": "Added to cart",
+    "shipping_at_checkout": "Calculated at checkout",
+    "guest_notice": "Your cart is saved on this device. Sign in to check out; the items will be moved to your account.",
+    "login_to_checkout": "Sign in to check out"
   },
   "wishlist": {
     "add_item_to_wishlist_successfully": "Add item successfully",
@@ -347,7 +372,24 @@
     "payment_failed": "Payment failed",
     "payment_pending": "Your payment is not complete yet.",
     "continue_payment": "Continue payment",
-    "processing": "Processing your order..."
+    "processing": "Processing your order...",
+    "shipping_method": "Shipping method",
+    "no_shipping_options": "No shipping option is available for this address",
+    "delivery_days": "Delivered in {count, plural, one {# day} other {# days}}",
+    "delivery_days_range": "Delivered in {min}–{max} days",
+    "free_shipping": "Free",
+    "use_wallet": "Use your balance",
+    "store_credit_label": "Store credit / gift card (available {available})",
+    "loyalty_points_label": "Reward points to redeem (available {available})",
+    "calculated_after_address": "Calculated after you choose an address",
+    "voucher_applied_code": "Voucher {code} applied",
+    "amount_due": "Amount to pay after balance",
+    "pay_with_stripe": "Card, Apple Pay, Google Pay or pay later",
+    "stripe_not_ready": "The payment form is still loading, please try again",
+    "payment_method_unsupported": "This payment method is not supported",
+    "pending_review": "Your order is being reviewed. We will notify you once it is confirmed.",
+    "price_changed": "Prices have changed. Please review the new total and place the order again.",
+    "session_expired": "Your checkout session expired and has been refreshed. Please review and try again."
   },
   "search": {
     "placeholder": "Search products...",
@@ -483,7 +525,19 @@
         "RETURNED": "Returned to sender",
         "CANCELLED": "Cancelled"
       }
-    }
+    },
+    "buy_again": "Buy again",
+    "buy_again_failed": "None of these products can be added to the cart right now",
+    "buy_again_partial": "{count, plural, one {# product} other {# products}} could not be added (unavailable or out of stock)",
+    "view_invoice": "Invoice",
+    "invoice": "Invoice",
+    "print_invoice": "Print / save as PDF",
+    "back_to_order": "Back to order",
+    "bill_to": "Bill to",
+    "item": "Item",
+    "quantity": "Qty",
+    "unit_price": "Unit price",
+    "line_total": "Amount"
   },
   "supplier": {
     "products": "Products",
@@ -551,7 +605,8 @@
     "pending_empty": "You have no products waiting for a review.",
     "mine_empty": "You haven't written any reviews yet.",
     "purchased_at": "Purchased on {date}",
-    "hidden": "This review is hidden from other shoppers. Reason: {reason}"
+    "hidden": "This review is hidden from other shoppers. Reason: {reason}",
+    "media_label": "Photos or videos"
   },
   "message": {
     "title": "Messages",
@@ -645,7 +700,29 @@
       "HOLD": "Held for an order",
       "DEBIT": "Used",
       "RELEASE": "Released"
-    }
+    },
+    "points_history": "Points history",
+    "no_points_history": "No points activity yet.",
+    "activity": {
+      "EARNED": "Earned",
+      "REDEEMED": "Used"
+    },
+    "order_ref": "order {id}",
+    "load_more": "Load more",
+    "gift_card_code": "Gift card code",
+    "redeem": "Redeem",
+    "gift_card_redeemed": "{amount} added to your store credit",
+    "saved_cards": "Saved cards",
+    "add_card": "Add card",
+    "no_cards": "You have no saved cards.",
+    "card": "Card",
+    "card_expires": "expires {month}/{year}",
+    "default_card": "Default",
+    "make_default": "Make default",
+    "remove_card": "Remove",
+    "card_saved": "Card saved",
+    "card_save_failed": "Could not save the card",
+    "save_card": "Save card"
   },
   "subscription": {
     "title": "Subscriptions",
@@ -673,7 +750,17 @@
       "pause": "Your subscription is paused.",
       "resume": "Your subscription has resumed.",
       "cancel": "Your subscription has been cancelled."
-    }
+    },
+    "subscribe": "Subscribe & repeat",
+    "subscribe_title": "Repeat delivery",
+    "subscribe_description": "We deliver this product on a schedule and charge your saved card each time.",
+    "cancel": "Cancel",
+    "created": "Subscription created",
+    "interval": "Delivery every",
+    "first_delivery": "First delivery",
+    "need_card": "Repeat delivery is charged to a saved card.",
+    "add_card_link": "Add a card",
+    "payment_card": "Card to charge"
   },
   "footer": {
     "about": "CongThanhApp is Cong Thanh's personal project, including an e-commerce site, an official website, an employee management page and an admin site. See details on <github>GitHub</github>.",
@@ -682,6 +769,285 @@
     "frontend": "Frontend & Cloud",
     "contact": "Contact",
     "copyright": "© {year} CongThanhApp. All rights reserved.",
-    "made_by": "Designed and built by pdcthanh"
+    "made_by": "Designed and built by pdcthanh",
+    "policies": "Policies and information"
+  },
+  "deal": {
+    "title": "Deals",
+    "all": "All deals",
+    "codes": "Voucher codes",
+    "no_codes": "No voucher is running right now",
+    "discounted_products": "Biggest discounts",
+    "percent_off": "{value}% off",
+    "copy_code": "Copy code",
+    "code_copied": "Code {code} copied. Paste it at checkout.",
+    "min_order": "Orders from {amount}",
+    "max_discount": "Up to {amount} off",
+    "ends_at": "Ends {date}",
+    "type": {
+      "FLASH_SALE": "Flash sale",
+      "SALE": "Sale",
+      "DISCOUNT": "Discount",
+      "VOUCHER": "Voucher",
+      "FREE_SHIPPING": "Free shipping",
+      "BUY_ONE_GET_ONE": "Buy one get one",
+      "LOYALTY_PROGRAM": "Members",
+      "BUNDLE_DEAL": "Bundle",
+      "FIRST_PURCHASE_DISCOUNT": "First order",
+      "REFERRAL_DISCOUNT": "Referral",
+      "SEASONAL_PROMOTION": "Seasonal",
+      "CASHBACK": "Cashback"
+    },
+    "flash_sales": "Flash sales",
+    "flash_opens": "Opens {date}",
+    "flash_live": "Live now",
+    "flash_remaining": "{remaining} of {initial} left",
+    "flash_limit": "max {limit} per customer"
+  },
+  "privacy": {
+    "title": "Privacy & data",
+    "consents_title": "How we use your data",
+    "saved": "Your choice has been saved",
+    "purpose": {
+      "SALE_SHARING": {
+        "title": "Sell or share my personal information",
+        "description": "Turn off to opt out of the sale or sharing of your personal information with partners."
+      },
+      "TARGETED_ADS": {
+        "title": "Personalized advertising",
+        "description": "Ads based on what you browse and buy, on this site and elsewhere."
+      },
+      "MARKETING_EMAIL": {
+        "title": "Marketing emails",
+        "description": "Offers, new arrivals and newsletters by email. Order emails are always sent."
+      },
+      "MARKETING_SMS": {
+        "title": "Marketing text messages",
+        "description": "Offers by SMS. Message and data rates may apply."
+      },
+      "ANALYTICS": {
+        "title": "Analytics",
+        "description": "Usage statistics that help us improve the store."
+      }
+    },
+    "requests_title": "Your data requests",
+    "request": {
+      "ACCESS": {
+        "action": "Download my data",
+        "confirm": "Request a copy of the personal data we hold about you?",
+        "name": "Copy of my data"
+      },
+      "DELETE": {
+        "action": "Delete my account",
+        "confirm": "Delete your account and personal data? Order records we must keep by law are retained. This cannot be undone.",
+        "name": "Account deletion"
+      },
+      "OPT_OUT": {
+        "action": "Opt out",
+        "confirm": "Opt out of the sale and sharing of your data?",
+        "name": "Opt-out"
+      }
+    },
+    "request_opened": "Request received. We will email you when it is done.",
+    "status": {
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "PARTIALLY_COMPLETED": "Partially completed",
+      "REJECTED": "Rejected"
+    },
+    "due_at": "Due by {date}",
+    "completed_at": "Completed on {date}"
+  },
+  "cookie": {
+    "title": "Cookie settings",
+    "message": "We use essential cookies to run the store. With your consent we also use analytics and advertising cookies.",
+    "learn_more": "Privacy policy",
+    "accept": "Accept all",
+    "reject": "Essential only"
+  },
+  "info": {
+    "nav_label": "Information",
+    "updated_at": "Last updated: {date}",
+    "last_updated": "December 2026",
+    "about": {
+      "title": "About us",
+      "intro": "CongThanh Ecommerce is a marketplace that brings shoppers and independent sellers together.",
+      "sections": [
+        {
+          "heading": "What we do",
+          "body": "We help sellers reach customers and give shoppers a simple, safe way to buy: clear prices, tracked delivery and easy returns."
+        },
+        {
+          "heading": "How we work",
+          "body": "Every order is checked for fraud, paid through certified payment providers and shipped by trusted carriers. Our support team is available through in-app messages."
+        }
+      ]
+    },
+    "faq": {
+      "title": "FAQ",
+      "intro": "Answers to the questions customers ask most often.",
+      "sections": [
+        {
+          "heading": "How do I track my order?",
+          "body": "Open My orders and select the order. The delivery timeline is updated as the carrier scans your parcel."
+        },
+        {
+          "heading": "Which payment methods do you accept?",
+          "body": "Cards, Apple Pay, Google Pay, PayPal and pay-later options (Klarna, Affirm, Afterpay) where available. You can also use store credit, gift cards and reward points."
+        },
+        {
+          "heading": "Can I change or cancel my order?",
+          "body": "You can cancel an order from its detail page until it has been handed to the carrier."
+        },
+        {
+          "heading": "How do I return an item?",
+          "body": "Open the delivered order and choose Return. See the return policy for time limits and conditions."
+        },
+        {
+          "heading": "Do I need an account to shop?",
+          "body": "You can add items to your cart without an account. Sign in to check out; your cart is kept."
+        }
+      ]
+    },
+    "contact": {
+      "title": "Contact us",
+      "intro": "The fastest way to reach us is a message from your account; we usually reply within one business day.",
+      "chat_with_support": "Message customer support",
+      "sections": [
+        {
+          "heading": "Questions about an order",
+          "body": "Open the order and choose Contact support so we can see the order details right away."
+        }
+      ]
+    },
+    "returns": {
+      "title": "Return policy",
+      "intro": "If you are not happy with an item, you can return it under the conditions below.",
+      "sections": [
+        {
+          "heading": "Time limit",
+          "body": "Request a return within 30 days of delivery. Some categories, such as personal care or made-to-order items, cannot be returned unless faulty."
+        },
+        {
+          "heading": "Condition",
+          "body": "Items must be unused and in their original packaging, with all accessories."
+        },
+        {
+          "heading": "Refunds",
+          "body": "Once we receive and check the item, we refund the original payment method or your store credit, as you chose when requesting the return."
+        },
+        {
+          "heading": "Faulty or wrong items",
+          "body": "If the item is damaged, faulty or not what you ordered, return shipping is free."
+        }
+      ]
+    },
+    "shipping": {
+      "title": "Shipping policy",
+      "intro": "Shipping options, prices and delivery times are shown at checkout for your address.",
+      "sections": [
+        {
+          "heading": "Shipping fees",
+          "body": "The fee depends on the carrier, service and destination and is calculated before you pay. Free-shipping vouchers are applied at checkout."
+        },
+        {
+          "heading": "Delivery time",
+          "body": "Estimated delivery times are shown for each option. Orders are usually handed to the carrier within 1–2 business days."
+        },
+        {
+          "heading": "Tracking",
+          "body": "You can follow every parcel from the order detail page."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "intro": "This policy explains what personal data we collect, why, and the choices you have.",
+      "sections": [
+        {
+          "heading": "Data we collect",
+          "body": "Account details, addresses, orders, payments (handled by our payment providers; we never store full card numbers), messages and how you use the store."
+        },
+        {
+          "heading": "Why we use it",
+          "body": "To process orders and payments, prevent fraud, provide support and, with your consent, personalize offers and measure usage."
+        },
+        {
+          "heading": "Your choices",
+          "body": "Under Privacy & data in your account you can opt out of the sale or sharing of your data, turn marketing off, download a copy of your data or delete your account."
+        },
+        {
+          "heading": "Cookies",
+          "body": "Essential cookies keep you signed in and remember your cart. Analytics and advertising cookies are used only if you accept them."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of service",
+      "intro": "By using the store you agree to these terms.",
+      "sections": [
+        {
+          "heading": "Orders",
+          "body": "An order is confirmed once payment is authorized. We may cancel orders with pricing errors or that fail our fraud checks, and refund any payment."
+        },
+        {
+          "heading": "Prices",
+          "body": "Prices are shown in the currency of the listing. Shipping and tax are added at checkout."
+        },
+        {
+          "heading": "Accounts",
+          "body": "Keep your sign-in details safe; you are responsible for activity on your account."
+        },
+        {
+          "heading": "Sellers",
+          "body": "Products are sold by independent sellers. We handle payment, support and returns on their behalf."
+        }
+      ]
+    }
+  },
+  "question": {
+    "title": "Questions & answers",
+    "ask_label": "Ask a question",
+    "ask_placeholder": "What would you like to know about this product?",
+    "ask_hint": "At least {min} characters",
+    "ask": "Ask",
+    "login_to_ask": "Log in to ask",
+    "asked": "Your question was posted",
+    "empty": "No questions yet. Be the first to ask.",
+    "asked_by": "Asked by {name} on {date}",
+    "role": {
+      "SELLER": "Seller",
+      "STAFF": "Staff"
+    },
+    "verified_buyer": "Verified buyer",
+    "your_answer": "Write an answer",
+    "answer": "Answer",
+    "answered": "Your answer was posted"
+  },
+  "claim": {
+    "title": "Problems with this order",
+    "open": "Report a problem",
+    "open_title": "Report a problem with this order",
+    "open_description": "Our support team reviews it and replies here, usually within 2 business days.",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "type_label": "What happened?",
+    "type": {
+      "NOT_RECEIVED": "I did not receive it",
+      "DAMAGED": "Item arrived damaged",
+      "WRONG_ITEM": "Wrong item",
+      "NOT_AS_DESCRIBED": "Not as described",
+      "OTHER": "Something else"
+    },
+    "description": "Details",
+    "description_hint": "Describe the problem in at least {min} characters",
+    "none": "No problems reported for this order.",
+    "status": {
+      "OPEN": "Under review",
+      "RESOLVED": "Resolved",
+      "REJECTED": "Declined"
+    },
+    "response": "Our reply",
+    "submitted": "Thanks, we received your report"
   }
 }

@@ -48,6 +48,7 @@ func (h *Handler) Mount(r chi.Router) {
 			})
 		})
 
+		r.Method(http.MethodGet, "/flash-sales", H(h.listFlashSales))
 		r.Route("/flash-sales/{saleId}/products/{productId}", func(r chi.Router) {
 			r.Use(auth.RequireAuth(h.verifier))
 			r.With(auth.RequireRole(h.verifier, "ADMIN")).Method(http.MethodPost, "/start", H(h.startFlashSale))

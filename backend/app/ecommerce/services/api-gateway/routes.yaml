@@ -29,6 +29,8 @@ routes:
     # cộng vài lượt giành), 2000 kết nối đồng thời toàn route.
     rate_limit: {count: 10, window: 10, key: consumer}
     max_conn: 2000
+  # Danh sách flash sale cho trang deal: công khai, không qua giới hạn chặt của route giành hàng.
+  - {name: flash-sale-list, service: inventory-service, port: 5014, priority: 10, paths: [/api/ecommerce/flash-sales], exact: true}
   - {name: order,        service: order-service,        port: 5006, auth: required, paths: [/api/ecommerce/orders, /api/ecommerce/checkout]}
   # Phiên checkout mới (/checkout/sessions) đi checkout-service; POST /checkout cũ vẫn ở order-service.
   # Giới hạn theo người dùng để một client lỗi/bot không chiếm hết lượt đặt đơn lúc cao điểm; quá 1500 kết nối đồng
@@ -83,7 +85,18 @@ routes:
     rate_limit: {count: 30, window: 60, key: consumer}
   # ADR 0025: store credit, tranh chấp thẻ, đối soát (service tự kiểm role FINANCE/SUPPORT/ADMIN).
   - {name: stored-value,   service: stored-value-service,   port: 5034, auth: required, paths: [/api/ecommerce/stored-value]}
+  # Nhập mã thẻ quà tặng: giới hạn chặt theo người dùng để không dò được mã.
+  - name: gift-card-redeem
+    service: stored-value-service
+    port: 5034
+    auth: required
+    priority: 10
+    paths: [/api/ecommerce/stored-value/gift-cards/redeem]
+    exact: true
+    rate_limit: {count: 5, window: 300, key: consumer}
   - {name: disputes,       service: dispute-service,        port: 5035, auth: required, paths: [/api/ecommerce/disputes]}
+  # Khiếu nại của khách: mọi người đăng nhập; dispute-service tự kiểm chủ đơn và quyền đóng.
+  - {name: dispute-claims, service: dispute-service,        port: 5035, priority: 10, auth: required, paths: [/api/ecommerce/disputes/claims]}
   # Webhook tranh chấp của Stripe: không có token người dùng, service kiểm chữ ký Stripe-Signature.
   - {name: disputes-webhook, service: dispute-service,      port: 5035, priority: 10, paths: [/api/ecommerce/disputes/webhooks/stripe], exact: true}
   - {name: reconciliation, service: reconciliation-service, port: 5036, auth: required, paths: [/api/ecommerce/reconciliation]}

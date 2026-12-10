@@ -1,3 +1,4 @@
+import axiosInstance from '@/config/axiosConfig';
 import { gql, gqlWith } from '@/graphql/client';
 import {
   CategoryQuery,
@@ -7,13 +8,14 @@ import {
   ProductsQuery,
   RecommendedForYouQuery,
   SearchCatalogQuery,
+  SearchFacetsQuery,
   SearchProductsQuery,
   TrackProductViewMutation,
   TrendingProductsQuery,
 } from '@/graphql/documents';
 import { paged, toProduct } from '@/graphql/legacy';
-import type { ProductDetail, ProductSearchInput, Recommendation, RecommendationKind } from '@/graphql/types';
-import { PaginationParams, Product, ProductFilter, ResponseWithPagination } from '@/models/types';
+import type { FacetFilterInput, FacetGroup, ProductDetail, ProductSearchInput, Recommendation, RecommendationKind } from '@/graphql/types';
+import { FlashSaleListing, PaginationParams, Product, ProductFilter, ResponseWithPagination } from '@/models/types';
 
 const CATALOG = { anonymous: true, revalidate: 60 } as const;
 
@@ -31,14 +33,32 @@ const matchesRating = (p: Product, filter: ProductFilter) =>
 const hasPriceFilter = (filter: ProductFilter) =>
   Boolean(filter.currency) && (filter.startPrice !== undefined || filter.endPrice !== undefined);
 
+const toFacetFilters = (groups?: Record<string, string[]>): FacetFilterInput[] | null => {
+  const list = Object.entries(groups ?? {})
+    .filter(([, values]) => values.length > 0)
+    .map(([key, values]) => ({ key, values }));
+  return list.length > 0 ? list : null;
+};
+
 const needsCatalogSearch = (filter: ProductFilter) =>
-  Boolean(filter.keyword?.trim() || filter.brand?.length || filter.sort || hasPriceFilter(filter));
+  Boolean(
+    filter.keyword?.trim() ||
+      filter.brand?.length ||
+      filter.sort ||
+      filter.onSale ||
+      hasPriceFilter(filter) ||
+      toFacetFilters(filter.attributes) ||
+      toFacetFilters(filter.options)
+  );
 
 const toSearchInput = async (pagination: PaginationParams, filter: ProductFilter): Promise<ProductSearchInput> => {
   const input: ProductSearchInput = {
     text: filter.keyword?.trim() || null,
     categoryId: await resolveCategoryId(filter.category?.[0]),
     brandIds: filter.brand?.length ? filter.brand : null,
+    attributes: toFacetFilters(filter.attributes),
+    options: toFacetFilters(filter.options),
+    onSale: filter.onSale ?? null,
     sort: filter.sort ?? null,
     page: pagination.page,
     limit: pagination.limit,
@@ -80,6 +100,14 @@ export const getAllProduct = async (
   );
 };
 
+/** Facet thuộc tính và trục variant cho bộ lọc hiện tại (đếm theo kết quả đã lọc, ADR 0030). */
+export const getProductFacets = async (filter: ProductFilter): Promise<{ attributes: FacetGroup[]; options: FacetGroup[] }> => {
+  const { searchCatalog } = await gqlWith(CATALOG, SearchFacetsQuery, {
+    input: await toSearchInput({ page: 1, limit: 1 }, filter),
+  });
+  return searchCatalog;
+};
+
 export const getProductById = async (productId: string): Promise<Product> => {
   const { product } = await gqlWith(CATALOG, ProductQuery, { id: productId });
   if (!product) throw new Error('Product not found');
@@ -115,3 +143,11 @@ export const getTrendingProducts = async (limit: number, categoryId?: string | n
 
 export const getRecommendedForYou = async (limit: number): Promise<Recommendation[]> =>
   (await gql(RecommendedForYouQuery, { limit })).recommendedForYou;
+
+/** Flash sale đang mở hoặc sắp mở; công khai. */
+export const getActiveFlashSales = async (): Promise<FlashSaleListing[]> =>
+  (await axiosInstance.get<{ data: FlashSaleListing[] }>('flash-sales')).data.data ?? [];
+
+/** Sản phẩm đang giảm giá, giảm nhiều nhất trước (search-service). */
+export const getDiscountedProducts = async (limit: number): Promise<Product[]> =>
+  (await getAllProduct({ page: 1, limit }, { sort: 'DISCOUNT', onSale: true })).data.responseList;

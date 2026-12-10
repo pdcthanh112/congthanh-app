@@ -39,7 +39,7 @@ func num(r *http.Request, k string) (float64, error) {
 	return f, nil
 }
 
-// search: GET /products?q=&categoryId=&brand=1,2&attr.<code>=v1,v2&opt.<trục>=v&currency=&minPrice=&maxPrice=&sort=&page=&size=
+// search: GET /products?q=&categoryId=&brand=1,2&attr.<code>=v1,v2&opt.<trục>=v&currency=&minPrice=&maxPrice=&onSale=true&sort=&page=&size=
 // Nhiều giá trị của một bộ lọc cách nhau bằng dấu phẩy hoặc lặp tham số (OR); các bộ lọc khác nhau là AND.
 func (h *Handler) search(w http.ResponseWriter, r *http.Request) error {
 	q := r.URL.Query()
@@ -56,7 +56,7 @@ func (h *Handler) search(w http.ResponseWriter, r *http.Request) error {
 	query := domain.Query{
 		Text: q.Get("q"), CategoryID: q.Get("categoryId"), MinPrice: minP, MaxPrice: maxP, Currency: q.Get("currency"),
 		BrandIDs: values(q["brand"]), Attributes: map[string][]string{}, Options: map[string][]string{},
-		Sort: domain.Sort(q.Get("sort")), Page: page, Size: size,
+		OnSale: q.Get("onSale") == "true", Sort: domain.Sort(q.Get("sort")), Page: page, Size: size,
 	}
 	for k, vs := range q {
 		switch {

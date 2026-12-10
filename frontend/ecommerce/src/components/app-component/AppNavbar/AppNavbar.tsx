@@ -1,21 +1,21 @@
 'use client';
-import React, { useState } from 'react';
-import { useTranslations } from 'next-intl';
-import { Menu } from 'lucide-react';
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui';
 import AppSidebar from '@/components/app-component/AppSidebar';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui';
 import { Link } from '@/i18n/routing';
 import { PATH } from '@/utils/constants/path';
+import { Menu } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 
 const AppNavbar = () => {
   const t = useTranslations();
   const [open, setOpen] = useState(false);
 
   const navbarItems = [
-    { name: t('navbar.today_deals'), path: '/home' },
-    { name: t('navbar.flash_sale'), path: '/home' },
+    { name: t('navbar.today_deals'), path: PATH.DEALS },
+    { name: t('navbar.flash_sale'), path: `${PATH.DEALS}?type=FLASH_SALE` },
     { name: t('navbar.gift_card'), path: PATH.MANAGE_PATH_URL.WALLET },
-    { name: t('navbar.sale'), path: '/home' },
+    { name: t('navbar.sale'), path: `${PATH.DEALS}?type=SALE` },
   ];
 
   return (
@@ -30,7 +30,7 @@ const AppNavbar = () => {
             {t('common.all')}
           </button>
         </DialogTrigger>
-        {/* Drawer trượt từ trái: dùng Dialog của Radix để có focus trap, Esc để đóng. */}
+
         <DialogContent className="left-0 top-0 translate-x-0 translate-y-0 h-full max-w-none w-auto p-0 rounded-none border-0 sm:max-w-none data-[state=open]:slide-in-from-left">
           <DialogTitle className="sr-only">{t('common.menu')}</DialogTitle>
           <AppSidebar onNavigate={() => setOpen(false)} />

@@ -60,6 +60,20 @@ routes:
       bearer_only: true
       use_jwks: true
       set_userinfo_header: false
+- id: flash-sale-list
+  uris:
+  - /api/ecommerce/flash-sales
+  upstream_id: flash-sale-list
+  plugins:
+    limit-count:
+      count: 300
+      time_window: 60
+      key: remote_addr
+      rejected_code: 429
+      policy: redis
+      redis_host: redis
+      allow_degradation: true
+  priority: 10
 - id: order
   uris:
   - /api/ecommerce/orders*
@@ -389,6 +403,27 @@ routes:
       bearer_only: true
       use_jwks: true
       set_userinfo_header: false
+- id: gift-card-redeem
+  uris:
+  - /api/ecommerce/stored-value/gift-cards/redeem
+  upstream_id: gift-card-redeem
+  plugins:
+    limit-count:
+      count: 5
+      time_window: 300
+      key: consumer_name
+      rejected_code: 429
+      policy: redis
+      redis_host: redis
+      allow_degradation: true
+    openid-connect:
+      discovery: http://keycloak:8080/realms/ecommerce/.well-known/openid-configuration
+      client_id: apisix-gateway
+      client_secret: $ENV://KEYCLOAK_GATEWAY_SECRET
+      bearer_only: true
+      use_jwks: true
+      set_userinfo_header: false
+  priority: 10
 - id: disputes
   uris:
   - /api/ecommerce/disputes*
@@ -409,6 +444,27 @@ routes:
       bearer_only: true
       use_jwks: true
       set_userinfo_header: false
+- id: dispute-claims
+  uris:
+  - /api/ecommerce/disputes/claims*
+  upstream_id: dispute-claims
+  plugins:
+    limit-count:
+      count: 300
+      time_window: 60
+      key: remote_addr
+      rejected_code: 429
+      policy: redis
+      redis_host: redis
+      allow_degradation: true
+    openid-connect:
+      discovery: http://keycloak:8080/realms/ecommerce/.well-known/openid-configuration
+      client_id: apisix-gateway
+      client_secret: $ENV://KEYCLOAK_GATEWAY_SECRET
+      bearer_only: true
+      use_jwks: true
+      set_userinfo_header: false
+  priority: 10
 - id: disputes-webhook
   uris:
   - /api/ecommerce/disputes/webhooks/stripe
@@ -580,6 +636,15 @@ upstreams:
     send: 30
     read: 30
 - id: flash-sale
+  type: roundrobin
+  scheme: http
+  nodes:
+    inventory-service:5014: 1
+  timeout:
+    connect: 3
+    send: 30
+    read: 30
+- id: flash-sale-list
   type: roundrobin
   scheme: http
   nodes:
@@ -768,7 +833,25 @@ upstreams:
     connect: 3
     send: 30
     read: 30
+- id: gift-card-redeem
+  type: roundrobin
+  scheme: http
+  nodes:
+    stored-value-service:5034: 1
+  timeout:
+    connect: 3
+    send: 30
+    read: 30
 - id: disputes
+  type: roundrobin
+  scheme: http
+  nodes:
+    dispute-service:5035: 1
+  timeout:
+    connect: 3
+    send: 30
+    read: 30
+- id: dispute-claims
   type: roundrobin
   scheme: http
   nodes:

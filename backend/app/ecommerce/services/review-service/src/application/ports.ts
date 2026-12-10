@@ -1,4 +1,5 @@
 import type { Purchase } from '../domain/purchase.js';
+import type { AnswerProps, Question, QuestionStatus } from '../domain/question.js';
 import type { RatingSummary } from '../domain/rating-summary.js';
 import type { Review, ReviewStatus } from '../domain/review.js';
 
@@ -34,6 +35,29 @@ export interface PurchaseRepository {
   find(customerId: string, orderId: string, productId: string): Promise<Purchase | undefined>;
   /** Sản phẩm đã mua (CONFIRMED) mà khách chưa đánh giá. */
   pendingReviews(customerId: string, limit: number): Promise<Purchase[]>;
+  /** Khách có ít nhất một đơn CONFIRMED chứa sản phẩm. */
+  hasConfirmed(customerId: string, productId: string): Promise<boolean>;
+}
+
+export interface QuestionQuery {
+  productId?: string;
+  /** undefined = chỉ PUBLISHED (khách); backoffice truyền cụ thể. */
+  status?: QuestionStatus | 'ALL';
+  limit: number;
+  offset: number;
+}
+
+export interface QuestionRepository {
+  findById(id: string): Promise<Question | undefined>;
+  search(q: QuestionQuery): Promise<{ items: Question[]; total: number }>;
+  insert(question: Question): Promise<void>;
+  /** Ghi trạng thái và số câu trả lời. */
+  update(question: Question): Promise<void>;
+  insertAnswer(answer: AnswerProps): Promise<void>;
+  findAnswer(id: string): Promise<AnswerProps | undefined>;
+  setAnswerStatus(id: string, status: QuestionStatus): Promise<void>;
+  /** Câu trả lời của các câu hỏi, cũ trước; includeHidden = false chỉ lấy PUBLISHED. */
+  answersOf(questionIds: readonly string[], includeHidden: boolean): Promise<Map<string, AnswerProps[]>>;
 }
 
 export interface SummaryRepository {
@@ -55,6 +79,7 @@ export interface TransactionScope {
   reviews: ReviewRepository;
   purchases: PurchaseRepository;
   summaries: SummaryRepository;
+  questions: QuestionRepository;
   events: ReviewEvents;
   /** Idempotent consumer: false nếu event này đã xử lý. */
   markProcessed(eventId: string, consumer: string): Promise<boolean>;
@@ -64,7 +89,7 @@ export interface UnitOfWork {
   run<T>(work: (scope: TransactionScope) => Promise<T>): Promise<T>;
 }
 
-export type ReadRepositories = Pick<TransactionScope, 'reviews' | 'purchases' | 'summaries'>;
+export type ReadRepositories = Pick<TransactionScope, 'reviews' | 'purchases' | 'summaries' | 'questions'>;
 
 export interface ProductDirectory {
   sellerOf(productId: string): Promise<string | undefined>;
