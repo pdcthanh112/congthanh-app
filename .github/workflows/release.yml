@@ -24,7 +24,7 @@ jobs:
               --certificate-oidc-issuer https://token.actions.githubusercontent.com > /dev/null
             yq -i ".image.digest = \"$digest\" | .image.tag = \"${GITHUB_REF_NAME}\"" "$d/values-prod.yaml"
           done
-      - uses: peter-evans/create-pull-request@v7
+      - uses: peter-evans/create-pull-request@v8
         with:
           branch: release/${{ github.ref_name }}
           title: "release: ${{ github.ref_name }} lên prod"
