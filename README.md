@@ -59,8 +59,6 @@ congthanhapp/
 │   ├── service-config/
 │   └── service-discovery/
 │
-├── docker-compose.yaml
-├── Dockerfile 
 └── README.md
 ```
 

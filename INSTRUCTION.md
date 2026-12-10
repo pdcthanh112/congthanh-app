@@ -66,8 +66,6 @@ Cách các service mới nối vào checkout, review/message và luồng xoá d�
 congthanh-app/
 ├── INSTRUCTION.md           tài liệu này
 ├── README.md                giới thiệu cũ (danh sách công nghệ đời đầu, đã lỗi thời so với code hiện tại)
-├── Dockerfile               Dockerfile cũ đời đầu (Spring + Node), ngkhông dùng cho platform
-├── docker-compose.yml       compose cũ đời đầu (Postgres 12, Zookeeper...), không dùng; platform dùng deploy/local
 ├── LICENSE
 ├── .github/                 CI/CD GitHub Actions cho cả monorepo (xem mục 17)
 │   ├── workflows/           ci-go, ci-java, ci-node, ci-python, contracts, security, release
@@ -457,7 +455,7 @@ inventory-service/
 │   │       └── redis/flashsale.go + lua/{claim,queue,drain,release,sweep,transition}.lua
 │   └── integration/                  test tích hợp với Postgres + Redis thật (Testcontainers)
 ├── migrations/00001_init.sql, 00002_outbox.sql, 00003_processed_events_pk.sql, embed.go   goose, nhúng vào binary
-├── .env.example, catalog-info.yaml, go.mod, Jenkinsfile (cũ)
+├── .env.example, catalog-info.yaml, go.mod
 ```
 
 Service Go khác giống hệt khung này (`cmd/server`, `internal/{config,domain,app,adapter}`, `migrations`).
@@ -557,8 +555,6 @@ Image chung: `services/python.Dockerfile --build-arg SERVICE=<svc>`. `supplier-s
 | notification           | kênh email/SMS/web push/FCM, `SKIPPED` khi thiếu cấu hình                                                                                                                                                 |                                                           |
 | recommendation         | `app/domain/ranking.py`, `embedding.py`, `adapters/ollama.py`, `migrations/002_stream_trending.sql`                                                                                                       | mua kèm, tương tự, xu hướng                               |
 | commerce-mcp (ở `ai/`) | `app/server.py` (tool MCP), `adapters/openfga.py`, `adapters/http.py`                                                                                                                                     | agentic commerce (mục 13)                                 |
-
-`Jenkinsfile` trong một số service là di sản thời Jenkins, CI hiện tại là GitHub Actions.
 
 ### 5.7 `data/`, `ai/`
 
@@ -2907,7 +2903,6 @@ backend/app/ecommerce/
 │   │   │   ├── 00004_processed_events_pk.sql
 │   │   │   └── embed.go
 │   │   ├── .env.example
-│   │   ├── Jenkinsfile
 │   │   ├── catalog-info.yaml
 │   │   └── go.mod
 │   ├── catalog-service/
@@ -3085,7 +3080,6 @@ backend/app/ecommerce/
 │   │   │       ├── application/service/
 │   │   │       │   └── CheckoutServiceTest.java
 │   │   │       └── ArchitectureTest.java
-│   │   ├── Jenkinsfile
 │   │   ├── build.gradle.kts
 │   │   ├── catalog-info.yaml
 │   │   └── lombok.config
@@ -3207,7 +3201,6 @@ backend/app/ecommerce/
 │   │   │   ├── 00003_processed_events_pk.sql
 │   │   │   └── embed.go
 │   │   ├── .env.example
-│   │   ├── Jenkinsfile
 │   │   ├── catalog-info.yaml
 │   │   └── go.mod
 │   ├── media-service/
@@ -3427,7 +3420,6 @@ backend/app/ecommerce/
 │   │   │       └── ArchitectureTest.java
 │   │   ├── .env
 │   │   ├── .gitignore
-│   │   ├── Jenkinsfile
 │   │   ├── build.gradle.kts
 │   │   ├── catalog-info.yaml
 │   │   └── lombok.config
@@ -3782,7 +3774,6 @@ backend/app/ecommerce/
 │   │   ├── .gitattributes
 │   │   ├── .gitignore
 │   │   ├── Entity Diagram.drawio
-│   │   ├── Jenkinsfile
 │   │   ├── build.gradle.kts
 │   │   ├── catalog-info.yaml
 │   │   ├── compose.yaml

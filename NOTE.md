@@ -173,8 +173,6 @@ Không có trong CI. Mỗi thư mục có cách chạy riêng, xem README của 
 | `blockchain/loyalty-points`                     | Truffle: `truffle compile && truffle migrate` (cần Ganache)                                                                                                                                                             |
 | `blockchain/cryptocurrency-payment`             | Chỉ có `contracts/`, biên dịch bằng Truffle/Hardhat                                                                                                                                                                     |
 
-`Dockerfile` và `docker-compose.yml` ở gốc repo là đồ cũ, không dùng.
-
 ---
 
 ## 5. RAM: chạy được gì cùng lúc

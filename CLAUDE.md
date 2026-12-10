@@ -3,8 +3,8 @@
 Monorepo nhiều mảng. Trọng tâm là platform thương mại điện tử `backend/app/ecommerce` (khoảng 35 service Go, Java,
 NestJS, Python) và storefront `frontend/ecommerce` (Next.js). Các thư mục khác (`ai/`, `machine-learning/`,
 `data-analysis/`, `blockchain/`, `mobile/`, `desktop/`, `frontend/management`, `frontend/microfrontend`) là dự án
-thử nghiệm độc lập, không có trong CI; khi làm ở đó thì theo README của thư mục đó. `Dockerfile` và
-`docker-compose.yml` ở gốc là đồ cũ, không dùng. Tài liệu đầy đủ: `INSTRUCTION.md` (rất dài, tra theo mục lục,
+thử nghiệm độc lập, không có trong CI; khi làm ở đó thì theo README của thư mục đó.
+Tài liệu đầy đủ: `INSTRUCTION.md` (rất dài, tra theo mục lục,
 đừng đọc hết). Trả lời người dùng bằng tiếng Việt.
 
 ## Rule code style
