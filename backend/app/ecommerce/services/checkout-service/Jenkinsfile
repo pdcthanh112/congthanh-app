@@ -11,7 +11,7 @@ pipeline {
         stage('Docker Build') {
             steps {
                 dir('backend/app/ecommerce') {
-                    sh 'docker build -f services/checkout-service/Dockerfile -t congthanhapp/checkout-service .'
+                    sh 'docker build -f services/java.Dockerfile --build-arg SERVICE=checkout-service -t congthanhapp/checkout-service .'
                 }
             }
         }

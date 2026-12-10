@@ -11,7 +11,7 @@ pipeline {
         stage('Docker Build') {
             steps {
                 dir('backend/app/ecommerce') {
-                    sh 'docker build -f services/inventory-service/Dockerfile -t congthanhapp/inventory-service:${BUILD_NUMBER} .'
+                    sh 'docker build -f services/go.Dockerfile --build-arg SERVICE=inventory-service -t congthanhapp/inventory-service:${BUILD_NUMBER} .'
                 }
             }
         }

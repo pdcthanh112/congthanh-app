@@ -25,6 +25,15 @@ x-python-build: &python-build
 x-node-build: &node-build
   context: ../..
   dockerfile: services/node.Dockerfile
+x-go-build: &go-build
+  context: ../..
+  dockerfile: services/go.Dockerfile
+x-java-build: &java-build
+  context: ../..
+  dockerfile: services/java.Dockerfile
+x-rust-build: &rust-build
+  context: ../..
+  dockerfile: services/rust.Dockerfile
 
 services:
   postgres:
@@ -211,7 +220,7 @@ services:
     depends_on: { postgres: { condition: service_healthy } }
 
   inventory-service:
-    build: { context: ../.., dockerfile: services/inventory-service/Dockerfile }
+    build: { <<: *go-build, args: { SERVICE: inventory-service } }
     ports: ["5014:5014", "9092:9092"]
     environment:
       <<: *go-env
@@ -219,7 +228,7 @@ services:
     depends_on: { postgres: { condition: service_healthy }, kafka: { condition: service_healthy }, redis: { condition: service_healthy } }
 
   cart-service:
-    build: { context: ../.., dockerfile: services/cart-service/Dockerfile }
+    build: { <<: *go-build, args: { SERVICE: cart-service } }
     ports: ["5002:5002", "19091:19091"]
     environment:
       <<: *go-env
@@ -229,28 +238,28 @@ services:
 
   tax-service:
     profiles: [apps-go]
-    build: { context: ../.., dockerfile: services/tax-service/Dockerfile }
+    build: { <<: *go-build, args: { SERVICE: tax-service } }
     ports: ["5022:5022", "9096:9096"]
     environment: { <<: *go-env, DB_SCHEMA: tax }
     depends_on: { postgres: { condition: service_healthy } }
 
   shipping-service:
     profiles: [apps-go]
-    build: { context: ../.., dockerfile: services/shipping-service/Dockerfile }
+    build: { <<: *go-build, args: { SERVICE: shipping-service } }
     ports: ["5016:5016", "9097:9097"]
     environment: { <<: *go-env, DB_SCHEMA: shipping, NODE_ID: "57" }
     depends_on: { postgres: { condition: service_healthy }, kafka: { condition: service_healthy } }
 
   webhook-service:
     profiles: [apps-go]
-    build: { context: ../.., dockerfile: services/webhook-service/Dockerfile }
+    build: { <<: *go-build, args: { SERVICE: webhook-service } }
     ports: ["5023:5023"]
     environment: { <<: *go-env, DB_SCHEMA: webhook, WEBHOOK_ALLOW_INSECURE: "true", NODE_ID: "58" }
     depends_on: { postgres: { condition: service_healthy }, kafka: { condition: service_healthy } }
 
   privacy-service:
     profiles: [apps-go]
-    build: { context: ../.., dockerfile: services/privacy-service/Dockerfile }
+    build: { <<: *go-build, args: { SERVICE: privacy-service } }
     ports: ["5033:5033"]
     environment:
       <<: *go-env
@@ -262,14 +271,14 @@ services:
 
   pricing-service:
     profiles: [apps-go]
-    build: { context: ../.., dockerfile: services/pricing-service/Dockerfile }
+    build: { <<: *go-build, args: { SERVICE: pricing-service } }
     ports: ["5025:5025", "9099:9099"]
     environment: { <<: *go-env, DB_SCHEMA: pricing, REDIS_URL: "redis://redis:6379/7", NODE_ID: "56" }
     depends_on: { postgres: { condition: service_healthy }, kafka: { condition: service_healthy }, redis: { condition: service_healthy } }
 
   search-service:
     profiles: [apps-go]
-    build: { context: ../.., dockerfile: services/search-service/Dockerfile }
+    build: { <<: *go-build, args: { SERVICE: search-service } }
     ports: ["5013:5013", "9098:9098"]
     environment: { <<: *go-env, ELASTICSEARCH_URL: "http://elasticsearch:9200" }
     depends_on: { elasticsearch: { condition: service_healthy }, kafka: { condition: service_healthy } }
@@ -286,7 +295,7 @@ services:
 
   media-service:
     profiles: [apps-go]
-    build: { context: ../.., dockerfile: services/media-service/Dockerfile }
+    build: { <<: *go-build, args: { SERVICE: media-service } }
     ports: ["5007:5007"]
     environment:
       <<: *go-env
@@ -304,7 +313,7 @@ services:
 
   image-service:
     profiles: [apps-go]
-    build: { context: ../.., dockerfile: services/image-service/Dockerfile }
+    build: { <<: *rust-build, args: { SERVICE: image-service } }
     ports: ["5040:5040"]
     environment:
       LOG_FORMAT: text
@@ -342,7 +351,7 @@ services:
 
   product-service:
     profiles: [apps-java]
-    build: { context: ../.., dockerfile: services/product-service/Dockerfile }
+    build: { <<: *java-build, args: { SERVICE: product-service } }
     ports: ["5008:5008", "29090:29090"]
     environment:
       <<: &java-env
@@ -364,7 +373,7 @@ services:
 
   order-service:
     profiles: [apps-java]
-    build: { context: ../.., dockerfile: services/order-service/Dockerfile }
+    build: { <<: *java-build, args: { SERVICE: order-service } }
     ports: ["5006:5006", "19090:19090"]
     environment:
       <<: *java-env
@@ -376,7 +385,7 @@ services:
 
   payment-service:
     profiles: [apps-java]
-    build: { context: ../.., dockerfile: services/payment-service/Dockerfile }
+    build: { <<: *java-build, args: { SERVICE: payment-service } }
     ports: ["5018:5018"]
     environment:
       <<: *java-env
@@ -386,7 +395,7 @@ services:
     depends_on: { postgres: { condition: service_healthy } }
   promotion-service:
     profiles: [apps-java]
-    build: { context: ../.., dockerfile: services/promotion-service/Dockerfile }
+    build: { <<: *java-build, args: { SERVICE: promotion-service } }
     ports: ["5009:5009", "9095:9095"]
     environment:
       <<: *java-env
@@ -395,7 +404,7 @@ services:
 
   ledger-service:
     profiles: [apps-java]
-    build: { context: ../.., dockerfile: services/ledger-service/Dockerfile }
+    build: { <<: *java-build, args: { SERVICE: ledger-service } }
     ports: ["5031:5031"]
     environment:
       <<: *java-env
@@ -405,7 +414,7 @@ services:
 
   returns-service:
     profiles: [apps-java]
-    build: { context: ../.., dockerfile: services/returns-service/Dockerfile }
+    build: { <<: *java-build, args: { SERVICE: returns-service } }
     ports: ["5032:5032"]
     environment:
       <<: *java-env
@@ -417,7 +426,7 @@ services:
 
   stored-value-service:
     profiles: [apps-java]
-    build: { context: ../.., dockerfile: services/stored-value-service/Dockerfile }
+    build: { <<: *java-build, args: { SERVICE: stored-value-service } }
     ports: ["5034:5034"]
     environment:
       <<: *java-env
@@ -427,7 +436,7 @@ services:
 
   dispute-service:
     profiles: [apps-java]
-    build: { context: ../.., dockerfile: services/dispute-service/Dockerfile }
+    build: { <<: *java-build, args: { SERVICE: dispute-service } }
     ports: ["5035:5035"]
     environment:
       <<: *java-env
@@ -440,7 +449,7 @@ services:
 
   loyalty-service:
     profiles: [apps-java]
-    build: { context: ../.., dockerfile: services/loyalty-service/Dockerfile }
+    build: { <<: *java-build, args: { SERVICE: loyalty-service } }
     ports: ["5037:5037"]
     environment:
       <<: *java-env
@@ -453,7 +462,7 @@ services:
 
   subscription-service:
     profiles: [apps-java]
-    build: { context: ../.., dockerfile: services/subscription-service/Dockerfile }
+    build: { <<: *java-build, args: { SERVICE: subscription-service } }
     ports: ["5038:5038"]
     environment:
       <<: *java-env
@@ -508,7 +517,7 @@ services:
 
   checkout-service:
     profiles: [apps-java]
-    build: { context: ../.., dockerfile: services/checkout-service/Dockerfile }
+    build: { <<: *java-build, args: { SERVICE: checkout-service } }
     ports: ["5027:5027", "19095:19095"]
     environment:
       <<: *java-env

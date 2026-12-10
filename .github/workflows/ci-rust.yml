@@ -1,10 +1,10 @@
 name: ci-rust
 on:
   pull_request:
-    paths: ["backend/app/ecommerce/services/image-service/**", ".github/workflows/ci-rust.yml"]
+    paths: ["backend/app/ecommerce/services/image-service/**", "backend/app/ecommerce/services/rust.Dockerfile", ".github/workflows/ci-rust.yml"]
   push:
     branches: [main]
-    paths: ["backend/app/ecommerce/services/image-service/**"]
+    paths: ["backend/app/ecommerce/services/image-service/**", "backend/app/ecommerce/services/rust.Dockerfile"]
 permissions: {contents: read}
 concurrency: {group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true}
 defaults:
@@ -54,7 +54,8 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: backend/app/ecommerce
-          file: backend/app/ecommerce/services/image-service/Dockerfile
+          file: backend/app/ecommerce/services/rust.Dockerfile
+          build-args: SERVICE=image-service
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ env.REPO }}:${{ steps.sha.outputs.short }}

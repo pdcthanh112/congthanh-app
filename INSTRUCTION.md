@@ -305,7 +305,7 @@ Lý do:
   service dùng chung; `deploy/` là cách chạy service của chính mình. Hai thứ có vòng đời và người sở hữu khác nhau.
 - **`data/` tách khỏi `services/`**: job dữ liệu có SLA, cách scale và công cụ khác (Spark, Flink, Airflow) so với
   service phục vụ request.
-- **Mỗi service một thư mục tự đủ** (Dockerfile, migration, config, catalog-info) để CI build theo `paths` và một
+- **Mỗi service một thư mục tự đủ** (migration, config, catalog-info) để CI build theo `paths` và một
   team có thể sở hữu trọn service.
 
 ### 5.2 File cấu hình ở gốc platform
@@ -457,7 +457,7 @@ inventory-service/
 │   │       └── redis/flashsale.go + lua/{claim,queue,drain,release,sweep,transition}.lua
 │   └── integration/                  test tích hợp với Postgres + Redis thật (Testcontainers)
 ├── migrations/00001_init.sql, 00002_outbox.sql, 00003_processed_events_pk.sql, embed.go   goose, nhúng vào binary
-├── Dockerfile, .env.example, catalog-info.yaml, go.mod, Jenkinsfile (cũ)
+├── .env.example, catalog-info.yaml, go.mod, Jenkinsfile (cũ)
 ```
 
 Service Go khác giống hệt khung này (`cmd/server`, `internal/{config,domain,app,adapter}`, `migrations`).
@@ -1365,7 +1365,7 @@ go test ./...                                     # trong một module
   token thì đặt `AUTH_DISABLED=true` (chỉ dev/test). Phân quyền route dùng `auth.RequireRole(verifier, "ADMIN", ...)`
   của `libs/go/platform/auth`, không tự viết `requireAdmin` trong từng service.
 - `domain` không được import hạ tầng; use case trong `app` chỉ biết port.
-- Image: `ko` (CI) hoặc `docker build -f services/<svc>/Dockerfile .`. Service mới: template Backstage
+- Image: `ko` (CI) hoặc image chung `docker build -f services/go.Dockerfile --build-arg SERVICE=<svc> .`. Service mới: template Backstage
   `tools/backstage/templates/go-service`, thêm vào `go.work`, `GO_MODULES` trong Makefile, `deploy/helm/values/<svc>`.
 
 ### 10.2 Service Java
@@ -1377,6 +1377,7 @@ Java 25, Spring Boot 4, Gradle (Liquibase cho migration, Temporal cho saga, Arch
 ./gradlew test                                    # hoặc make test-java
 ./gradlew :services:<svc>:test --tests '*CheckoutWorkflowTest'
 ./gradlew :services:<svc>:jibDockerBuild          # image local không cần Dockerfile (CI dùng :jib để push)
+# compose local dùng image chung: services/java.Dockerfile --build-arg SERVICE=<svc>
 ```
 
 - checkout-service chạy worker `CheckoutWorkflow`; activity đơn hàng ở order-service, thanh toán ở payment-service.
@@ -2906,7 +2907,6 @@ backend/app/ecommerce/
 │   │   │   ├── 00004_processed_events_pk.sql
 │   │   │   └── embed.go
 │   │   ├── .env.example
-│   │   ├── Dockerfile
 │   │   ├── Jenkinsfile
 │   │   ├── catalog-info.yaml
 │   │   └── go.mod
@@ -3085,7 +3085,6 @@ backend/app/ecommerce/
 │   │   │       ├── application/service/
 │   │   │       │   └── CheckoutServiceTest.java
 │   │   │       └── ArchitectureTest.java
-│   │   ├── Dockerfile
 │   │   ├── Jenkinsfile
 │   │   ├── build.gradle.kts
 │   │   ├── catalog-info.yaml
@@ -3208,7 +3207,6 @@ backend/app/ecommerce/
 │   │   │   ├── 00003_processed_events_pk.sql
 │   │   │   └── embed.go
 │   │   ├── .env.example
-│   │   ├── Dockerfile
 │   │   ├── Jenkinsfile
 │   │   ├── catalog-info.yaml
 │   │   └── go.mod
@@ -3238,7 +3236,6 @@ backend/app/ecommerce/
 │   │   │   ├── 00001_init.sql
 │   │   │   └── embed.go
 │   │   ├── .env.example
-│   │   ├── Dockerfile
 │   │   ├── catalog-info.yaml
 │   │   └── go.mod
 │   ├── message-service/
@@ -3430,7 +3427,6 @@ backend/app/ecommerce/
 │   │   │       └── ArchitectureTest.java
 │   │   ├── .env
 │   │   ├── .gitignore
-│   │   ├── Dockerfile
 │   │   ├── Jenkinsfile
 │   │   ├── build.gradle.kts
 │   │   ├── catalog-info.yaml
@@ -3528,7 +3524,6 @@ backend/app/ecommerce/
 │   │   │       └── ArchitectureTest.java
 │   │   ├── .env
 │   │   ├── .gitignore
-│   │   ├── Dockerfile
 │   │   ├── build.gradle.kts
 │   │   ├── catalog-info.yaml
 │   │   └── lombok.config
@@ -3562,7 +3557,6 @@ backend/app/ecommerce/
 │   │   │   ├── 00003_processed_events_pk.sql
 │   │   │   └── embed.go
 │   │   ├── .env.example
-│   │   ├── Dockerfile
 │   │   ├── catalog-info.yaml
 │   │   └── go.mod
 │   ├── product-service/
@@ -3787,7 +3781,6 @@ backend/app/ecommerce/
 │   │   ├── .env
 │   │   ├── .gitattributes
 │   │   ├── .gitignore
-│   │   ├── Dockerfile
 │   │   ├── Entity Diagram.drawio
 │   │   ├── Jenkinsfile
 │   │   ├── build.gradle.kts
@@ -3871,7 +3864,6 @@ backend/app/ecommerce/
 │   │   │       │   └── PromotionTest.java
 │   │   │       └── ArchitectureTest.java
 │   │   ├── .gitignore
-│   │   ├── Dockerfile
 │   │   ├── build.gradle.kts
 │   │   ├── catalog-info.yaml
 │   │   └── lombok.config
@@ -3966,7 +3958,6 @@ backend/app/ecommerce/
 │   │   │       ├── search.go
 │   │   │       └── search_test.go
 │   │   ├── .env.example
-│   │   ├── Dockerfile
 │   │   ├── catalog-info.yaml
 │   │   └── go.mod
 │   ├── shipping-service/
@@ -4000,7 +3991,6 @@ backend/app/ecommerce/
 │   │   │   ├── 00003_processed_events_pk.sql
 │   │   │   └── embed.go
 │   │   ├── .env.example
-│   │   ├── Dockerfile
 │   │   ├── catalog-info.yaml
 │   │   └── go.mod
 │   ├── storefront-bff/
@@ -4088,7 +4078,6 @@ backend/app/ecommerce/
 │   │   │   ├── 00002_us_sales_tax.sql
 │   │   │   └── embed.go
 │   │   ├── .env.example
-│   │   ├── Dockerfile
 │   │   ├── catalog-info.yaml
 │   │   └── go.mod
 │   ├── translate-service/
@@ -4142,11 +4131,13 @@ backend/app/ecommerce/
 │   │   │   ├── 00002_processed_events_pk.sql
 │   │   │   └── embed.go
 │   │   ├── .env.example
-│   │   ├── Dockerfile
 │   │   ├── catalog-info.yaml
 │   │   └── go.mod
+│   ├── go.Dockerfile
+│   ├── java.Dockerfile
 │   ├── node.Dockerfile
-│   └── python.Dockerfile
+│   ├── python.Dockerfile
+│   └── rust.Dockerfile
 ├── tests/
 │   ├── chaos/
 │   │   ├── inventory-pod-kill.yaml

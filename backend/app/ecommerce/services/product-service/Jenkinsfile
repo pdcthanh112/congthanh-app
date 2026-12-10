@@ -12,7 +12,7 @@ pipeline {
         stage('Docker Build') {
             steps {
                 dir('backend/app/ecommerce') {
-                    sh 'docker build -f services/product-service/Dockerfile -t congthanhapp/product-service .'
+                    sh 'docker build -f services/java.Dockerfile --build-arg SERVICE=product-service -t congthanhapp/product-service .'
                 }
             }
         }
