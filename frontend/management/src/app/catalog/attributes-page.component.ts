@@ -11,21 +11,21 @@ import { NoticeService } from "./notice.service";
   standalone: true,
   imports: [AttributeFormComponent],
   template: `
-    <button type="button" (click)="editing.set(null)">Thêm thuộc tính</button>
+    <button type="button" (click)="editing.set(null)">Add attribute</button>
     @if (editing() !== undefined) {
       <app-attribute-form [attribute]="editing() ?? null" [groups]="groups()" (saved)="editing.set(undefined); load()" (closed)="editing.set(undefined)" />
     }
     @if (loading()) {
-      <p>Đang tải...</p>
+      <p>Loading...</p>
     } @else {
       <table>
         <thead>
           <tr>
-            <th>Tên</th>
-            <th>Mã</th>
-            <th>Kiểu</th>
-            <th>Nhóm</th>
-            <th>Giá trị cho phép</th>
+            <th>Name</th>
+            <th>Code</th>
+            <th>Type</th>
+            <th>Group</th>
+            <th>Allowed values</th>
             <th></th>
           </tr>
         </thead>
@@ -38,12 +38,12 @@ import { NoticeService } from "./notice.service";
               <td>{{ groupName(a.groupId) }}</td>
               <td>{{ a.options.length || "—" }}</td>
               <td class="right">
-                <button type="button" class="secondary" (click)="editing.set(a)">Sửa</button>
+                <button type="button" class="secondary" (click)="editing.set(a)">Edit</button>
               </td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="6">Chưa có thuộc tính</td>
+              <td colspan="6">No attributes yet</td>
             </tr>
           }
         </tbody>
@@ -79,7 +79,7 @@ export class AttributesPageComponent implements OnInit {
   }
 
   groupName(id: string | null): string {
-    if (id === null) return "Không nhóm";
+    if (id === null) return "No group";
     return this.groups().find((g) => g.id === id)?.name ?? "—";
   }
 }

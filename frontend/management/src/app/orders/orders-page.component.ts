@@ -94,20 +94,20 @@ const CANCEL = `mutation AdminCancelOrder($orderCode: String!, $reason: String!)
   imports: [FormsModule, RouterLink],
   template: `
     <form class="card row" (ngSubmit)="page = 1; list()">
-      <label>Trạng thái
+      <label>Status
         <select name="status" [(ngModel)]="status">
-          <option value="">Tất cả</option>
+          <option value="">All</option>
           @for (s of statuses; track s) {
             <option [value]="s">{{ s }}</option>
           }
         </select>
       </label>
-      <label class="grow">Id khách <input name="customerId" [(ngModel)]="customerId" placeholder="Keycloak sub" /></label>
-      <button type="submit">Lọc</button>
+      <label class="grow">Customer id <input name="customerId" [(ngModel)]="customerId" placeholder="Keycloak sub" /></label>
+      <button type="submit">Filter</button>
     </form>
     <table>
       <thead>
-        <tr><th>Mã đơn</th><th>Đặt lúc</th><th>Khách</th><th>Trạng thái</th><th class="right">SP</th><th class="right">Tổng</th><th>Thanh toán</th></tr>
+        <tr><th>Order code</th><th>Placed at</th><th>Customer</th><th>Status</th><th class="right">Items</th><th class="right">Total</th><th>Payment</th></tr>
       </thead>
       <tbody>
         @for (o of orders()?.items ?? []; track o.orderId) {
@@ -121,36 +121,36 @@ const CANCEL = `mutation AdminCancelOrder($orderCode: String!, $reason: String!)
             <td>{{ o.paymentMethod }}</td>
           </tr>
         } @empty {
-          <tr><td colspan="7">Không có đơn</td></tr>
+          <tr><td colspan="7">No orders</td></tr>
         }
       </tbody>
     </table>
     <div class="row card">
-      <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; list()">Trước</button>
-      <span>Trang {{ page }} / {{ pages() }} ({{ orders()?.total ?? 0 }} đơn)</span>
-      <button type="button" class="secondary" [disabled]="page >= pages()" (click)="page = page + 1; list()">Sau</button>
+      <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; list()">Previous</button>
+      <span>Page {{ page }} / {{ pages() }} ({{ orders()?.total ?? 0 }} orders)</span>
+      <button type="button" class="secondary" [disabled]="page >= pages()" (click)="page = page + 1; list()">Next</button>
       <span class="grow"></span>
       <form class="row" (ngSubmit)="open(code)">
-        <label>Mã đơn <input name="code" [(ngModel)]="code" /></label>
-        <button type="submit" [disabled]="!code.trim()">Tra cứu</button>
+        <label>Order code <input name="code" [(ngModel)]="code" /></label>
+        <button type="submit" [disabled]="!code.trim()">Look up</button>
       </form>
     </div>
 
     @if (order(); as o) {
       <div class="card">
         <div class="row">
-          <h3 class="grow">Đơn {{ o.orderCode }} <span class="mono">#{{ o.orderId }}</span></h3>
+          <h3 class="grow">Order {{ o.orderCode }} <span class="mono">#{{ o.orderId }}</span></h3>
           <strong>{{ o.status }}</strong>
         </div>
         <p class="hint">
-          Đặt lúc {{ dt(o.placedAt) }}{{ o.updatedAt ? ' · cập nhật ' + dt(o.updatedAt) : '' }}
-          {{ o.paymentMethod ? ' · thanh toán ' + o.paymentMethod : '' }}
+          Placed at {{ dt(o.placedAt) }}{{ o.updatedAt ? ' · updated ' + dt(o.updatedAt) : '' }}
+          {{ o.paymentMethod ? ' · paid by ' + o.paymentMethod : '' }}
         </p>
         @if (o.cancelReason) {
-          <p class="error">Lý do huỷ: {{ o.cancelReason }}</p>
+          <p class="error">Cancellation reason: {{ o.cancelReason }}</p>
         }
         <table>
-          <thead><tr><th>Sản phẩm</th><th>SKU</th><th class="right">Đơn giá</th><th class="right">SL</th><th class="right">Thành tiền</th></tr></thead>
+          <thead><tr><th>Product</th><th>SKU</th><th class="right">Unit price</th><th class="right">Qty</th><th class="right">Line total</th></tr></thead>
           <tbody>
             @for (l of o.lines; track $index) {
               <tr>
@@ -166,7 +166,7 @@ const CANCEL = `mutation AdminCancelOrder($orderCode: String!, $reason: String!)
         <div class="grid">
           <div>
             @if (o.shippingAddress; as a) {
-              <h4>Giao tới</h4>
+              <h4>Ship to</h4>
               <p>{{ a.fullName }} · {{ a.phone }}</p>
               <p class="hint">{{ address(a) }}</p>
             }
@@ -175,38 +175,38 @@ const CANCEL = `mutation AdminCancelOrder($orderCode: String!, $reason: String!)
             }
           </div>
           <div class="right">
-            <p>Tạm tính: {{ o.subtotal.formatted }}</p>
+            <p>Subtotal: {{ o.subtotal.formatted }}</p>
             @if (o.discount.amount > 0) {
-              <p>Giảm{{ o.promotionCode ? ' (' + o.promotionCode + ')' : '' }}: -{{ o.discount.formatted }}</p>
+              <p>Discount{{ o.promotionCode ? ' (' + o.promotionCode + ')' : '' }}: -{{ o.discount.formatted }}</p>
             }
-            <p><strong>Tổng: {{ o.total.formatted }}</strong></p>
+            <p><strong>Total: {{ o.total.formatted }}</strong></p>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <h3>Thanh toán</h3>
+        <h3>Payment</h3>
         @if (payment(); as p) {
           <p>
             <strong>{{ p.status }}</strong> · {{ p.method }}{{ p.provider ? ' qua ' + p.provider : '' }} ·
             {{ money(p.amount, p.currency) }}
             @if (p.refundedAmount) {
-              · đã hoàn {{ money(p.refundedAmount, p.currency) }}
+              · refunded {{ money(p.refundedAmount, p.currency) }}
             }
           </p>
-          <p class="hint">Mã thanh toán <span class="mono">{{ p.paymentId }}</span>{{ p.updatedAt ? ' · cập nhật ' + dt(p.updatedAt) : '' }}</p>
+          <p class="hint">Payment id <span class="mono">{{ p.paymentId }}</span>{{ p.updatedAt ? ' · updated ' + dt(p.updatedAt) : '' }}</p>
           @if (p.failureReason) {
             <p class="error">{{ p.failureReason }}</p>
           }
         } @else {
-          <p class="hint">Chưa có giao dịch thanh toán cho đơn này.</p>
+          <p class="hint">No payment transactions for this order.</p>
         }
       </div>
 
       @if (cancellable(o)) {
         <form class="card row" (ngSubmit)="cancel(o)">
-          <label class="grow">Lý do huỷ <input name="reason" [(ngModel)]="reason" maxlength="500" /></label>
-          <button type="submit" class="danger" [disabled]="!reason.trim()">Huỷ đơn</button>
+          <label class="grow">Cancellation reason <input name="reason" [(ngModel)]="reason" maxlength="500" /></label>
+          <button type="submit" class="danger" [disabled]="!reason.trim()">Cancel order</button>
         </form>
       }
     }
@@ -270,9 +270,9 @@ export class OrdersPageComponent implements OnInit {
   }
 
   cancel(o: AdminOrder): void {
-    if (!window.confirm(`Huỷ đơn ${o.orderCode}? Hàng đang giữ sẽ được trả lại kho.`)) return;
+    if (!window.confirm(`Cancel order ${o.orderCode}? Reserved stock will be released.`)) return;
     this.gql.request<{ adminCancelOrder: AdminOrder }>(CANCEL, { orderCode: o.orderCode, reason: this.reason.trim() }).subscribe(
-      feedback(this.notices, 'Đã huỷ đơn', (r) => {
+      feedback(this.notices, 'Order cancelled', (r) => {
         this.reason = '';
         this.order.set(r.adminCancelOrder);
         this.list();

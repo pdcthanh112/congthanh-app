@@ -17,13 +17,13 @@ describe('validateManualEntry', () => {
   });
 
   it('báo lệch khi tổng Nợ khác tổng Có', () => {
-    expect(validateManualEntry(draft('100000', '99999.9999'))).toEqual(['Tổng Nợ và tổng Có của VND chưa bằng nhau.']);
+    expect(validateManualEntry(draft('100000', '99999.9999'))).toEqual(['Total debits and credits for VND do not match.']);
   });
 
   it('không cân chéo giữa hai currency', () => {
     expect(validateManualEntry(draft('100', '100', 'USD'))).toEqual([
-      'Tổng Nợ và tổng Có của VND chưa bằng nhau.',
-      'Tổng Nợ và tổng Có của USD chưa bằng nhau.',
+      'Total debits and credits for VND do not match.',
+      'Total debits and credits for USD do not match.',
     ]);
   });
 
@@ -31,7 +31,7 @@ describe('validateManualEntry', () => {
     const d = draft('0', '0');
     d.postings[0].account = 'cash';
     const errors = validateManualEntry(d);
-    expect(errors).toContain('Dòng 1: mã tài khoản không hợp lệ (ví dụ asset:cash:VN).');
-    expect(errors).toContain('Dòng 1: số tiền phải dương, tối đa 4 chữ số lẻ.');
+    expect(errors).toContain('Line 1: invalid account code (e.g. asset:cash:VN).');
+    expect(errors).toContain('Line 1: amount must be positive with at most 4 decimals.');
   });
 });

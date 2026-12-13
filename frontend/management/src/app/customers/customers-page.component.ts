@@ -44,48 +44,48 @@ const SEND = `mutation SendNotification($input: SendNotificationInput!) { sendNo
   imports: [FormsModule, RouterLink],
   template: `
     <form class="card row" (ngSubmit)="page = 1; search()">
-      <label class="grow">Tìm khách <input name="search" [(ngModel)]="query" placeholder="email, username hoặc tên" /></label>
-      <button type="submit" [disabled]="query.trim().length < minSearch">Tìm</button>
+      <label class="grow">Find customer <input name="search" [(ngModel)]="query" placeholder="email, username or name" /></label>
+      <button type="submit" [disabled]="query.trim().length < minSearch">Search</button>
     </form>
     @if (accounts(); as r) {
       <table>
-        <thead><tr><th>Tên</th><th>Email</th><th>Username</th><th>Tạo lúc</th><th>Trạng thái</th><th></th></tr></thead>
+        <thead><tr><th>Name</th><th>Email</th><th>Username</th><th>Created</th><th>Status</th><th></th></tr></thead>
         <tbody>
           @for (a of r.items; track a.id) {
             <tr [class.selected]="current() === a.id">
               <td>{{ fullName(a) }}</td>
-              <td>{{ a.email }}{{ a.email && !a.emailVerified ? ' (chưa xác minh)' : '' }}</td>
+              <td>{{ a.email }}{{ a.email && !a.emailVerified ? ' (unverified)' : '' }}</td>
               <td class="mono">{{ a.username }}</td>
               <td>{{ dt(a.createdAt) }}</td>
-              <td [class.error]="!a.enabled">{{ a.enabled ? 'Hoạt động' : 'Bị khoá' }}</td>
-              <td><button type="button" class="secondary" (click)="customerId = a.id; lookup()">Chọn</button></td>
+              <td [class.error]="!a.enabled">{{ a.enabled ? 'Active' : 'Locked' }}</td>
+              <td><button type="button" class="secondary" (click)="customerId = a.id; lookup()">Select</button></td>
             </tr>
           } @empty {
-            <tr><td colspan="6">Không tìm thấy khách</td></tr>
+            <tr><td colspan="6">No customers found</td></tr>
           }
         </tbody>
       </table>
       <div class="row card">
-        <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; search()">Trước</button>
-        <span>Trang {{ page }} / {{ pages(r.total) }} ({{ r.total }} khách)</span>
-        <button type="button" class="secondary" [disabled]="page >= pages(r.total)" (click)="page = page + 1; search()">Sau</button>
+        <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; search()">Previous</button>
+        <span>Page {{ page }} / {{ pages(r.total) }} ({{ r.total }} customers)</span>
+        <button type="button" class="secondary" [disabled]="page >= pages(r.total)" (click)="page = page + 1; search()">Next</button>
       </div>
     }
 
     <form class="card row" (ngSubmit)="lookup()">
-      <label class="grow">Id khách hàng <input name="customerId" [(ngModel)]="customerId" placeholder="Keycloak sub" /></label>
+      <label class="grow">Customer id <input name="customerId" [(ngModel)]="customerId" placeholder="Keycloak sub" /></label>
       <button type="submit" [disabled]="!customerId.trim()">Xem</button>
     </form>
 
     @if (current(); as id) {
       <div class="card">
         <div class="row">
-          <h3 class="grow">Giỏ hàng</h3>
-          <a routerLink="/orders" [queryParams]="{ customerId: id }">Xem đơn của khách</a>
+          <h3 class="grow">Cart</h3>
+          <a routerLink="/orders" [queryParams]="{ customerId: id }">View customer's orders</a>
         </div>
         @if (cart(); as c) {
           <table>
-            <thead><tr><th>Sản phẩm</th><th>SKU</th><th class="right">Giá</th><th class="right">SL</th><th>Thêm lúc</th></tr></thead>
+            <thead><tr><th>Product</th><th>SKU</th><th class="right">Price</th><th class="right">Qty</th><th>Added</th></tr></thead>
             <tbody>
               @for (l of c.lines; track l.id) {
                 <tr>
@@ -96,26 +96,26 @@ const SEND = `mutation SendNotification($input: SendNotificationInput!) { sendNo
                   <td>{{ dt(l.addedAt) }}</td>
                 </tr>
               } @empty {
-                <tr><td colspan="5">Giỏ trống</td></tr>
+                <tr><td colspan="5">Cart is empty</td></tr>
               }
             </tbody>
           </table>
         } @else {
-          <p class="hint">Khách chưa có giỏ hàng.</p>
+          <p class="hint">This customer has no cart.</p>
         }
       </div>
 
       <form class="card grid" (ngSubmit)="send(id)">
-        <h3 class="wide">Gửi thông báo cho khách</h3>
-        <label>Tiêu đề <input name="title" [(ngModel)]="title" maxlength="200" /></label>
-        <label>Đường dẫn trong app <input name="link" [(ngModel)]="link" placeholder="/order/ABC123" /></label>
-        <label class="wide">Nội dung <textarea name="body" rows="3" [(ngModel)]="body" maxlength="2000"></textarea></label>
+        <h3 class="wide">Send a notification to the customer</h3>
+        <label>Title <input name="title" [(ngModel)]="title" maxlength="200" /></label>
+        <label>In-app link <input name="link" [(ngModel)]="link" placeholder="/order/ABC123" /></label>
+        <label class="wide">Message <textarea name="body" rows="3" [(ngModel)]="body" maxlength="2000"></textarea></label>
         <div class="row wide">
           @for (ch of channels; track ch) {
             <label class="inline"><input type="checkbox" [checked]="selected.has(ch)" (change)="toggle(ch)" /> {{ labels[ch] }}</label>
           }
         </div>
-        <div class="wide"><button type="submit" [disabled]="!canSend()">Gửi</button></div>
+        <div class="wide"><button type="submit" [disabled]="!canSend()">Send</button></div>
       </form>
     }
   `,
@@ -181,7 +181,7 @@ export class CustomersPageComponent implements OnInit {
   send(userId: string): void {
     const input = { userId, title: this.title.trim(), body: this.body.trim(), link: this.link.trim() || null, channels: [...this.selected] };
     this.gql.request(SEND, { input }).subscribe(
-      feedback(this.notices, 'Đã gửi thông báo', () => {
+      feedback(this.notices, 'Notification sent', () => {
         this.title = '';
         this.body = '';
         this.link = '';

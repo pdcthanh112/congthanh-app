@@ -22,30 +22,30 @@ interface Adjustment {
   imports: [FormsModule],
   template: `
     <div class="card row">
-      <label class="inline"><input type="checkbox" name="lowOnly" [(ngModel)]="lowOnly" /> Chỉ hiện hàng cần nhập thêm</label>
-      <span class="hint">Lọc trên trang hiện tại.</span>
+      <label class="inline"><input type="checkbox" name="lowOnly" [(ngModel)]="lowOnly" /> Only show items to reorder</label>
+      <span class="hint">Filters the current page.</span>
     </div>
 
     @if (adjusting(); as a) {
       <form class="card row" (ngSubmit)="adjust(a)">
         <strong>{{ a.product.name }}</strong>
-        <label>Thay đổi <input type="number" name="change" [(ngModel)]="a.change" placeholder="+10 hoặc -2" /></label>
-        <label>Loại
+        <label>Change <input type="number" name="change" [(ngModel)]="a.change" placeholder="+10 or -2" /></label>
+        <label>Type
           <select name="kind" [(ngModel)]="a.kind">
             @for (k of kinds; track k) {
               <option [value]="k">{{ labels[k] }}</option>
             }
           </select>
         </label>
-        <label class="grow">Lý do <input name="reason" [(ngModel)]="a.reason" maxlength="500" /></label>
-        <button type="submit" [disabled]="!a.change || !a.reason.trim()">Ghi nhận</button>
-        <button type="button" class="secondary" (click)="adjusting.set(null)">Huỷ</button>
+        <label class="grow">Reason <input name="reason" [(ngModel)]="a.reason" maxlength="500" /></label>
+        <button type="submit" [disabled]="!a.change || !a.reason.trim()">Record</button>
+        <button type="button" class="secondary" (click)="adjusting.set(null)">Cancel</button>
       </form>
     }
 
     <table>
       <thead>
-        <tr><th>Sản phẩm</th><th>SKU</th><th class="right">Có sẵn</th><th class="right">Đang giữ</th><th class="right">Tổng</th><th class="right">Ngưỡng</th><th>Trạng thái</th><th></th></tr>
+        <tr><th>Product</th><th>SKU</th><th class="right">Available</th><th class="right">Reserved</th><th class="right">Total</th><th class="right">Reorder point</th><th>Status</th><th></th></tr>
       </thead>
       <tbody>
         @for (p of visible(); track p.id) {
@@ -56,18 +56,18 @@ interface Adjustment {
             <td class="right">{{ p.stock?.reserved ?? '—' }}</td>
             <td class="right">{{ p.stock?.total ?? '—' }}</td>
             <td class="right">{{ p.stock?.reorderPoint ?? '—' }}</td>
-            <td>{{ p.stock?.status ?? 'Chưa có kho' }}</td>
-            <td><button type="button" class="secondary" (click)="startAdjust(p)">Điều chỉnh</button></td>
+            <td>{{ p.stock?.status ?? 'No stock record' }}</td>
+            <td><button type="button" class="secondary" (click)="startAdjust(p)">Adjust</button></td>
           </tr>
         } @empty {
-          <tr><td colspan="8">Không có sản phẩm</td></tr>
+          <tr><td colspan="8">No products</td></tr>
         }
       </tbody>
     </table>
     <div class="row card">
-      <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; load()">Trước</button>
-      <span>Trang {{ page }} / {{ result()?.totalPages || 1 }}</span>
-      <button type="button" class="secondary" [disabled]="page >= (result()?.totalPages ?? 1)" (click)="page = page + 1; load()">Sau</button>
+      <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; load()">Previous</button>
+      <span>Page {{ page }} / {{ result()?.totalPages || 1 }}</span>
+      <button type="button" class="secondary" [disabled]="page >= (result()?.totalPages ?? 1)" (click)="page = page + 1; load()">Next</button>
     </div>
   `,
 })
@@ -96,7 +96,7 @@ export class InventoryPageComponent implements OnInit {
 
   adjust(a: Adjustment): void {
     this.api.adjustInventory(a.product.id, Number(a.change), a.kind, a.reason.trim()).subscribe(
-      feedback(this.notices, 'Đã ghi nhận điều chỉnh kho', () => {
+      feedback(this.notices, 'Stock adjustment recorded', () => {
         this.adjusting.set(null);
         this.load();
       })

@@ -2,6 +2,7 @@ import { withSentryConfig } from '@sentry/nextjs/config';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 const withNextIntl = createNextIntlPlugin();
+const isDev = process.env.NODE_ENV === 'development';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -23,7 +24,11 @@ const nextConfig = {
         protocol: 'https',
         hostname: '*',
       },
+      // Ảnh admin upload qua media-service nằm trên MinIO local (MEDIA_PUBLIC_URL của docker-compose).
+      ...(isDev ? [{ protocol: 'http', hostname: 'localhost', port: '9000', pathname: '/ecommerce-media/**' }] : []),
     ],
+    // Next 16 mặc định chặn tối ưu ảnh từ IP nội bộ (chống SSRF); chỉ mở khi dev để đọc MinIO localhost.
+    dangerouslyAllowLocalIP: isDev,
   },
 };
 

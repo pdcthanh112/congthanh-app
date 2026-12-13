@@ -10,10 +10,10 @@ const DISPUTE_STATUSES = ['NEEDS_RESPONSE', 'SUBMITTED', 'ACCEPTED', 'WON', 'LOS
 type DisputeStatus = (typeof DISPUTE_STATUSES)[number];
 
 const STATUS_LABELS: Record<DisputeStatus, string> = {
-  NEEDS_RESPONSE: 'Cần phản hồi',
-  SUBMITTED: 'Đã nộp bằng chứng',
-  ACCEPTED: 'Đã chấp nhận mất',
-  WON: 'Thắng',
+  NEEDS_RESPONSE: 'Needs response',
+  SUBMITTED: 'Evidence submitted',
+  ACCEPTED: 'Accepted (lost)',
+  WON: 'Won',
   LOST: 'Thua',
 };
 
@@ -44,42 +44,42 @@ interface Dispute {
   imports: [FormsModule],
   template: `
     <div class="card row">
-      <label>Trạng thái
+      <label>Status
         <select name="status" [(ngModel)]="status" (ngModelChange)="dueSoon = false; load()">
           @for (s of statuses; track s) {
             <option [value]="s">{{ labels[s] }}</option>
           }
         </select>
       </label>
-      <button type="button" class="secondary" (click)="dueSoon = true; load()">Sắp hết hạn nộp bằng chứng</button>
+      <button type="button" class="secondary" (click)="dueSoon = true; load()">Evidence due soon</button>
     </div>
 
     <table>
-      <thead><tr><th>Tranh chấp</th><th>Đơn / thanh toán</th><th class="right">Số tiền</th><th>Lý do</th><th>Hạn nộp</th><th>Trạng thái</th><th></th></tr></thead>
+      <thead><tr><th>Dispute</th><th>Order / payment</th><th class="right">Amount</th><th>Reason</th><th>Due by</th><th>Status</th><th></th></tr></thead>
       <tbody>
         @for (d of disputes(); track d.id) {
           <tr>
             <td>{{ d.provider }}<div class="mono">{{ d.providerDisputeId }}</div></td>
             <td class="mono">{{ d.orderId ?? '—' }}<div>{{ d.paymentId ?? '' }}</div></td>
-            <td class="right">{{ money(d.amount, d.currency) }}{{ d.fee ? ' (+phí ' + money(d.fee, d.currency) + ')' : '' }}</td>
+            <td class="right">{{ money(d.amount, d.currency) }}{{ d.fee ? ' (+fee ' + money(d.fee, d.currency) + ')' : '' }}</td>
             <td>{{ d.reason }}</td>
             <td [class.error]="d.status === 'NEEDS_RESPONSE'">{{ dt(d.evidenceDueBy) }}</td>
             <td>{{ labels[d.status] }}</td>
             <td>
               @if (d.status === 'NEEDS_RESPONSE') {
                 <div class="row">
-                  <button type="button" class="secondary" (click)="refresh(d)">Gom lại bằng chứng</button>
-                  <button type="button" (click)="submit(d)">Nộp bằng chứng</button>
+                  <button type="button" class="secondary" (click)="refresh(d)">Re-collect evidence</button>
+                  <button type="button" (click)="submit(d)">Submit evidence</button>
                 </div>
                 <div class="row">
-                  <input [name]="'reason-' + d.id" [(ngModel)]="reasons[d.id]" placeholder="Lý do chấp nhận" maxlength="500" />
-                  <button type="button" class="danger" [disabled]="!reasons[d.id]?.trim()" (click)="accept(d)">Chấp nhận mất</button>
+                  <input [name]="'reason-' + d.id" [(ngModel)]="reasons[d.id]" placeholder="Reason for accepting" maxlength="500" />
+                  <button type="button" class="danger" [disabled]="!reasons[d.id]?.trim()" (click)="accept(d)">Accept loss</button>
                 </div>
               }
             </td>
           </tr>
         } @empty {
-          <tr><td colspan="7">Không có tranh chấp</td></tr>
+          <tr><td colspan="7">No disputes</td></tr>
         }
       </tbody>
     </table>
@@ -113,19 +113,19 @@ export class DisputesPageComponent implements OnInit {
   }
 
   refresh(d: Dispute): void {
-    this.http.post(`${this.base}/${d.id}/refresh-evidence`, {}).subscribe(feedback(this.notices, 'Đã gom lại bằng chứng', () => this.load()));
+    this.http.post(`${this.base}/${d.id}/refresh-evidence`, {}).subscribe(feedback(this.notices, 'Evidence re-collected', () => this.load()));
   }
 
   submit(d: Dispute): void {
-    if (!window.confirm('Nộp bằng chứng cho cổng thanh toán? Sau khi nộp không sửa được.')) return;
-    this.http.post(`${this.base}/${d.id}/submit`, {}).subscribe(feedback(this.notices, 'Đã nộp bằng chứng', () => this.load()));
+    if (!window.confirm('Submit evidence to the payment provider? It cannot be changed afterwards.')) return;
+    this.http.post(`${this.base}/${d.id}/submit`, {}).subscribe(feedback(this.notices, 'Evidence submitted', () => this.load()));
   }
 
   accept(d: Dispute): void {
-    if (!window.confirm(`Chấp nhận mất ${this.money(d.amount, d.currency)}?`)) return;
+    if (!window.confirm(`Accept losing ${this.money(d.amount, d.currency)}?`)) return;
     this.http
       .post(`${this.base}/${d.id}/accept`, { reason: (this.reasons[d.id] ?? '').trim() })
-      .subscribe(feedback(this.notices, 'Đã chấp nhận tranh chấp', () => this.load()));
+      .subscribe(feedback(this.notices, 'Dispute accepted', () => this.load()));
   }
 
   money(amount: number | null, currency: string): string {

@@ -119,13 +119,13 @@ const DECIMAL = /^\d+(\.\d{1,4})?$/;
 /** Lỗi của form (rỗng = hợp lệ). Currency bắt buộc với mọi loại giảm giá (ADR 0029). */
 export function validatePromotionDraft(d: PromotionDraft): string[] {
   const errors: string[] = [];
-  if (!d.code.trim()) errors.push('Cần nhập mã.');
-  if (!DECIMAL.test(d.discountValue.trim()) || Number(d.discountValue) <= 0) errors.push('Mức giảm phải là số dương.');
-  if (d.discountKind === 'PERCENTAGE' && Number(d.discountValue) > 100) errors.push('Phần trăm giảm tối đa 100.');
-  if (!/^[A-Za-z]{3}$/.test(d.currency.trim())) errors.push('Cần currency 3 chữ cái (ví dụ VND).');
-  if (d.minSubtotal.trim() && !DECIMAL.test(d.minSubtotal.trim())) errors.push('Đơn tối thiểu phải là số không âm.');
-  if (d.maxDiscount.trim() && !DECIMAL.test(d.maxDiscount.trim())) errors.push('Giảm tối đa phải là số không âm.');
-  if (d.startsAt && d.endsAt && d.startsAt >= d.endsAt) errors.push('Thời điểm kết thúc phải sau thời điểm bắt đầu.');
+  if (!d.code.trim()) errors.push('Code is required.');
+  if (!DECIMAL.test(d.discountValue.trim()) || Number(d.discountValue) <= 0) errors.push('Discount value must be positive.');
+  if (d.discountKind === 'PERCENTAGE' && Number(d.discountValue) > 100) errors.push('Percentage discount cannot exceed 100.');
+  if (!/^[A-Za-z]{3}$/.test(d.currency.trim())) errors.push('A 3-letter currency is required (e.g. VND).');
+  if (d.minSubtotal.trim() && !DECIMAL.test(d.minSubtotal.trim())) errors.push('Minimum subtotal must be a non-negative number.');
+  if (d.maxDiscount.trim() && !DECIMAL.test(d.maxDiscount.trim())) errors.push('Maximum discount must be a non-negative number.');
+  if (d.startsAt && d.endsAt && d.startsAt >= d.endsAt) errors.push('End time must be after start time.');
   return errors;
 }
 

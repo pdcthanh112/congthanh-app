@@ -4,7 +4,7 @@ export function formatMoney(amount: number | string | null | undefined, currency
   const value = Number(amount);
   if (!currency) return String(amount);
   try {
-    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency }).format(value);
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(value);
   } catch {
     return `${amount} ${currency}`;
   }
@@ -12,7 +12,7 @@ export function formatMoney(amount: number | string | null | undefined, currency
 
 /** Thời điểm UTC (ISO 8601) hiển thị theo giờ máy người dùng. */
 export function formatDateTime(iso: string | null | undefined): string {
-  return iso ? new Date(iso).toLocaleString('vi-VN') : '';
+  return iso ? new Date(iso).toLocaleString('en-US') : '';
 }
 
 /** Giá trị `datetime-local` (giờ máy) đổi sang ISO UTC; rỗng thì null. */

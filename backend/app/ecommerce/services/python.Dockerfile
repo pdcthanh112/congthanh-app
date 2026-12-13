@@ -11,7 +11,8 @@ ARG SERVICE
 # Thư mục mã nguồn; mặc định services/<SERVICE>, service ngoài services/ (vd. ai/commerce-mcp-service) truyền riêng.
 ARG SERVICE_DIR=services/${SERVICE}
 COPY --from=uv /uv /usr/local/bin/uv
-ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never UV_PROJECT_ENVIRONMENT=/app/.venv
+# Build song song nhiều service làm máy quá tải, compile bytecode vượt mức 60s mặc định của uv; 0 = không giới hạn.
+ENV UV_COMPILE_BYTECODE=1 UV_COMPILE_BYTECODE_TIMEOUT=0 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never UV_PROJECT_ENVIRONMENT=/app/.venv
 WORKDIR /src
 COPY libs/python libs/python
 # Lớp dependency (theo uv.lock) tách khỏi code để cache khi chỉ sửa code.

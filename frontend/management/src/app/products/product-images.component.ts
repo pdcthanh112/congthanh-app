@@ -15,25 +15,25 @@ import { ProductImage } from './products.models';
   standalone: true,
   template: `
     <div class="card">
-      <h3>Ảnh</h3>
+      <h3>Images</h3>
       <div class="row">
         @for (img of images(); track img.id) {
           <figure class="thumb">
-            <img [src]="img.imagePath" [alt]="'Ảnh ' + img.displayOrder" width="120" height="120" />
+            <img [src]="img.imagePath" [alt]="'Image ' + img.displayOrder" width="120" height="120" />
             <figcaption>
-              {{ img.isDefault ? 'Mặc định' : '#' + img.displayOrder }}
-              <button type="button" class="danger" (click)="remove(img)">Xoá</button>
+              {{ img.isDefault ? 'Default' : '#' + img.displayOrder }}
+              <button type="button" class="danger" (click)="remove(img)">Delete</button>
             </figcaption>
           </figure>
         } @empty {
-          <span class="hint">Chưa có ảnh.</span>
+          <span class="hint">No images yet.</span>
         }
       </div>
-      <label>Thêm ảnh (JPEG, PNG, WebP, AVIF, tối đa 10 MB)
+      <label>Add image (JPEG, PNG, WebP, AVIF, up to 10 MB)
         <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" [disabled]="uploading" (change)="upload($event)" />
       </label>
       @if (uploading) {
-        <p class="hint">Đang tải lên...</p>
+        <p class="hint">Uploading...</p>
       }
     </div>
   `,
@@ -74,13 +74,13 @@ export class ProductImagesComponent {
     this.api
       .uploadImage(this.productId(), file, nextOrder, current.length === 0)
       .pipe(finalize(() => (this.uploading = false)))
-      .subscribe(feedback(this.notices, 'Đã thêm ảnh', (img) => this.images.set([...this.images(), img])));
+      .subscribe(feedback(this.notices, 'Image added', (img) => this.images.set([...this.images(), img])));
   }
 
   remove(img: ProductImage): void {
-    if (!window.confirm('Xoá ảnh này khỏi sản phẩm?')) return;
+    if (!window.confirm('Remove this image from the product?')) return;
     this.api
       .removeImage(this.productId(), img.id)
-      .subscribe(feedback(this.notices, 'Đã xoá ảnh', () => this.images.set(this.images().filter((i) => i.id !== img.id))));
+      .subscribe(feedback(this.notices, 'Image removed', () => this.images.set(this.images().filter((i) => i.id !== img.id))));
   }
 }

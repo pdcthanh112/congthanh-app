@@ -2,18 +2,18 @@ export const SUPPLIER_STATUSES = ['PENDING', 'ACTIVE', 'SUSPENDED', 'CLOSED'] as
 export type SupplierStatus = (typeof SUPPLIER_STATUSES)[number];
 
 export const SUPPLIER_STATUS_LABELS: Record<SupplierStatus, string> = {
-  PENDING: 'Chờ duyệt',
-  ACTIVE: 'Đang hoạt động',
-  SUSPENDED: 'Tạm khoá',
-  CLOSED: 'Đã đóng',
+  PENDING: 'Pending approval',
+  ACTIVE: 'Active',
+  SUSPENDED: 'Suspended',
+  CLOSED: 'Closed',
 };
 
 /** Hành động đổi trạng thái hiển thị trên nút. */
 export const SUPPLIER_ACTION_LABELS: Record<SupplierStatus, string> = {
   PENDING: '',
-  ACTIVE: 'Duyệt / mở lại',
-  SUSPENDED: 'Tạm khoá',
-  CLOSED: 'Đóng gian hàng',
+  ACTIVE: 'Approve / reopen',
+  SUSPENDED: 'Suspended',
+  CLOSED: 'Close store',
 };
 
 /** Chuyển trạng thái hợp lệ, khớp vòng đời ở supplier-service (domain.py); CLOSED là trạng thái cuối. */

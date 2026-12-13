@@ -5,7 +5,7 @@ GO_MODULES := libs/go/platform services/cart-service data/ingestion/clickstream-
 TEST_DATABASE_URL ?=
 TEST_REDIS_URL ?=
 
-.PHONY: help up infra down logs ps proto proto-python gen check test test-go test-java lint build-java token
+.PHONY: help up dev infra down logs ps proto proto-python gen check test test-go test-java lint build-java token
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -13,14 +13,33 @@ help:
 .env:
 	cp .env.example .env
 
-up: .env ## Chạy stack local (PROFILES="observability workflow analytics streaming apps-java apps-node apps-python ollama")
+up: .env ## Chạy stack local (PROFILES="observability workflow analytics streaming apps-go apps-java apps-node apps-python ollama")
 	$(COMPOSE) $(foreach p,$(PROFILES),--profile $(p)) up -d --build
 
 infra: .env ## Chỉ bật hạ tầng (Postgres, Redis, Kafka, Keycloak, Temporal, Mongo - không build service)
 	$(COMPOSE) up -d postgres redis kafka schema-registry connect connect-init keycloak apisix unleash openfga openfga-migrate temporal temporal-ui mongo
 
 down: ## Dừng stack local
-	$(COMPOSE) --profile observability --profile workflow --profile analytics --profile apps-java --profile apps-node --profile apps-python --profile ollama down
+	$(COMPOSE) --profile observability --profile workflow --profile analytics --profile streaming --profile apps-go --profile apps-java --profile apps-node --profile apps-python --profile ollama down
+
+# Bộ profile đủ để chạy trang ecommerce, gồm Python cho chatbot/gợi ý (bỏ data/observability cho nhẹ máy); ghi đè: make dev DEV_PROFILES="..."
+DEV_PROFILES ?= workflow apps-go apps-java apps-node apps-python
+STOREFRONT_DIR := ../../../frontend/ecommerce
+BACKOFFICE_DIR := ../../../frontend/management
+
+# Mặc định chỉ build image còn thiếu; đổi code backend thì chạy make dev REBUILD=1 để build lại.
+REBUILD ?=
+
+dev: .env ## Bật backend (DEV_PROFILES) rồi chạy storefront :3000 và backoffice :4200; REBUILD=1 để build lại image; Ctrl+C dừng 2 FE, backend vẫn chạy (make down để tắt)
+	@# Dấu '-': một container phụ lỗi (vd. commerce-mcp thiếu cấu hình) không chặn việc chạy 2 trang FE.
+	-$(COMPOSE) $(foreach p,$(DEV_PROFILES),--profile $(p)) up -d $(if $(REBUILD),--build)
+	@test -d $(STOREFRONT_DIR)/node_modules || npm --prefix $(STOREFRONT_DIR) ci
+	@test -d $(BACKOFFICE_DIR)/node_modules || npm --prefix $(BACKOFFICE_DIR) ci
+	@echo "storefront: http://localhost:3000   backoffice: http://localhost:4200"
+	@trap 'kill 0' INT TERM; \
+		npm --prefix $(STOREFRONT_DIR) run dev & \
+		npm --prefix $(BACKOFFICE_DIR) start & \
+		wait
 
 logs: ## Xem log (S=tên service)
 	$(COMPOSE) logs -f $(S)

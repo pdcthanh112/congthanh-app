@@ -2,7 +2,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import AuthPageShell from '@/features/auth/component/AuthPageShell';
 import KeycloakSignIn from '@/features/auth/component/KeycloakSignIn';
-import { safeCallbackUrl } from '@/lib/auth/actions';
+import { safeCallbackUrl } from '@/lib/auth/callback-url';
 import { PATH } from '@/utils/constants/path';
 import type { Locale } from '@/lib/locales';
 

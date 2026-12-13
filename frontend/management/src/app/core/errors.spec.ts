@@ -10,7 +10,7 @@ describe('errorMessage', () => {
 
   it('không lộ chi tiết lỗi 5xx', () => {
     const e = new HttpErrorResponse({ status: 500, error: { detail: 'SQL error at products' } });
-    expect(errorMessage(e)).toBe('Máy chủ đang gặp sự cố, vui lòng thử lại sau.');
+    expect(errorMessage(e)).toBe('The server is having trouble, please try again later.');
   });
 
   it('hiện message của lỗi GraphQL nghiệp vụ', () => {
@@ -19,7 +19,7 @@ describe('errorMessage', () => {
 
   it('không lộ message của lỗi GraphQL nội bộ', () => {
     expect(errorMessage(new GraphqlRequestError('connect ECONNREFUSED', 'INTERNAL_SERVER_ERROR'))).toBe(
-      'Máy chủ đang gặp sự cố, vui lòng thử lại sau.'
+      'The server is having trouble, please try again later.'
     );
   });
 });

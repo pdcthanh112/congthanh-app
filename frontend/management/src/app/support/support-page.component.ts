@@ -47,29 +47,29 @@ const MARK_READ = `mutation MarkConversationRead($conversationId: ID!, $seq: Int
     <div class="grid">
       <div>
         <div class="row card">
-          <strong class="grow">Hội thoại ({{ total() }})</strong>
-          <button type="button" class="secondary" (click)="loadConversations()">Làm mới</button>
+          <strong class="grow">Conversations ({{ total() }})</strong>
+          <button type="button" class="secondary" (click)="loadConversations()">Refresh</button>
         </div>
         <ul class="list">
           @for (c of conversations(); track c.id) {
             <li class="card" [class.active]="c.id === selected()?.id" (click)="open(c)" (keyup.enter)="open(c)" tabindex="0">
               <div class="row">
-                <strong class="grow">{{ c.kind === 'SUPPORT' ? 'Hỗ trợ' : 'Người bán' }} · <span class="mono">{{ c.customerId }}</span></strong>
+                <strong class="grow">{{ c.kind === 'SUPPORT' ? 'Support' : 'Seller' }} · <span class="mono">{{ c.customerId }}</span></strong>
                 @if (c.unread) {
-                  <span class="error">{{ c.unread }} mới</span>
+                  <span class="error">{{ c.unread }} new</span>
                 }
               </div>
               <div class="hint">{{ c.lastMessagePreview }}</div>
               <div class="hint">{{ dt(c.lastMessageAt) }}{{ c.product ? ' · ' + c.product.name : '' }}</div>
             </li>
           } @empty {
-            <li class="card">Không có hội thoại</li>
+            <li class="card">No conversations</li>
           }
         </ul>
         <div class="row">
-          <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; loadConversations()">Trước</button>
-          <span>Trang {{ page }}</span>
-          <button type="button" class="secondary" [disabled]="page * pageSize >= total()" (click)="page = page + 1; loadConversations()">Sau</button>
+          <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; loadConversations()">Previous</button>
+          <span>Page {{ page }}</span>
+          <button type="button" class="secondary" [disabled]="page * pageSize >= total()" (click)="page = page + 1; loadConversations()">Next</button>
         </div>
       </div>
 
@@ -77,30 +77,30 @@ const MARK_READ = `mutation MarkConversationRead($conversationId: ID!, $seq: Int
         @if (selected(); as c) {
           <div class="card">
             <p class="hint">
-              Khách <span class="mono">{{ c.customerId }}</span>
+              Customer <span class="mono">{{ c.customerId }}</span>
               @if (c.orderId) {
-                · đơn <span class="mono">#{{ c.orderId }}</span>
+                · order <span class="mono">#{{ c.orderId }}</span>
               }
             </p>
             @if (hasOlder()) {
-              <button type="button" class="secondary" (click)="loadOlder(c)">Tải tin cũ hơn</button>
+              <button type="button" class="secondary" (click)="loadOlder(c)">Load older messages</button>
             }
             @for (m of messages(); track m.id) {
               <div class="card" [class.mine]="m.senderId !== c.customerId">
-                <div class="hint">{{ m.senderId === c.customerId ? 'Khách' : 'Nhân viên' }} · {{ dt(m.createdAt) }}</div>
+                <div class="hint">{{ m.senderId === c.customerId ? 'Customer' : 'Staff' }} · {{ dt(m.createdAt) }}</div>
                 <div>{{ m.body }}</div>
                 @for (url of m.attachments; track url) {
-                  <a [href]="url" target="_blank" rel="noopener noreferrer">Tệp đính kèm</a>
+                  <a [href]="url" target="_blank" rel="noopener noreferrer">Attachment</a>
                 }
               </div>
             }
             <form class="row" (ngSubmit)="send(c)">
               <textarea class="grow" name="reply" rows="2" [(ngModel)]="reply" maxlength="4000"></textarea>
-              <button type="submit" [disabled]="!reply.trim()">Gửi</button>
+              <button type="submit" [disabled]="!reply.trim()">Send</button>
             </form>
           </div>
         } @else {
-          <p class="card hint">Chọn một hội thoại để xem.</p>
+          <p class="card hint">Select a conversation to view.</p>
         }
       </div>
     </div>
@@ -158,7 +158,7 @@ export class SupportPageComponent implements OnInit {
   send(c: Conversation): void {
     const message = { body: this.reply.trim(), clientMessageId: crypto.randomUUID() };
     this.gql.request(SEND, { conversationId: c.id, message }).subscribe(
-      feedback(this.notices, 'Đã gửi', () => {
+      feedback(this.notices, 'Sent', () => {
         this.reply = '';
         this.open(c);
       })

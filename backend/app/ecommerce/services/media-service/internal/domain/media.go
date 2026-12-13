@@ -17,7 +17,9 @@ const (
 	PurposeReview       Purpose = "REVIEW"
 	PurposeAvatar       Purpose = "AVATAR"
 	PurposeChat         Purpose = "CHAT"
-	PurposeBanner Purpose = "BANNER"
+	PurposeBanner       Purpose = "BANNER"
+	// Ảnh/icon đại diện của danh mục sản phẩm, chỉ admin tải lên từ backoffice.
+	PurposeCategoryImage Purpose = "CATEGORY_IMAGE"
 )
 
 type Status string
@@ -37,11 +39,12 @@ type Rule struct {
 var images = map[string]bool{"image/jpeg": true, "image/png": true, "image/webp": true, "image/avif": true}
 
 var Rules = map[Purpose]Rule{
-	PurposeProductImage: {MaxBytes: 10 << 20, Types: images, SellerOnly: true},
-	PurposeReview:       {MaxBytes: 50 << 20, Types: merge(images, map[string]bool{"video/mp4": true, "video/webm": true})},
-	PurposeAvatar:       {MaxBytes: 5 << 20, Types: images},
-	PurposeChat:         {MaxBytes: 20 << 20, Types: merge(images, map[string]bool{"application/pdf": true})},
-	PurposeBanner:       {MaxBytes: 10 << 20, Types: images, AdminOnly: true},
+	PurposeProductImage:  {MaxBytes: 10 << 20, Types: images, SellerOnly: true},
+	PurposeReview:        {MaxBytes: 50 << 20, Types: merge(images, map[string]bool{"video/mp4": true, "video/webm": true})},
+	PurposeAvatar:        {MaxBytes: 5 << 20, Types: images},
+	PurposeChat:          {MaxBytes: 20 << 20, Types: merge(images, map[string]bool{"application/pdf": true})},
+	PurposeBanner:        {MaxBytes: 10 << 20, Types: images, AdminOnly: true},
+	PurposeCategoryImage: {MaxBytes: 5 << 20, Types: images, AdminOnly: true},
 }
 
 func merge(a, b map[string]bool) map[string]bool {
@@ -82,7 +85,7 @@ type UploadRequest struct {
 func (r UploadRequest) Validate() error {
 	rule, ok := Rules[r.Purpose]
 	if !ok {
-		return apperr.Invalid("purpose must be one of PRODUCT_IMAGE, REVIEW, AVATAR, CHAT, BANNER")
+		return apperr.Invalid("purpose must be one of PRODUCT_IMAGE, REVIEW, AVATAR, CHAT, BANNER, CATEGORY_IMAGE")
 	}
 	if rule.AdminOnly && !r.IsAdmin {
 		return apperr.Forbidden("only admins can upload %s", r.Purpose)

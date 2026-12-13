@@ -145,7 +145,7 @@ components:
         errorCode: {type: integer}
     Purpose:
       type: string
-      enum: [PRODUCT_IMAGE, REVIEW, AVATAR, CHAT, BANNER]
+      enum: [PRODUCT_IMAGE, REVIEW, AVATAR, CHAT, BANNER, CATEGORY_IMAGE]
     Media:
       type: object
       properties:

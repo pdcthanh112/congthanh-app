@@ -36,7 +36,7 @@ describe('ClaimsPageComponent', () => {
     req.flush([OPEN_CLAIM]);
     fixture.detectChanges();
 
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Hàng bị hỏng');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Damaged');
   });
 
   it('giải quyết gửi ghi chú đã cắt khoảng trắng rồi tải lại', () => {

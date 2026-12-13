@@ -39,66 +39,66 @@ const REPLY = `mutation ReplyToReview($id: ID!, $reply: String!, $version: Int!)
   imports: [FormsModule],
   template: `
     <form class="card row" (ngSubmit)="page = 1; load()">
-      <label>Trạng thái
+      <label>Status
         <select name="status" [(ngModel)]="status">
-          <option [ngValue]="null">Tất cả</option>
-          <option value="PUBLISHED">Đang hiện</option>
-          <option value="HIDDEN">Đã ẩn</option>
+          <option [ngValue]="null">All</option>
+          <option value="PUBLISHED">Visible</option>
+          <option value="HIDDEN">Hidden</option>
         </select>
       </label>
-      <label>Số sao
+      <label>Rating
         <select name="rating" [(ngModel)]="rating">
-          <option [ngValue]="null">Tất cả</option>
+          <option [ngValue]="null">All</option>
           @for (s of [1, 2, 3, 4, 5]; track s) {
             <option [ngValue]="s">{{ s }} sao</option>
           }
         </select>
       </label>
-      <label>Mã sản phẩm <input name="productId" [(ngModel)]="productId" /></label>
-      <button type="submit">Lọc</button>
+      <label>Product id <input name="productId" [(ngModel)]="productId" /></label>
+      <button type="submit">Filter</button>
     </form>
 
     @for (r of reviews(); track r.id) {
       <div class="card">
         <div class="row">
           <strong class="grow">{{ stars(r.rating) }} {{ r.title }}</strong>
-          <span [class.error]="r.status === 'HIDDEN'">{{ r.status === 'HIDDEN' ? 'Đã ẩn' : 'Đang hiện' }}</span>
+          <span [class.error]="r.status === 'HIDDEN'">{{ r.status === 'HIDDEN' ? 'Hidden' : 'Visible' }}</span>
         </div>
         <p class="hint">{{ r.authorName }} · {{ dt(r.createdAt) }} · {{ r.product.name }} <span class="mono">#{{ r.product.id }}</span></p>
         <p>{{ r.content }}</p>
         @if (r.mediaUrls.length) {
           <div class="row">
             @for (url of r.mediaUrls; track url) {
-              <a [href]="url" target="_blank" rel="noopener noreferrer">Ảnh/video</a>
+              <a [href]="url" target="_blank" rel="noopener noreferrer">Photo/video</a>
             }
           </div>
         }
         @if (r.moderationReason) {
-          <p class="error">Lý do ẩn: {{ r.moderationReason }}</p>
+          <p class="error">Hidden reason: {{ r.moderationReason }}</p>
         }
         @if (r.sellerReply) {
-          <p><em>Phản hồi: {{ r.sellerReply }}</em></p>
+          <p><em>Seller reply: {{ r.sellerReply }}</em></p>
         }
         <div class="row">
-          <input class="grow" [name]="'reason-' + r.id" [(ngModel)]="reasons[r.id]" placeholder="Lý do ẩn" maxlength="500" />
+          <input class="grow" [name]="'reason-' + r.id" [(ngModel)]="reasons[r.id]" placeholder="Hidden reason" maxlength="500" />
           @if (r.status === 'PUBLISHED') {
             <button type="button" class="danger" [disabled]="!reasons[r.id]?.trim()" (click)="moderate(r, 'HIDDEN')">Ẩn</button>
           } @else {
-            <button type="button" (click)="moderate(r, 'PUBLISHED')">Hiện lại</button>
+            <button type="button" (click)="moderate(r, 'PUBLISHED')">Unhide</button>
           }
         </div>
         <div class="row">
-          <input class="grow" [name]="'reply-' + r.id" [(ngModel)]="replies[r.id]" placeholder="Trả lời khách" maxlength="2000" />
-          <button type="button" class="secondary" [disabled]="!replies[r.id]?.trim()" (click)="reply(r)">Gửi trả lời</button>
+          <input class="grow" [name]="'reply-' + r.id" [(ngModel)]="replies[r.id]" placeholder="Reply to customer" maxlength="2000" />
+          <button type="button" class="secondary" [disabled]="!replies[r.id]?.trim()" (click)="reply(r)">Send reply</button>
         </div>
       </div>
     } @empty {
-      <p class="card">Không có đánh giá</p>
+      <p class="card">No reviews</p>
     }
     <div class="row card">
-      <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; load()">Trước</button>
-      <span>Trang {{ page }} / {{ pages() }} ({{ total() }} đánh giá)</span>
-      <button type="button" class="secondary" [disabled]="page >= pages()" (click)="page = page + 1; load()">Sau</button>
+      <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; load()">Previous</button>
+      <span>Page {{ page }} / {{ pages() }} ({{ total() }} reviews)</span>
+      <button type="button" class="secondary" [disabled]="page >= pages()" (click)="page = page + 1; load()">Next</button>
     </div>
   `,
 })
@@ -126,13 +126,13 @@ export class ReviewsPageComponent implements OnInit {
     const reason = status === 'HIDDEN' ? (this.reasons[r.id] ?? '').trim() : null;
     this.gql
       .request(MODERATE, { id: r.id, status, reason, version: r.version })
-      .subscribe(feedback(this.notices, status === 'HIDDEN' ? 'Đã ẩn đánh giá' : 'Đã hiện lại đánh giá', () => this.load()));
+      .subscribe(feedback(this.notices, status === 'HIDDEN' ? 'Review hidden' : 'Review unhidden', () => this.load()));
   }
 
   reply(r: AdminReview): void {
     this.gql
       .request(REPLY, { id: r.id, reply: (this.replies[r.id] ?? '').trim(), version: r.version })
-      .subscribe(feedback(this.notices, 'Đã gửi trả lời', () => this.load()));
+      .subscribe(feedback(this.notices, 'Reply sent', () => this.load()));
   }
 
   load(): void {

@@ -45,21 +45,21 @@ interface BroadcastDraft {
   imports: [FormsModule],
   template: `
     <form class="card grid" (ngSubmit)="create()">
-      <h3 class="wide">Chiến dịch mới</h3>
-      <label>Tiêu đề <input name="title" [(ngModel)]="draft.title" maxlength="200" /></label>
-      <label>Đường dẫn trong app <input name="link" [(ngModel)]="draft.link" placeholder="/product?category=sale" /></label>
-      <label class="wide">Nội dung <textarea name="body" rows="3" [(ngModel)]="draft.body" maxlength="2000"></textarea></label>
-      <label>Nhóm
+      <h3 class="wide">New campaign</h3>
+      <label>Title <input name="title" [(ngModel)]="draft.title" maxlength="200" /></label>
+      <label>In-app link <input name="link" [(ngModel)]="draft.link" placeholder="/product?category=sale" /></label>
+      <label class="wide">Message <textarea name="body" rows="3" [(ngModel)]="draft.body" maxlength="2000"></textarea></label>
+      <label>Group
         <select name="category" [(ngModel)]="draft.category">
           @for (c of categories; track c) {
-            <option [value]="c">{{ c === 'PROMOTION' ? 'Khuyến mãi' : 'Hệ thống' }}</option>
+            <option [value]="c">{{ c === 'PROMOTION' ? 'Promotion' : 'System' }}</option>
           }
         </select>
       </label>
-      <label>Hẹn giờ (bỏ trống = gửi ngay) <input type="datetime-local" name="scheduledAt" [(ngModel)]="draft.scheduledAt" /></label>
-      <label>Người nhận
+      <label>Schedule (empty = send now) <input type="datetime-local" name="scheduledAt" [(ngModel)]="draft.scheduledAt" /></label>
+      <label>Recipients
         <select name="audience" [(ngModel)]="draft.audience">
-          <option value="ALL_USERS">Mọi người dùng</option>
+          <option value="ALL_USERS">All users</option>
           <option value="ROLE">Theo role</option>
         </select>
       </label>
@@ -71,40 +71,40 @@ interface BroadcastDraft {
           <label class="inline"><input type="checkbox" [checked]="draft.channels.has(ch)" (change)="toggle(ch)" /> {{ channelLabels[ch] }}</label>
         }
       </div>
-      <div class="wide"><button type="submit" [disabled]="!canCreate()">Tạo chiến dịch</button></div>
+      <div class="wide"><button type="submit" [disabled]="!canCreate()">Create campaign</button></div>
     </form>
 
     <table>
-      <thead><tr><th>Tiêu đề</th><th>Người nhận</th><th>Kênh</th><th>Lịch</th><th>Trạng thái</th><th>Tiến độ</th><th></th></tr></thead>
+      <thead><tr><th>Title</th><th>Recipients</th><th>Channel</th><th>Schedule</th><th>Status</th><th>Progress</th><th></th></tr></thead>
       <tbody>
         @for (b of broadcasts(); track b.id) {
           <tr>
             <td>{{ b.title }}<div class="hint">{{ b.createdBy }} · {{ dt(b.createdAt) }}</div></td>
-            <td>{{ b.audienceKind === 'ROLE' ? 'Role ' + b.audienceRole : 'Tất cả' }} ({{ b.recipients }})</td>
+            <td>{{ b.audienceKind === 'ROLE' ? 'Role ' + b.audienceRole : 'All' }} ({{ b.recipients }})</td>
             <td>{{ b.channels.join(', ') }}</td>
             <td>{{ dt(b.scheduledAt) }}</td>
             <td>{{ statusLabels[b.status] ?? b.status }}</td>
             <td>
               @for (p of b.progress; track p.channel) {
-                <div class="mono">{{ p.channel }}: {{ p.sent }} gửi, {{ p.failed }} lỗi, {{ p.pending }} chờ, {{ p.skipped }} bỏ qua</div>
+                <div class="mono">{{ p.channel }}: {{ p.sent }} sent, {{ p.failed }} failed, {{ p.pending }} pending, {{ p.skipped }} skipped</div>
               }
             </td>
             <td>
               @if (cancellable(b)) {
-                <button type="button" class="danger" (click)="cancel(b)">Huỷ</button>
+                <button type="button" class="danger" (click)="cancel(b)">Cancel</button>
               }
             </td>
           </tr>
         } @empty {
-          <tr><td colspan="7">Chưa có chiến dịch</td></tr>
+          <tr><td colspan="7">No campaigns yet</td></tr>
         }
       </tbody>
     </table>
     <div class="row card">
-      <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; load()">Trước</button>
-      <span>Trang {{ page }} / {{ pages() }}</span>
-      <button type="button" class="secondary" [disabled]="page >= pages()" (click)="page = page + 1; load()">Sau</button>
-      <button type="button" class="secondary" (click)="load()">Làm mới</button>
+      <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; load()">Previous</button>
+      <span>Page {{ page }} / {{ pages() }}</span>
+      <button type="button" class="secondary" [disabled]="page >= pages()" (click)="page = page + 1; load()">Next</button>
+      <button type="button" class="secondary" (click)="load()">Refresh</button>
     </div>
   `,
 })
@@ -152,7 +152,7 @@ export class BroadcastsPageComponent implements OnInit {
       scheduledAt: localInputToIso(d.scheduledAt),
     };
     this.gql.request(CREATE, { idempotencyKey: d.idempotencyKey, input }).subscribe(
-      feedback(this.notices, 'Đã tạo chiến dịch', () => {
+      feedback(this.notices, 'Campaign created', () => {
         this.draft = emptyDraft();
         this.page = 1;
         this.load();
@@ -165,8 +165,8 @@ export class BroadcastsPageComponent implements OnInit {
   }
 
   cancel(b: Broadcast): void {
-    if (!window.confirm(`Huỷ chiến dịch "${b.title}"? Lượt gửi còn chờ sẽ bị bỏ.`)) return;
-    this.gql.request(CANCEL, { id: b.id }).subscribe(feedback(this.notices, 'Đã huỷ chiến dịch', () => this.load()));
+    if (!window.confirm(`Cancel campaign "${b.title}"? Pending deliveries will be dropped.`)) return;
+    this.gql.request(CANCEL, { id: b.id }).subscribe(feedback(this.notices, 'Campaign cancelled', () => this.load()));
   }
 
   load(): void {

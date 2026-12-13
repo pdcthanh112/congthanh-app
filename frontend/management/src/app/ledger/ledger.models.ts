@@ -91,23 +91,23 @@ function toUnits(amount: string): bigint {
  */
 export function validateManualEntry(d: ManualEntryDraft): string[] {
   const errors: string[] = [];
-  if (!d.description.trim()) errors.push('Cần nhập diễn giải.');
-  if (d.postings.length < 2) errors.push('Bút toán cần ít nhất hai dòng.');
+  if (!d.description.trim()) errors.push('Description is required.');
+  if (d.postings.length < 2) errors.push('An entry needs at least two lines.');
   const net = new Map<string, bigint>();
   d.postings.forEach((p, i) => {
     const row = i + 1;
-    if (!ACCOUNT_FORMAT.test(p.account.trim())) errors.push(`Dòng ${row}: mã tài khoản không hợp lệ (ví dụ asset:cash:VN).`);
+    if (!ACCOUNT_FORMAT.test(p.account.trim())) errors.push(`Line ${row}: invalid account code (e.g. asset:cash:VN).`);
     const amount = p.amount.trim();
     const validAmount = AMOUNT_FORMAT.test(amount) && toUnits(amount) > 0n;
-    if (!validAmount) errors.push(`Dòng ${row}: số tiền phải dương, tối đa 4 chữ số lẻ.`);
+    if (!validAmount) errors.push(`Line ${row}: amount must be positive with at most 4 decimals.`);
     const currency = p.currency.trim().toUpperCase();
-    if (!/^[A-Z]{3}$/.test(currency)) errors.push(`Dòng ${row}: cần currency 3 chữ cái.`);
+    if (!/^[A-Z]{3}$/.test(currency)) errors.push(`Line ${row}: a 3-letter currency is required.`);
     if (!validAmount || !currency) return;
     const signed = p.side === 'DEBIT' ? toUnits(amount) : -toUnits(amount);
     net.set(currency, (net.get(currency) ?? 0n) + signed);
   });
   for (const [currency, diff] of net) {
-    if (diff !== 0n) errors.push(`Tổng Nợ và tổng Có của ${currency} chưa bằng nhau.`);
+    if (diff !== 0n) errors.push(`Total debits and credits for ${currency} do not match.`);
   }
   return errors;
 }

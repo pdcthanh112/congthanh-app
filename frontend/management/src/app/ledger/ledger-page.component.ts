@@ -26,14 +26,14 @@ import {
   imports: [FormsModule],
   template: `
     <form class="card row" (ngSubmit)="loadTrialBalance()">
-      <label>Đến ngày <input type="date" name="asOf" [(ngModel)]="asOf" /></label>
-      <button type="submit">Xem cân đối thử</button>
+      <label>As of <input type="date" name="asOf" [(ngModel)]="asOf" /></label>
+      <button type="submit">View trial balance</button>
       @if (trial(); as t) {
-        <strong [class.error]="!t.balanced">{{ t.balanced ? 'Cân' : 'Lệch' }} tại {{ t.asOf }}</strong>
+        <strong [class.error]="!t.balanced">{{ t.balanced ? 'Balanced' : 'Unbalanced' }} as of {{ t.asOf }}</strong>
       }
     </form>
     <table>
-      <thead><tr><th>Tài khoản</th><th>Loại</th><th class="right">Nợ</th><th class="right">Có</th><th class="right">Số dư</th></tr></thead>
+      <thead><tr><th>Account</th><th>Type</th><th class="right">Debit</th><th class="right">Credit</th><th class="right">Balance</th></tr></thead>
       <tbody>
         @for (a of trial()?.accounts ?? []; track a.account + a.currency) {
           <tr [class.selected]="account === a.account">
@@ -44,22 +44,22 @@ import {
             <td class="right">{{ money(a.balance, a.currency) }}</td>
           </tr>
         } @empty {
-          <tr><td colspan="5">Chưa có số liệu</td></tr>
+          <tr><td colspan="5">No data yet</td></tr>
         }
       </tbody>
     </table>
 
     <div class="card grid">
       <form class="row" (ngSubmit)="loadAccount()">
-        <label class="grow">Tài khoản <input name="account" [(ngModel)]="account" placeholder="asset:cash:VN" /></label>
-        <label>Từ <input type="date" name="from" [(ngModel)]="from" /></label>
-        <label>Đến <input type="date" name="to" [(ngModel)]="to" /></label>
-        <button type="submit" [disabled]="!account.trim()">Xem bút toán</button>
+        <label class="grow">Account <input name="account" [(ngModel)]="account" placeholder="asset:cash:VN" /></label>
+        <label>From <input type="date" name="from" [(ngModel)]="from" /></label>
+        <label>To <input type="date" name="to" [(ngModel)]="to" /></label>
+        <button type="submit" [disabled]="!account.trim()">View entries</button>
       </form>
       <form class="row" (ngSubmit)="loadSource()">
-        <label>Loại chứng từ <input name="sourceType" [(ngModel)]="sourceType" placeholder="order, refund, manual..." /></label>
-        <label class="grow">Id chứng từ <input name="sourceId" [(ngModel)]="sourceId" /></label>
-        <button type="submit" [disabled]="!sourceType.trim() || !sourceId.trim()">Tìm theo chứng từ</button>
+        <label>Source type <input name="sourceType" [(ngModel)]="sourceType" placeholder="order, refund, manual..." /></label>
+        <label class="grow">Source id <input name="sourceId" [(ngModel)]="sourceId" /></label>
+        <button type="submit" [disabled]="!sourceType.trim() || !sourceId.trim()">Find by source</button>
       </form>
     </div>
     @if (entries(); as list) {
@@ -70,7 +70,7 @@ import {
             <div class="row">
               <strong class="grow">{{ e.bookingDate }} · {{ e.description }}</strong>
               <span class="mono">{{ e.sourceType }}/{{ e.sourceId }} · {{ e.createdBy }}</span>
-              <button type="button" class="secondary" (click)="reversalOf = e; reversalReason = ''">Đề nghị đảo</button>
+              <button type="button" class="secondary" (click)="reversalOf = e; reversalReason = ''">Propose reversal</button>
             </div>
             <table>
               @for (p of e.postings; track $index) {
@@ -83,53 +83,53 @@ import {
             </table>
           </div>
         } @empty {
-          <p class="hint">Không có bút toán.</p>
+          <p class="hint">No entries.</p>
         }
       </div>
     }
     @if (reversalOf; as e) {
       <form class="card row" (ngSubmit)="proposeReversal(e)">
-        <label class="grow">Lý do đảo bút toán {{ e.id }} <input name="reversalReason" [(ngModel)]="reversalReason" maxlength="500" /></label>
-        <button type="submit" class="danger" [disabled]="!reversalReason.trim()">Gửi đề nghị đảo</button>
-        <button type="button" class="secondary" (click)="reversalOf = null">Huỷ</button>
+        <label class="grow">Reason to reverse entry {{ e.id }} <input name="reversalReason" [(ngModel)]="reversalReason" maxlength="500" /></label>
+        <button type="submit" class="danger" [disabled]="!reversalReason.trim()">Submit reversal</button>
+        <button type="button" class="secondary" (click)="reversalOf = null">Cancel</button>
       </form>
     }
 
     <div class="card">
-      <h3>Bút toán tay chờ duyệt</h3>
+      <h3>Manual entries pending approval</h3>
       <table>
-        <thead><tr><th>Ngày</th><th>Diễn giải</th><th>Dòng</th><th>Người đề nghị</th><th></th></tr></thead>
+        <thead><tr><th>Date</th><th>Description</th><th>Lines</th><th>Proposed by</th><th></th></tr></thead>
         <tbody>
           @for (m of pending(); track m.id) {
             <tr>
               <td>{{ m.bookingDate }}</td>
-              <td>{{ m.description }}{{ m.reversesEntryId ? ' (đảo ' + m.reversesEntryId + ')' : '' }}</td>
+              <td>{{ m.description }}{{ m.reversesEntryId ? ' (reverses ' + m.reversesEntryId + ')' : '' }}</td>
               <td>
                 @for (p of m.postings; track $index) {
-                  <div class="mono">{{ p.side === 'DEBIT' ? 'Nợ' : 'Có' }} {{ code(p.account) }} {{ money(p.amount, p.currency) }}</div>
+                  <div class="mono">{{ p.side === 'DEBIT' ? 'Debit' : 'Credit' }} {{ code(p.account) }} {{ money(p.amount, p.currency) }}</div>
                 }
               </td>
               <td class="mono">{{ m.maker }}</td>
               <td>
                 <div class="row">
-                  <button type="button" (click)="approve(m)">Duyệt</button>
-                  <button type="button" class="danger" (click)="reject(m)">Từ chối</button>
+                  <button type="button" (click)="approve(m)">Approve</button>
+                  <button type="button" class="danger" (click)="reject(m)">Reject</button>
                 </div>
               </td>
             </tr>
           } @empty {
-            <tr><td colspan="5">Không có bút toán chờ duyệt</td></tr>
+            <tr><td colspan="5">No entries pending approval</td></tr>
           }
         </tbody>
       </table>
     </div>
 
     <form class="card grid" (ngSubmit)="propose()">
-      <h3 class="wide">Đề nghị bút toán tay</h3>
-      <label class="wide">Diễn giải <input name="description" [(ngModel)]="draft.description" maxlength="500" /></label>
-      <label>Ngày hạch toán <input type="date" name="bookingDate" [(ngModel)]="draft.bookingDate" /></label>
+      <h3 class="wide">Propose manual entry</h3>
+      <label class="wide">Description <input name="description" [(ngModel)]="draft.description" maxlength="500" /></label>
+      <label>Booking date <input type="date" name="bookingDate" [(ngModel)]="draft.bookingDate" /></label>
       <table class="wide">
-        <thead><tr><th>Tài khoản</th><th>Nợ/Có</th><th>Số tiền</th><th>Currency</th><th></th></tr></thead>
+        <thead><tr><th>Account</th><th>Debit/Credit</th><th>Amount</th><th>Currency</th><th></th></tr></thead>
         <tbody>
           @for (p of draft.postings; track i; let i = $index) {
             <tr>
@@ -137,13 +137,13 @@ import {
               <td>
                 <select [name]="'side' + i" [(ngModel)]="p.side">
                   @for (s of sides; track s) {
-                    <option [value]="s">{{ s === 'DEBIT' ? 'Nợ' : 'Có' }}</option>
+                    <option [value]="s">{{ s === 'DEBIT' ? 'Debit' : 'Credit' }}</option>
                   }
                 </select>
               </td>
               <td><input [name]="'amount' + i" [(ngModel)]="p.amount" inputmode="decimal" /></td>
               <td><input [name]="'cur' + i" [(ngModel)]="p.currency" maxlength="3" /></td>
-              <td><button type="button" class="secondary" [disabled]="draft.postings.length <= 2" (click)="draft.postings.splice(i, 1)">Bỏ</button></td>
+              <td><button type="button" class="secondary" [disabled]="draft.postings.length <= 2" (click)="draft.postings.splice(i, 1)">Remove</button></td>
             </tr>
           }
         </tbody>
@@ -152,8 +152,8 @@ import {
         <p class="error wide">{{ e }}</p>
       }
       <div class="row wide">
-        <button type="button" class="secondary" (click)="draft.postings.push(newPosting())">Thêm dòng</button>
-        <button type="submit">Gửi đề nghị</button>
+        <button type="button" class="secondary" (click)="draft.postings.push(newPosting())">Add row</button>
+        <button type="submit">Submit proposal</button>
       </div>
     </form>
   `,
@@ -194,14 +194,14 @@ export class LedgerPageComponent implements OnInit {
 
   loadAccount(): void {
     const account = this.account.trim();
-    this.entriesTitle = `Bút toán của ${account}`;
+    this.entriesTitle = `Entries for ${account}`;
     this.api.accountEntries(account, this.from, this.to).subscribe(loaded(this.notices, (e) => this.entries.set(e)));
   }
 
   loadSource(): void {
     const sourceType = this.sourceType.trim();
     const sourceId = this.sourceId.trim();
-    this.entriesTitle = `Bút toán của chứng từ ${sourceType}/${sourceId}`;
+    this.entriesTitle = `Entries for source ${sourceType}/${sourceId}`;
     this.api.entriesBySource(sourceType, sourceId).subscribe(loaded(this.notices, (e) => this.entries.set(e)));
   }
 
@@ -218,7 +218,7 @@ export class LedgerPageComponent implements OnInit {
     this.errors.set(errors);
     if (errors.length > 0) return;
     this.api.propose(this.draft).subscribe(
-      feedback(this.notices, 'Đã gửi đề nghị, chờ người khác duyệt', () => {
+      feedback(this.notices, 'Proposal submitted, awaiting another approver', () => {
         this.draft = emptyManualEntryDraft();
         this.loadPending();
       })
@@ -227,7 +227,7 @@ export class LedgerPageComponent implements OnInit {
 
   proposeReversal(e: JournalEntry): void {
     this.api.proposeReversal(e.id, this.reversalReason.trim()).subscribe(
-      feedback(this.notices, 'Đã gửi đề nghị đảo, chờ người khác duyệt', () => {
+      feedback(this.notices, 'Reversal submitted, awaiting another approver', () => {
         this.reversalOf = null;
         this.loadPending();
       })
@@ -235,9 +235,9 @@ export class LedgerPageComponent implements OnInit {
   }
 
   approve(m: ManualEntry): void {
-    if (!window.confirm(`Duyệt bút toán "${m.description}"? Bút toán đã ghi sổ không sửa được, chỉ đảo.`)) return;
+    if (!window.confirm(`Approve entry "${m.description}"? Posted entries cannot be edited, only reversed.`)) return;
     this.api.approve(m.id).subscribe(
-      feedback(this.notices, 'Đã duyệt và ghi sổ', () => {
+      feedback(this.notices, 'Approved and posted', () => {
         this.loadPending();
         this.loadTrialBalance();
       })
@@ -245,9 +245,9 @@ export class LedgerPageComponent implements OnInit {
   }
 
   reject(m: ManualEntry): void {
-    const reason = window.prompt(`Lý do từ chối "${m.description}"?`)?.trim();
+    const reason = window.prompt(`Reason for rejecting "${m.description}"?`)?.trim();
     if (!reason) return;
-    this.api.reject(m.id, reason).subscribe(feedback(this.notices, 'Đã từ chối', () => this.loadPending()));
+    this.api.reject(m.id, reason).subscribe(feedback(this.notices, 'Rejected', () => this.loadPending()));
   }
 
   money(amount: number, currency: string): string {

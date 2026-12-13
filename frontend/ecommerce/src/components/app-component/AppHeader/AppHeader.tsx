@@ -25,34 +25,45 @@ import MessageLink from '@/features/message/MessageLink';
 import NotificationPopover from '@/features/notification/NotificationPopover';
 import { useAuthenticated } from '@/hooks/auth/useAuthenticated';
 import { Link } from '@/i18n/routing';
-import { login, logout, register } from '@/lib/auth/actions';
+import { logout } from '@/lib/auth/actions';
 import { cn } from '@/lib/utils';
+import useAppModalStore from '@/store/useAppModal';
 import useHeroSearchStore from '@/store/useHeroSearchStore';
 import { PATH } from '@/utils/constants/path';
-import { ChevronDown, LayoutGrid, LogOut, Settings } from 'lucide-react';
+import { LayoutGrid, LogIn, LogOut, Settings, UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 
 const CategoryComponent = dynamic(() => import('@/components/Category/CategoryComponent'), { ssr: false });
 
-const initials = (name?: string | null) =>
-  (name ?? '?')
-    .split(' ')
-    .filter(Boolean)
-    .slice(-2)
-    .map((w) => w[0]?.toUpperCase())
-    .join('');
+const firstLetter = (name?: string | null) => name?.trim().charAt(0).toUpperCase() || '?';
+
+interface AccountMenuItemProps {
+  href: string;
+  signedIn: boolean;
+  children: React.ReactNode;
+}
+
+function AccountMenuItem({ href, signedIn, children }: AccountMenuItemProps) {
+  const openModalAuth = useAppModalStore((s) => s.openModalAuth);
+  if (!signedIn) return <DropdownMenuItem onSelect={openModalAuth}>{children}</DropdownMenuItem>;
+  return (
+    <DropdownMenuItem asChild>
+      <Link href={href}>{children}</Link>
+    </DropdownMenuItem>
+  );
+}
 
 export default function AppHeader() {
   const { user, isAuthenticated } = useAuthenticated();
+  const signedIn = isAuthenticated && !!user;
+  const openModalAuth = useAppModalStore((s) => s.openModalAuth);
   const t = useTranslations();
-  // Trang chủ có khung tìm kiếm lớn dưới banner; header chỉ hiện ô tìm kiếm khi khung đó đã cuộn khuất.
   const heroSearchVisible = useHeroSearchStore((s) => s.heroSearchVisible);
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background px-2 py-2 text-foreground shadow-sm sm:px-4">
       <div className="flex items-center gap-2 sm:gap-4 min-h-16">
-        {/* Logo vẽ nét trắng cho nền tối; nền header sáng thì đảo màu. */}
         <Link href={PATH.HOME} className="shrink-0">
           <ImageCustom src={AppLogo} alt="CongThanhApp" width={100} className="h-auto w-16 invert sm:w-24 dark:invert-0" priority />
         </Link>
@@ -77,70 +88,62 @@ export default function AppHeader() {
           <NotificationPopover />
           <MessageLink />
 
-          {isAuthenticated && user ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button type="button" className="flex items-center gap-1 rounded-full border px-1 py-1 pe-2 hover:bg-muted" aria-label={t('header.account_menu')}>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" className="flex rounded-full hover:opacity-80" aria-label={t('header.account_menu')}>
+                {signedIn ? (
                   <Avatar className="size-8">
                     {user.image && <AvatarImage src={user.image} alt="" />}
-                    <AvatarFallback>{initials(user.name)}</AvatarFallback>
+                    <AvatarFallback className="bg-primary font-semibold text-primary-foreground">{firstLetter(user.name ?? user.email)}</AvatarFallback>
                   </Avatar>
-                  <ChevronDown size={16} aria-hidden />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-72">
+                ) : (
+                  <span className="flex size-8 items-center justify-center rounded-full hover:bg-muted">
+                    <UserRound aria-hidden />
+                  </span>
+                )}
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-72">
+              {signedIn && (
                 <DropdownMenuLabel className="flex flex-col">
                   <span className="font-medium truncate">{user.name}</span>
                   <span className="text-xs font-normal text-muted-foreground truncate">{user.email}</span>
                 </DropdownMenuLabel>
-                <DropdownMenuItem asChild>
-                  <Link href={PATH.MANAGE_PATH_URL.PROFILE}>{t('common.manage_profile')}</Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuGroup>
-                  <DropdownMenuLabel className="text-xs text-muted-foreground">{t('header.your_shopping')}</DropdownMenuLabel>
-                  <DropdownMenuItem asChild>
-                    <Link href={PATH.CART_PATH_URL.CART}>{t('header.view_your_cart')}</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href={PATH.ORDER_PATH_URL.ORDER}>{t('header.orders')}</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href={PATH.WISHLIST_PATH_URL.WISHLIST}>{t('header.wishlist')}</Link>
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href={PATH.MANAGE_PATH_URL.ADDRESS}>
-                    <Settings size={16} aria-hidden />
-                    {t('header.account')}
-                  </Link>
-                </DropdownMenuItem>
+              )}
+              <AccountMenuItem href={PATH.MANAGE_PATH_URL.PROFILE} signedIn={signedIn}>
+                {t('common.manage_profile')}
+              </AccountMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="text-xs text-muted-foreground">{t('header.your_shopping')}</DropdownMenuLabel>
+                <AccountMenuItem href={PATH.CART_PATH_URL.CART} signedIn={signedIn}>
+                  {t('header.view_your_cart')}
+                </AccountMenuItem>
+                <AccountMenuItem href={PATH.ORDER_PATH_URL.ORDER} signedIn={signedIn}>
+                  {t('header.orders')}
+                </AccountMenuItem>
+                <AccountMenuItem href={PATH.WISHLIST_PATH_URL.WISHLIST} signedIn={signedIn}>
+                  {t('header.wishlist')}
+                </AccountMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <AccountMenuItem href={PATH.MANAGE_PATH_URL.ADDRESS} signedIn={signedIn}>
+                <Settings size={16} aria-hidden />
+                {t('header.account')}
+              </AccountMenuItem>
+              {signedIn ? (
                 <DropdownMenuItem onSelect={() => logout()}>
                   <LogOut size={16} aria-hidden />
                   {t('auth.logout')}
                 </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <div className="flex flex-col">
-              <span className="hidden sm:inline">{t('common.welcome')}</span>
-              <span className="font-semibold md:text-sm">
-                {t.rich('header.login_or_register', {
-                  login: () => (
-                    <button type="button" className="hover:underline" onClick={() => login()}>
-                      {t('auth.login')}
-                    </button>
-                  ),
-                  register: () => (
-                    <button type="button" className="hover:underline" onClick={() => register()}>
-                      {t('auth.register')}
-                    </button>
-                  ),
-                })}
-              </span>
-            </div>
-          )}
+              ) : (
+                <DropdownMenuItem onSelect={openModalAuth}>
+                  <LogIn size={16} aria-hidden />
+                  {t('auth.login')}
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 

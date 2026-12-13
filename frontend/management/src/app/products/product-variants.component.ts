@@ -18,16 +18,16 @@ import { ProductVariant, VariantDraft, VariantOption, emptyVariantDraft, validat
   imports: [FormsModule, RouterLink],
   template: `
     <div class="card">
-      <h3>Biến thể</h3>
-      <p class="hint">Chỉ hiện biến thể đang bán.</p>
+      <h3>Variants</h3>
+      <p class="hint">Only variants on sale are shown.</p>
       <table>
         <thead>
           <tr>
-            <th>SKU</th><th>Tên</th>
+            <th>SKU</th><th>Name</th>
             @for (o of options(); track o.id) {
               <th>{{ o.name }}</th>
             }
-            <th class="right">Giá</th>
+            <th class="right">Price</th>
           </tr>
         </thead>
         <tbody>
@@ -41,18 +41,18 @@ import { ProductVariant, VariantDraft, VariantOption, emptyVariantDraft, validat
               <td class="right">{{ money(v) }}</td>
             </tr>
           } @empty {
-            <tr><td [attr.colspan]="options().length + 3">Chưa có biến thể</td></tr>
+            <tr><td [attr.colspan]="options().length + 3">No variants yet</td></tr>
           }
         </tbody>
       </table>
     </div>
 
     <form class="card grid" (ngSubmit)="create()">
-      <h3 class="wide">Thêm biến thể</h3>
+      <h3 class="wide">Add variant</h3>
       <label>SKU <input name="vsku" [(ngModel)]="draft.sku" maxlength="64" /></label>
-      <label>Tên <input name="vname" [(ngModel)]="draft.name" maxlength="255" placeholder="tự sinh nếu bỏ trống" /></label>
+      <label>Name <input name="vname" [(ngModel)]="draft.name" maxlength="255" placeholder="auto-generated if empty" /></label>
       <label>GTIN/EAN <input name="vgtin" [(ngModel)]="draft.gtin" maxlength="14" /></label>
-      <label>Giá <input name="vprice" [(ngModel)]="draft.price" inputmode="decimal" /></label>
+      <label>Price <input name="vprice" [(ngModel)]="draft.price" inputmode="decimal" /></label>
       <label>Currency <input name="vcurrency" [(ngModel)]="draft.currency" maxlength="3" placeholder="VND, USD..." /></label>
       @for (o of options(); track o.id) {
         <label>{{ o.name }} <input [name]="'opt-' + o.id" [(ngModel)]="draft.values[o.id]" maxlength="100" /></label>
@@ -60,12 +60,12 @@ import { ProductVariant, VariantDraft, VariantOption, emptyVariantDraft, validat
       @for (e of errors(); track e) {
         <p class="error wide">{{ e }}</p>
       }
-      <div class="row wide"><button type="submit">Thêm biến thể</button></div>
+      <div class="row wide"><button type="submit">Add variant</button></div>
     </form>
 
     <form class="card row" (ngSubmit)="addOption()">
-      <label class="grow">Tuỳ chọn mới <input name="option" [(ngModel)]="optionName" maxlength="100" placeholder="ví dụ Màu, Kích cỡ" /></label>
-      <button type="submit" class="secondary" [disabled]="!optionName.trim()">Thêm tuỳ chọn</button>
+      <label class="grow">New option <input name="option" [(ngModel)]="optionName" maxlength="100" placeholder="e.g. Color, Size" /></label>
+      <button type="submit" class="secondary" [disabled]="!optionName.trim()">Add option</button>
     </form>
   `,
 })
@@ -93,7 +93,7 @@ export class ProductVariantsComponent implements OnInit {
     this.errors.set(errors);
     if (errors.length > 0) return;
     this.api.createVariant(this.productId(), this.draft).subscribe(
-      feedback(this.notices, 'Đã thêm biến thể', (v) => {
+      feedback(this.notices, 'Variant added', (v) => {
         this.variants.set([...this.variants(), v]);
         this.draft = emptyVariantDraft();
       })
@@ -102,7 +102,7 @@ export class ProductVariantsComponent implements OnInit {
 
   addOption(): void {
     this.api.createVariantOption(this.optionName).subscribe(
-      feedback(this.notices, 'Đã thêm tuỳ chọn', (o) => {
+      feedback(this.notices, 'Option added', (o) => {
         this.options.set([...this.options(), o]);
         this.optionName = '';
       })

@@ -31,10 +31,10 @@ export interface BannerDraft {
 export type BannerState = 'SHOWING' | 'SCHEDULED' | 'EXPIRED' | 'OFF';
 
 export const BANNER_STATE_LABELS: Record<BannerState, string> = {
-  SHOWING: 'Đang hiển thị',
-  SCHEDULED: 'Chờ tới giờ',
-  EXPIRED: 'Hết hạn',
-  OFF: 'Đang tắt',
+  SHOWING: 'Showing',
+  SCHEDULED: 'Scheduled',
+  EXPIRED: 'Expired',
+  OFF: 'Off',
 };
 
 /** Khớp giới hạn của catalog-service. */
@@ -70,14 +70,14 @@ export function toBannerDraft(b: Banner): BannerDraft {
 export function validateBannerDraft(d: BannerDraft): string[] {
   const errors: string[] = [];
   const title = d.title.trim();
-  if (!title) errors.push('Cần nhập tiêu đề (dùng làm mô tả ảnh).');
-  if (title.length > MAX_TITLE) errors.push(`Tiêu đề tối đa ${MAX_TITLE} ký tự.`);
-  if (!d.imageUrl) errors.push('Cần tải ảnh banner lên.');
+  if (!title) errors.push('Title is required (used as image alt text).');
+  if (title.length > MAX_TITLE) errors.push(`Title must be at most ${MAX_TITLE} characters.`);
+  if (!d.imageUrl) errors.push('Please upload a banner image.');
   const link = d.linkUrl.trim();
   const internal = link.startsWith('/') && !link.startsWith('//');
-  if (link && !internal && !/^https?:\/\//i.test(link)) errors.push('Đường dẫn phải bắt đầu bằng / (trong app) hoặc http(s)://.');
-  if (!Number.isInteger(d.sortOrder) || d.sortOrder < 0) errors.push('Thứ tự phải là số nguyên không âm.');
-  if (d.startsAt && d.endsAt && new Date(d.endsAt) <= new Date(d.startsAt)) errors.push('Thời điểm kết thúc phải sau thời điểm bắt đầu.');
+  if (link && !internal && !/^https?:\/\//i.test(link)) errors.push('Link must start with / (in-app) or http(s)://.');
+  if (!Number.isInteger(d.sortOrder) || d.sortOrder < 0) errors.push('Order must be a non-negative integer.');
+  if (d.startsAt && d.endsAt && new Date(d.endsAt) <= new Date(d.startsAt)) errors.push('End time must be after start time.');
   return errors;
 }
 

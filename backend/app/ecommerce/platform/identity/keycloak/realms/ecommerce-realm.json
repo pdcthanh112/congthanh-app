@@ -34,6 +34,172 @@
   "defaultRoles": ["CUSTOMER"],
   "clientScopes": [
     {
+        "name": "basic",
+        "description": "OpenID Connect scope for add all basic claims to the token",
+        "protocol": "openid-connect",
+        "attributes": {
+          "include.in.token.scope": "false",
+          "display.on.consent.screen": "false"
+        },
+        "protocolMappers": [
+          {
+            "name": "sub",
+            "protocol": "openid-connect",
+            "protocolMapper": "oidc-sub-mapper",
+            "config": {
+              "introspection.token.claim": "true",
+              "access.token.claim": "true"
+            }
+          },
+          {
+            "name": "auth_time",
+            "protocol": "openid-connect",
+            "protocolMapper": "oidc-usersessionmodel-note-mapper",
+            "config": {
+              "user.session.note": "AUTH_TIME",
+              "introspection.token.claim": "true",
+              "id.token.claim": "true",
+              "access.token.claim": "true",
+              "claim.name": "auth_time",
+              "jsonType.label": "long"
+            }
+          }
+        ]
+      },
+      {
+        "name": "profile",
+        "description": "OpenID Connect built-in scope: profile",
+        "protocol": "openid-connect",
+        "attributes": {
+          "include.in.token.scope": "true",
+          "display.on.consent.screen": "true",
+          "consent.screen.text": "${profileScopeConsentText}"
+        },
+        "protocolMappers": [
+          {
+            "name": "full name",
+            "protocol": "openid-connect",
+            "protocolMapper": "oidc-full-name-mapper",
+            "config": {
+              "introspection.token.claim": "true",
+              "userinfo.token.claim": "true",
+              "id.token.claim": "true",
+              "access.token.claim": "true"
+            }
+          },
+          {
+            "name": "given name",
+            "protocol": "openid-connect",
+            "protocolMapper": "oidc-usermodel-property-mapper",
+            "config": {
+              "introspection.token.claim": "true",
+              "userinfo.token.claim": "true",
+              "id.token.claim": "true",
+              "access.token.claim": "true",
+              "user.attribute": "firstName",
+              "claim.name": "given_name",
+              "jsonType.label": "String"
+            }
+          },
+          {
+            "name": "family name",
+            "protocol": "openid-connect",
+            "protocolMapper": "oidc-usermodel-property-mapper",
+            "config": {
+              "introspection.token.claim": "true",
+              "userinfo.token.claim": "true",
+              "id.token.claim": "true",
+              "access.token.claim": "true",
+              "user.attribute": "lastName",
+              "claim.name": "family_name",
+              "jsonType.label": "String"
+            }
+          },
+          {
+            "name": "username",
+            "protocol": "openid-connect",
+            "protocolMapper": "oidc-usermodel-property-mapper",
+            "config": {
+              "introspection.token.claim": "true",
+              "userinfo.token.claim": "true",
+              "id.token.claim": "true",
+              "access.token.claim": "true",
+              "user.attribute": "username",
+              "claim.name": "preferred_username",
+              "jsonType.label": "String"
+            }
+          },
+          {
+            "name": "picture",
+            "protocol": "openid-connect",
+            "protocolMapper": "oidc-usermodel-attribute-mapper",
+            "config": {
+              "introspection.token.claim": "true",
+              "userinfo.token.claim": "true",
+              "id.token.claim": "true",
+              "access.token.claim": "true",
+              "user.attribute": "picture",
+              "claim.name": "picture",
+              "jsonType.label": "String"
+            }
+          },
+          {
+            "name": "locale",
+            "protocol": "openid-connect",
+            "protocolMapper": "oidc-usermodel-attribute-mapper",
+            "config": {
+              "introspection.token.claim": "true",
+              "userinfo.token.claim": "true",
+              "id.token.claim": "true",
+              "access.token.claim": "true",
+              "user.attribute": "locale",
+              "claim.name": "locale",
+              "jsonType.label": "String"
+            }
+          }
+        ]
+      },
+      {
+        "name": "email",
+        "description": "OpenID Connect built-in scope: email",
+        "protocol": "openid-connect",
+        "attributes": {
+          "include.in.token.scope": "true",
+          "display.on.consent.screen": "true",
+          "consent.screen.text": "${emailScopeConsentText}"
+        },
+        "protocolMappers": [
+          {
+            "name": "email",
+            "protocol": "openid-connect",
+            "protocolMapper": "oidc-usermodel-property-mapper",
+            "config": {
+              "introspection.token.claim": "true",
+              "userinfo.token.claim": "true",
+              "id.token.claim": "true",
+              "access.token.claim": "true",
+              "user.attribute": "email",
+              "claim.name": "email",
+              "jsonType.label": "String"
+            }
+          },
+          {
+            "name": "email verified",
+            "protocol": "openid-connect",
+            "protocolMapper": "oidc-usermodel-property-mapper",
+            "config": {
+              "introspection.token.claim": "true",
+              "userinfo.token.claim": "true",
+              "id.token.claim": "true",
+              "access.token.claim": "true",
+              "user.attribute": "emailVerified",
+              "claim.name": "email_verified",
+              "jsonType.label": "boolean"
+            }
+          }
+        ]
+      },
+    {
       "name": "roles-claim",
       "protocol": "openid-connect",
       "attributes": {
@@ -132,7 +298,7 @@
       "standardFlowEnabled": false,
       "serviceAccountsEnabled": false,
       "directAccessGrantsEnabled": false,
-      "defaultClientScopes": ["roles-claim"]
+      "defaultClientScopes": ["basic", "roles-claim"]
     },
     {
       "clientId": "storefront-web",
@@ -147,7 +313,7 @@
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "+"
       },
-      "defaultClientScopes": ["roles-claim", "profile", "email"]
+      "defaultClientScopes": ["basic", "roles-claim", "profile", "email"]
     },
     {
       "clientId": "storefront-mobile",
@@ -161,7 +327,7 @@
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "congthanh://*##exp://*"
       },
-      "defaultClientScopes": ["roles-claim", "profile", "email"]
+      "defaultClientScopes": ["basic", "roles-claim", "profile", "email"]
     },
     {
       "clientId": "backoffice-web",
@@ -170,13 +336,13 @@
       "publicClient": true,
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
-      "redirectUris": ["http://localhost:3001/*", "https://admin.congthanh.com/*"],
+      "redirectUris": ["http://localhost:4200/*", "https://admin.congthanh.com/*"],
       "webOrigins": ["+"],
       "attributes": {
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "+"
       },
-      "defaultClientScopes": ["roles-claim", "profile", "email"]
+      "defaultClientScopes": ["basic", "roles-claim", "profile", "email"]
     },
     {
       "clientId": "order-service",
@@ -186,7 +352,7 @@
       "secret": "${ORDER_SERVICE_CLIENT_SECRET}",
       "standardFlowEnabled": false,
       "serviceAccountsEnabled": true,
-      "defaultClientScopes": ["roles-claim"]
+      "defaultClientScopes": ["basic", "roles-claim"]
     },
     {
       "clientId": "notification-service",
@@ -196,7 +362,7 @@
       "secret": "${NOTIFICATION_SERVICE_CLIENT_SECRET}",
       "standardFlowEnabled": false,
       "serviceAccountsEnabled": true,
-      "defaultClientScopes": ["roles-claim"]
+      "defaultClientScopes": ["basic", "roles-claim"]
     },
     {
       "clientId": "dev-cli",
@@ -205,7 +371,7 @@
       "publicClient": true,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": true,
-      "defaultClientScopes": ["roles-claim", "profile", "email"],
+      "defaultClientScopes": ["basic", "roles-claim", "profile", "email"],
       "optionalClientScopes": ["commerce:read", "commerce:cart", "commerce:orders.cancel"]
     },
     {
@@ -220,7 +386,7 @@
       "attributes": {
         "pkce.code.challenge.method": "S256"
       },
-      "defaultClientScopes": ["roles-claim"],
+      "defaultClientScopes": ["basic", "roles-claim"],
       "optionalClientScopes": ["commerce:read", "commerce:cart", "commerce:orders.cancel"]
     },
     {
@@ -231,7 +397,7 @@
       "secret": "${PRIVACY_SERVICE_CLIENT_SECRET}",
       "standardFlowEnabled": false,
       "serviceAccountsEnabled": true,
-      "defaultClientScopes": ["roles-claim"]
+      "defaultClientScopes": ["basic", "roles-claim"]
     },
     {
       "clientId": "backoffice-bff",
@@ -241,7 +407,7 @@
       "secret": "${BACKOFFICE_BFF_CLIENT_SECRET}",
       "standardFlowEnabled": false,
       "serviceAccountsEnabled": true,
-      "defaultClientScopes": ["roles-claim"]
+      "defaultClientScopes": ["basic", "roles-claim"]
     }
   ],
   "users": [

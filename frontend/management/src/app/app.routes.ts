@@ -10,27 +10,27 @@ export const routes: Routes = [
     children: [
       {
         path: 'products',
-        title: 'Sản phẩm',
+        title: 'Products',
         loadComponent: () => import('./products/products-page.component').then((m) => m.ProductsPageComponent),
       },
       {
         path: 'products/new',
-        title: 'Sản phẩm mới',
+        title: 'New product',
         loadComponent: () => import('./products/product-form-page.component').then((m) => m.ProductFormPageComponent),
       },
       {
         path: 'products/:id',
-        title: 'Sửa sản phẩm',
+        title: 'Edit product',
         loadComponent: () => import('./products/product-form-page.component').then((m) => m.ProductFormPageComponent),
       },
       {
         path: 'categories',
-        title: 'Danh mục',
+        title: 'Categories',
         loadComponent: () => import('./categories/categories-page.component').then((m) => m.CategoriesPageComponent),
       },
       {
         path: 'brands',
-        title: 'Thương hiệu',
+        title: 'Brands',
         loadComponent: () => import('./brands/brands-page.component').then((m) => m.BrandsPageComponent),
       },
       {
@@ -44,22 +44,22 @@ export const routes: Routes = [
           { path: '', pathMatch: 'full', redirectTo: 'attributes' },
           {
             path: 'attributes',
-            title: 'Thuộc tính',
+            title: 'Attributes',
             loadComponent: () => import('./catalog/attributes-page.component').then((m) => m.AttributesPageComponent),
           },
           {
             path: 'groups',
-            title: 'Nhóm hiển thị',
+            title: 'Attribute groups',
             loadComponent: () => import('./catalog/groups-page.component').then((m) => m.GroupsPageComponent),
           },
           {
             path: 'templates',
-            title: 'Mẫu theo danh mục',
+            title: 'Category templates',
             loadComponent: () => import('./catalog/templates-page.component').then((m) => m.TemplatesPageComponent),
           },
           {
             path: 'specifications',
-            title: 'Thông số tự do',
+            title: 'Specifications',
             loadComponent: () =>
               import('./catalog/specifications-page.component').then((m) => m.SpecificationsPageComponent),
           },
@@ -67,57 +67,57 @@ export const routes: Routes = [
       },
       {
         path: 'inventory',
-        title: 'Tồn kho',
+        title: 'Inventory',
         loadComponent: () => import('./inventory/inventory-page.component').then((m) => m.InventoryPageComponent),
       },
       {
         path: 'orders',
-        title: 'Đơn hàng',
+        title: 'Orders',
         loadComponent: () => import('./orders/orders-page.component').then((m) => m.OrdersPageComponent),
       },
       {
         path: 'promotions',
-        title: 'Khuyến mãi',
+        title: 'Promotions',
         loadComponent: () => import('./promotions/promotions-page.component').then((m) => m.PromotionsPageComponent),
       },
       {
         path: 'returns',
-        title: 'Trả hàng',
+        title: 'Returns',
         loadComponent: () => import('./returns/returns-page.component').then((m) => m.ReturnsPageComponent),
       },
       {
         path: 'disputes',
-        title: 'Tranh chấp thanh toán',
+        title: 'Payment disputes',
         loadComponent: () => import('./disputes/disputes-page.component').then((m) => m.DisputesPageComponent),
       },
       {
         path: 'claims',
-        title: 'Khiếu nại đơn hàng',
+        title: 'Order claims',
         loadComponent: () => import('./claims/claims-page.component').then((m) => m.ClaimsPageComponent),
       },
       {
         path: 'support',
-        title: 'Hỗ trợ khách',
+        title: 'Customer support',
         loadComponent: () => import('./support/support-page.component').then((m) => m.SupportPageComponent),
       },
       {
         path: 'customers',
-        title: 'Tra cứu khách',
+        title: 'Customer lookup',
         loadComponent: () => import('./customers/customers-page.component').then((m) => m.CustomersPageComponent),
       },
       {
         path: 'reviews',
-        title: 'Đánh giá',
+        title: 'Reviews',
         loadComponent: () => import('./reviews/reviews-page.component').then((m) => m.ReviewsPageComponent),
       },
       {
         path: 'questions',
-        title: 'Hỏi đáp sản phẩm',
+        title: 'Product Q&A',
         loadComponent: () => import('./questions/questions-page.component').then((m) => m.QuestionsPageComponent),
       },
       {
         path: 'broadcasts',
-        title: 'Thông báo hàng loạt',
+        title: 'Broadcasts',
         loadComponent: () => import('./notifications/broadcasts-page.component').then((m) => m.BroadcastsPageComponent),
       },
       {
@@ -127,12 +127,12 @@ export const routes: Routes = [
       },
       {
         path: 'suppliers',
-        title: 'Gian hàng',
+        title: 'Stores',
         loadComponent: () => import('./suppliers/suppliers-page.component').then((m) => m.SuppliersPageComponent),
       },
       {
         path: 'ledger',
-        title: 'Sổ cái',
+        title: 'Ledger',
         loadComponent: () => import('./ledger/ledger-page.component').then((m) => m.LedgerPageComponent),
       },
     ],

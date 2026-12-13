@@ -29,19 +29,19 @@ const PAGE_SIZE = 20;
   imports: [FormsModule],
   template: `
     <form class="card row" (ngSubmit)="page = 1; load()">
-      <label>Trạng thái
+      <label>Status
         <select name="status" [(ngModel)]="status">
-          <option value="">Tất cả</option>
+          <option value="">All</option>
           @for (s of statuses; track s) {
             <option [value]="s">{{ statusLabels[s] }}</option>
           }
         </select>
       </label>
-      <label class="grow">Tên/slug <input name="q" [(ngModel)]="query" maxlength="200" /></label>
-      <button type="submit">Lọc</button>
+      <label class="grow">Name/slug <input name="q" [(ngModel)]="query" maxlength="200" /></label>
+      <button type="submit">Filter</button>
     </form>
     <table>
-      <thead><tr><th>Gian hàng</th><th>Liên hệ</th><th>Chủ</th><th>Đăng ký</th><th>Trạng thái</th><th></th></tr></thead>
+      <thead><tr><th>Store</th><th>Contact</th><th>Owner</th><th>Registered</th><th>Status</th><th></th></tr></thead>
       <tbody>
         @for (s of result()?.items ?? []; track s.id) {
           <tr>
@@ -59,14 +59,14 @@ const PAGE_SIZE = 20;
             </td>
           </tr>
         } @empty {
-          <tr><td colspan="6">Không có gian hàng</td></tr>
+          <tr><td colspan="6">No stores</td></tr>
         }
       </tbody>
     </table>
     <div class="row card">
-      <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; load()">Trước</button>
-      <span>Trang {{ page }} / {{ pages() }} ({{ result()?.totalItems ?? 0 }} gian hàng)</span>
-      <button type="button" class="secondary" [disabled]="page >= pages()" (click)="page = page + 1; load()">Sau</button>
+      <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; load()">Previous</button>
+      <span>Page {{ page }} / {{ pages() }} ({{ result()?.totalItems ?? 0 }} stores)</span>
+      <button type="button" class="secondary" [disabled]="page >= pages()" (click)="page = page + 1; load()">Next</button>
     </div>
   `,
 })
@@ -110,7 +110,7 @@ export class SuppliersPageComponent implements OnInit {
     if (status !== 'ACTIVE' && !window.confirm(`${SUPPLIER_ACTION_LABELS[status]} "${s.name}"?`)) return;
     this.http
       .put<Envelope<Supplier>>(`${this.base}/${encodeURIComponent(s.id)}/status`, { status })
-      .subscribe(feedback(this.notices, 'Đã cập nhật trạng thái gian hàng', () => this.load()));
+      .subscribe(feedback(this.notices, 'Store status updated', () => this.load()));
   }
 
   label(status: string): string {

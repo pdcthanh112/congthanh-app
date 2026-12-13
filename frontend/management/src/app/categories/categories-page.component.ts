@@ -1,8 +1,10 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { NoticeService } from '../catalog/notice.service';
-import { AdminGraphqlService } from '../core/admin-graphql.service';
-import { feedback, loaded } from '../core/feedback';
+import { Component, OnInit, inject, signal } from "@angular/core";
+import { FormsModule } from "@angular/forms";
+import { finalize } from "rxjs";
+import { NoticeService } from "../catalog/notice.service";
+import { AdminGraphqlService } from "../core/admin-graphql.service";
+import { feedback, loaded } from "../core/feedback";
+import { CATEGORY_IMAGE_MAX_BYTES, MediaUploadService, validateImageFile } from "../core/media-upload.service";
 
 interface CategoryRow {
   id: string;
@@ -12,7 +14,7 @@ interface CategoryRow {
   image: string | null;
   parentId: string | null;
   sortOrder: number;
-  status: 'ACTIVE' | 'INACTIVE';
+  status: "ACTIVE" | "INACTIVE";
   version: number;
 }
 
@@ -32,7 +34,7 @@ interface CategoryDraft {
   parentId: string | null;
 }
 
-const FIELDS = 'id name slug description image parentId sortOrder status version';
+const FIELDS = "id name slug description image parentId sortOrder status version";
 const LIST = `query AdminCategories($parentId: ID) { categories(parentId: $parentId, includeInactive: true) { ${FIELDS} } }`;
 const CREATE = `mutation CreateCategory($input: CreateCategoryInput!) { createCategory(input: $input) { ${FIELDS} } }`;
 const UPDATE = `mutation UpdateCategory($input: UpdateCategoryInput!) { updateCategory(input: $input) { ${FIELDS} } }`;
@@ -40,90 +42,124 @@ const MOVE = `mutation MoveCategory($input: MoveCategoryInput!) { moveCategory(i
 const SET_ACTIVE = `mutation SetCategoryActive($id: ID!, $active: Boolean!, $version: Int!) {
   setCategoryActive(id: $id, active: $active, version: $version) { ${FIELDS} } }`;
 
-/** Cây danh mục: mở từng nhánh, tạo danh mục gốc/con, sửa, chuyển nhánh, bật/tắt. */
 @Component({
-  selector: 'app-categories-page',
+  selector: "app-categories-page",
   standalone: true,
   imports: [FormsModule],
   template: `
     <div class="row card">
-      <button type="button" (click)="startCreate(null)">Thêm danh mục gốc</button>
-      <span class="hint">Tắt danh mục thì danh mục và sản phẩm bên dưới không hiện ở storefront.</span>
+      <button type="button" (click)="startCreate(null)">Add root category</button>
+      <span class="hint">Disabling a category hides it and its products from the storefront.</span>
     </div>
 
     @if (draft(); as d) {
       <form class="card grid" (ngSubmit)="save(d)">
-        <h3 class="wide">{{ d.id ? 'Sửa danh mục' : 'Danh mục mới' }}{{ d.parentId ? ' (con của ' + nameOf(d.parentId) + ')' : '' }}</h3>
-        <label>Tên <input name="name" [(ngModel)]="d.name" required maxlength="255" /></label>
-        <label>Slug <input name="slug" [(ngModel)]="d.slug" maxlength="255" placeholder="tự sinh nếu bỏ trống" /></label>
-        <label>Ảnh (URL) <input name="image" [(ngModel)]="d.image" maxlength="1024" /></label>
-        <label>Thứ tự <input type="number" name="sortOrder" [(ngModel)]="d.sortOrder" /></label>
-        <label class="wide">Mô tả <textarea name="description" rows="3" [(ngModel)]="d.description"></textarea></label>
+        <h3 class="wide">{{ d.id ? "Edit category" : "New category" }}{{ d.parentId ? " (child of " + nameOf(d.parentId) + ")" : "" }}</h3>
+        <label>Name <input name="name" [(ngModel)]="d.name" required maxlength="255" /></label>
+        <label>Slug <input name="slug" [(ngModel)]="d.slug" maxlength="255" placeholder="auto-generated if empty" /></label>
+        <label>Image (URL) <input name="image" [(ngModel)]="d.image" maxlength="1024" /></label>
+        <label
+          >Upload image/icon (JPEG, PNG, WebP, AVIF, up to 5 MB; square recommended)
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" [disabled]="uploading()" (change)="upload($event, d)" />
+        </label>
+        @if (uploading()) {
+          <p class="hint wide">Uploading image...</p>
+        }
+        @if (d.image.trim()) {
+          <img class="wide icon-large" [src]="d.image" [alt]="d.name" width="96" height="96" />
+        }
+        <label>Order <input type="number" name="sortOrder" [(ngModel)]="d.sortOrder" /></label>
+        <label class="wide">Description <textarea name="description" rows="3" [(ngModel)]="d.description"></textarea></label>
         <div class="row wide">
-          <button type="submit" [disabled]="!d.name.trim()">Lưu</button>
-          <button type="button" class="secondary" (click)="draft.set(null)">Huỷ</button>
+          <button type="submit" [disabled]="!d.name.trim() || uploading()">Save</button>
+          <button type="button" class="secondary" (click)="draft.set(null)">Cancel</button>
         </div>
       </form>
     }
 
     @if (moving(); as m) {
       <form class="card row" (ngSubmit)="move(m)">
-        <span>Chuyển "{{ m.name }}" vào</span>
+        <span>Move "{{ m.name }}" under</span>
         <select name="target" [(ngModel)]="moveTarget">
-          <option [ngValue]="null">(gốc)</option>
+          <option [ngValue]="null">(root)</option>
           @for (n of nodes(); track n.id) {
             @if (n.id !== m.id) {
               <option [ngValue]="n.id">{{ indent(n) }}{{ n.name }}</option>
             }
           }
         </select>
-        <button type="submit">Chuyển</button>
-        <button type="button" class="secondary" (click)="moving.set(null)">Huỷ</button>
-        <span class="hint">Chỉ liệt kê các nhánh đang mở.</span>
+        <button type="submit">Move</button>
+        <button type="button" class="secondary" (click)="moving.set(null)">Cancel</button>
+        <span class="hint">Only expanded branches are listed.</span>
       </form>
     }
 
     <table>
       <thead>
-        <tr><th>Tên</th><th>Slug</th><th class="right">Thứ tự</th><th>Trạng thái</th><th></th></tr>
+        <tr>
+          <th>Name</th>
+          <th>Slug</th>
+          <th class="right">Order</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
       </thead>
       <tbody>
         @for (n of nodes(); track n.id) {
           <tr [class.hint]="n.status === 'INACTIVE'">
             <td>
               <span [style.padding-left.px]="n.depth * 20"></span>
-              <button type="button" class="secondary" (click)="toggle(n)" [attr.aria-label]="n.expanded ? 'Thu gọn' : 'Mở'">
-                {{ n.expanded ? '−' : '+' }}
+              <button type="button" class="secondary" (click)="toggle(n)" [attr.aria-label]="n.expanded ? 'Collapse' : 'Expand'">
+                {{ n.expanded ? "−" : "+" }}
               </button>
+              @if (n.image) {
+                <img class="icon" [src]="n.image" alt="" width="24" height="24" />
+              }
               {{ n.name }}
             </td>
             <td class="mono">{{ n.slug }}</td>
             <td class="right">{{ n.sortOrder }}</td>
-            <td>{{ n.status === 'ACTIVE' ? 'Đang bật' : 'Đã tắt' }}</td>
+            <td>{{ n.status === "ACTIVE" ? "Enabled" : "Disabled" }}</td>
             <td class="row">
-              <button type="button" class="secondary" (click)="startCreate(n.id)">Thêm con</button>
-              <button type="button" class="secondary" (click)="startEdit(n)">Sửa</button>
-              <button type="button" class="secondary" (click)="startMove(n)">Chuyển</button>
+              <button type="button" class="secondary" (click)="startCreate(n.id)">Add child</button>
+              <button type="button" class="secondary" (click)="startEdit(n)">Edit</button>
+              <button type="button" class="secondary" (click)="startMove(n)">Move</button>
               <button type="button" [class.danger]="n.status === 'ACTIVE'" (click)="setActive(n)">
-                {{ n.status === 'ACTIVE' ? 'Tắt' : 'Bật' }}
+                {{ n.status === "ACTIVE" ? "Disable" : "Enable" }}
               </button>
             </td>
           </tr>
         } @empty {
-          <tr><td colspan="5">Chưa có danh mục</td></tr>
+          <tr>
+            <td colspan="5">No categories yet</td>
+          </tr>
         }
       </tbody>
     </table>
+  `,
+  styles: `
+    .icon {
+      vertical-align: middle;
+      object-fit: contain;
+    }
+    .icon-large {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      border-radius: 8px;
+    }
   `,
 })
 export class CategoriesPageComponent implements OnInit {
   private readonly gql = inject(AdminGraphqlService);
   private readonly notices = inject(NoticeService);
+  private readonly media = inject(MediaUploadService);
   /** Danh sách phẳng theo thứ tự hiển thị của cây (nhánh đã mở chèn ngay sau cha). */
   readonly nodes = signal<CategoryNode[]>([]);
   readonly draft = signal<CategoryDraft | null>(null);
   readonly moving = signal<CategoryNode | null>(null);
   moveTarget: string | null = null;
+  readonly uploading = signal(false);
 
   ngOnInit(): void {
     this.reload();
@@ -142,9 +178,27 @@ export class CategoriesPageComponent implements OnInit {
     });
   }
 
+  /** Tải ảnh lên media-service (mục đích CATEGORY_IMAGE, chỉ admin) rồi điền URL công khai vào ô Ảnh. */
+  upload(event: Event, d: CategoryDraft): void {
+    const field = event.target as HTMLInputElement;
+    const file = field.files?.[0];
+    field.value = "";
+    if (!file) return;
+    const invalid = validateImageFile(file, CATEGORY_IMAGE_MAX_BYTES);
+    if (invalid) {
+      this.notices.error(invalid);
+      return;
+    }
+    this.uploading.set(true);
+    this.media
+      .upload("CATEGORY_IMAGE", file)
+      .pipe(finalize(() => this.uploading.set(false)))
+      .subscribe(feedback(this.notices, "Image uploaded", (m) => (d.image = m.url)));
+  }
+
   startCreate(parentId: string | null): void {
     this.moving.set(null);
-    this.draft.set({ id: null, version: 0, name: '', slug: '', description: '', image: '', sortOrder: 0, parentId });
+    this.draft.set({ id: null, version: 0, name: "", slug: "", description: "", image: "", sortOrder: 0, parentId });
   }
 
   startEdit(n: CategoryNode): void {
@@ -154,8 +208,8 @@ export class CategoriesPageComponent implements OnInit {
       version: n.version,
       name: n.name,
       slug: n.slug,
-      description: n.description ?? '',
-      image: n.image ?? '',
+      description: n.description ?? "",
+      image: n.image ?? "",
       sortOrder: n.sortOrder,
       parentId: null,
     });
@@ -176,24 +230,20 @@ export class CategoriesPageComponent implements OnInit {
       sortOrder: Number(d.sortOrder) || 0,
     };
     const request =
-      d.id === null
-        ? this.gql.request(CREATE, { input: { ...common, parentId: d.parentId } })
-        : this.gql.request(UPDATE, { input: { ...common, id: d.id, version: d.version } });
-    request.subscribe(feedback(this.notices, 'Đã lưu danh mục', () => this.afterWrite()));
+      d.id === null ? this.gql.request(CREATE, { input: { ...common, parentId: d.parentId } }) : this.gql.request(UPDATE, { input: { ...common, id: d.id, version: d.version } });
+    request.subscribe(feedback(this.notices, "Category saved", () => this.afterWrite()));
   }
 
   move(n: CategoryNode): void {
-    this.gql
-      .request(MOVE, { input: { id: n.id, parentId: this.moveTarget, version: n.version } })
-      .subscribe(feedback(this.notices, 'Đã chuyển danh mục', () => this.afterWrite()));
+    this.gql.request(MOVE, { input: { id: n.id, parentId: this.moveTarget, version: n.version } }).subscribe(feedback(this.notices, "Category moved", () => this.afterWrite()));
   }
 
   setActive(n: CategoryNode): void {
-    const active = n.status !== 'ACTIVE';
-    if (!active && !window.confirm(`Tắt danh mục "${n.name}"?`)) return;
+    const active = n.status !== "ACTIVE";
+    if (!active && !window.confirm(`Disable category "${n.name}"?`)) return;
     this.gql
       .request(SET_ACTIVE, { id: n.id, active, version: n.version })
-      .subscribe(feedback(this.notices, active ? 'Đã bật danh mục' : 'Đã tắt danh mục', () => this.afterWrite()));
+      .subscribe(feedback(this.notices, active ? "Category enabled" : "Category disabled", () => this.afterWrite()));
   }
 
   nameOf(id: string): string {
@@ -201,7 +251,7 @@ export class CategoriesPageComponent implements OnInit {
   }
 
   indent(n: CategoryNode): string {
-    return '— '.repeat(n.depth);
+    return "— ".repeat(n.depth);
   }
 
   private afterWrite(): void {
@@ -216,9 +266,7 @@ export class CategoriesPageComponent implements OnInit {
   }
 
   private children(parentId: string | null, done: (rows: CategoryRow[]) => void): void {
-    this.gql
-      .request<{ categories: CategoryRow[] }>(LIST, { parentId })
-      .subscribe(loaded(this.notices, (r) => done([...r.categories].sort((a, b) => a.sortOrder - b.sortOrder))));
+    this.gql.request<{ categories: CategoryRow[] }>(LIST, { parentId }).subscribe(loaded(this.notices, (r) => done([...r.categories].sort((a, b) => a.sortOrder - b.sortOrder))));
   }
 
   private withoutDescendants(node: CategoryNode): CategoryNode[] {

@@ -34,36 +34,36 @@ const OPTIONS = `query ProductFormOptions($tagSize: Int!) {
   standalone: true,
   imports: [FormsModule, RouterLink, ProductImagesComponent, ProductVariantsComponent],
   template: `
-    <p><a routerLink="/products">← Danh sách sản phẩm</a></p>
+    <p><a routerLink="/products">← Product list</a></p>
     <form class="card grid" (ngSubmit)="save()">
-      <h3 class="wide">{{ draft.id ? 'Sửa sản phẩm' : 'Sản phẩm mới' }}</h3>
-      <label class="wide">Tên <input name="name" [(ngModel)]="draft.name" required maxlength="255" /></label>
-      <label>Slug <input name="slug" [(ngModel)]="draft.slug" maxlength="255" placeholder="tự sinh nếu bỏ trống" /></label>
+      <h3 class="wide">{{ draft.id ? 'Edit product' : 'New product' }}</h3>
+      <label class="wide">Name <input name="name" [(ngModel)]="draft.name" required maxlength="255" /></label>
+      <label>Slug <input name="slug" [(ngModel)]="draft.slug" maxlength="255" placeholder="auto-generated if empty" /></label>
       <label>SKU <input name="sku" [(ngModel)]="draft.sku" maxlength="64" /></label>
       <label>GTIN/EAN <input name="gtin" [(ngModel)]="draft.gtin" maxlength="14" /></label>
-      <label>Nhà cung cấp <input name="supplier" [(ngModel)]="draft.supplier" maxlength="255" /></label>
-      <label>Giá <input name="price" [(ngModel)]="draft.price" inputmode="decimal" placeholder="ví dụ 199000" /></label>
+      <label>Supplier <input name="supplier" [(ngModel)]="draft.supplier" maxlength="255" /></label>
+      <label>Price <input name="price" [(ngModel)]="draft.price" inputmode="decimal" placeholder="e.g. 199000" /></label>
       <label>Currency <input name="currency" [(ngModel)]="draft.currency" maxlength="3" placeholder="VND, USD..." /></label>
-      <label>Thương hiệu
+      <label>Brand
         <select name="brand" [(ngModel)]="draft.brandId">
-          <option [ngValue]="null">(không)</option>
+          <option [ngValue]="null">(none)</option>
           @for (b of brands(); track b.id) {
             <option [ngValue]="'' + b.id">{{ b.name }}</option>
           }
         </select>
       </label>
       @if (!draft.id) {
-        <label>Trạng thái ban đầu
+        <label>Initial status
           <select name="status" [(ngModel)]="draft.status">
             @for (s of statuses; track s) {
-              <option [value]="s">{{ s === 'ACTIVE' ? 'Đang bán' : 'Ngừng bán' }}</option>
+              <option [value]="s">{{ s === 'ACTIVE' ? 'On sale' : 'Off sale' }}</option>
             }
           </select>
         </label>
       }
-      <label class="inline"><input type="checkbox" name="featured" [(ngModel)]="draft.featured" /> Sản phẩm nổi bật</label>
+      <label class="inline"><input type="checkbox" name="featured" [(ngModel)]="draft.featured" /> Featured product</label>
       <fieldset class="wide">
-        <legend>Danh mục</legend>
+        <legend>Categories</legend>
         <div class="row">
           @for (c of categories(); track c.id) {
             <label class="inline">
@@ -72,14 +72,14 @@ const OPTIONS = `query ProductFormOptions($tagSize: Int!) {
           }
         </div>
       </fieldset>
-      <label class="wide">Mô tả (HTML) <textarea name="description" rows="8" [(ngModel)]="draft.description"></textarea></label>
+      <label class="wide">Description (HTML) <textarea name="description" rows="8" [(ngModel)]="draft.description"></textarea></label>
       @for (e of errors(); track e) {
         <p class="error wide">{{ e }}</p>
       }
       <div class="row wide">
-        <button type="submit">Lưu</button>
+        <button type="submit">Save</button>
         @if (draft.id) {
-          <a [routerLink]="['/catalog/specifications']" [queryParams]="{ productId: draft.id }">Sửa thông số</a>
+          <a [routerLink]="['/catalog/specifications']" [queryParams]="{ productId: draft.id }">Edit specifications</a>
         }
       </div>
     </form>
@@ -93,17 +93,17 @@ const OPTIONS = `query ProductFormOptions($tagSize: Int!) {
               <input type="checkbox" [checked]="selectedTags().has(t.id)" (change)="toggleTag(t.id)" /> {{ t.name }}
             </label>
           } @empty {
-            <span class="hint">Chưa có tag đang bật.</span>
+            <span class="hint">No active tags yet.</span>
           }
         </div>
-        <button type="button" (click)="saveTags()">Lưu tag</button>
+        <button type="button" (click)="saveTags()">Save tags</button>
       </div>
     }
 
     @if (loadedId(); as productId) {
       <app-product-images [productId]="productId" [(images)]="images" />
       @if (parentId(); as parent) {
-        <p class="card">Đây là biến thể của <a [routerLink]="['/products', parent]">sản phẩm #{{ parent }}</a>.</p>
+        <p class="card">This is a variant of <a [routerLink]="['/products', parent]">product #{{ parent }}</a>.</p>
       } @else {
         <app-product-variants [productId]="productId" />
       }
@@ -166,7 +166,7 @@ export class ProductFormPageComponent implements OnInit, OnChanges {
     if (errors.length > 0) return;
     const creating = this.draft.id === null;
     this.api.save(this.draft).subscribe(
-      feedback(this.notices, 'Đã lưu sản phẩm', (saved) => {
+      feedback(this.notices, 'Product saved', (saved) => {
         if (creating) {
           this.router.navigate(['/products', saved.id]);
           return;
@@ -179,7 +179,7 @@ export class ProductFormPageComponent implements OnInit, OnChanges {
   saveTags(): void {
     const id = this.draft.id;
     if (!id) return;
-    this.api.setTags(id, [...this.selectedTags()]).subscribe(feedback(this.notices, 'Đã lưu tag'));
+    this.api.setTags(id, [...this.selectedTags()]).subscribe(feedback(this.notices, 'Tags saved'));
   }
 
   private load(id: string): void {

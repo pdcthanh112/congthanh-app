@@ -2,10 +2,10 @@ export const ATTRIBUTE_DATA_TYPES = ["TEXT", "NUMBER", "BOOLEAN", "MULTI_SELECT"
 export type AttributeDataType = (typeof ATTRIBUTE_DATA_TYPES)[number];
 
 export const DATA_TYPE_LABELS: Record<AttributeDataType, string> = {
-  TEXT: "Chữ",
-  NUMBER: "Số",
-  BOOLEAN: "Có/Không",
-  MULTI_SELECT: "Chọn nhiều",
+  TEXT: "Text",
+  NUMBER: "Number",
+  BOOLEAN: "Yes/No",
+  MULTI_SELECT: "Multi-select",
 };
 
 export interface ProductAttributeDef {

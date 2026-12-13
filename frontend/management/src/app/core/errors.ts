@@ -8,14 +8,14 @@ import { GraphqlRequestError } from './admin-graphql.service';
  */
 export function errorMessage(error: unknown): string {
   if (error instanceof GraphqlRequestError) return graphqlText(error);
-  if (!(error instanceof HttpErrorResponse)) return 'Có lỗi xảy ra, vui lòng thử lại.';
-  if (error.status === 0) return 'Không kết nối được máy chủ.';
-  if (error.status === 401) return 'Phiên đăng nhập đã hết, vui lòng đăng nhập lại.';
-  if (error.status === 403) return 'Bạn không có quyền thực hiện thao tác này.';
-  if (error.status === 409) return conflictText(error) ?? 'Dữ liệu vừa được người khác sửa. Tải lại rồi thử lại.';
-  if (error.status >= 500) return 'Máy chủ đang gặp sự cố, vui lòng thử lại sau.';
+  if (!(error instanceof HttpErrorResponse)) return 'Something went wrong, please try again.';
+  if (error.status === 0) return 'Cannot reach the server.';
+  if (error.status === 401) return 'Your session has expired, please sign in again.';
+  if (error.status === 403) return 'You do not have permission to do this.';
+  if (error.status === 409) return conflictText(error) ?? 'This data was just changed by someone else. Reload and try again.';
+  if (error.status >= 500) return 'The server is having trouble, please try again later.';
   const body = error.error as { detail?: string; message?: string } | null;
-  return body?.detail ?? body?.message ?? 'Yêu cầu không hợp lệ.';
+  return body?.detail ?? body?.message ?? 'Invalid request.';
 }
 
 function conflictText(error: HttpErrorResponse): string | undefined {
@@ -26,14 +26,14 @@ function conflictText(error: HttpErrorResponse): string | undefined {
 function graphqlText(error: GraphqlRequestError): string {
   switch (error.code) {
     case 'UNAUTHENTICATED':
-      return 'Phiên đăng nhập đã hết, vui lòng đăng nhập lại.';
+      return 'Your session has expired, please sign in again.';
     case 'FORBIDDEN':
-      return 'Bạn không có quyền thực hiện thao tác này.';
+      return 'You do not have permission to do this.';
     case 'BAD_USER_INPUT':
     case 'NOT_FOUND':
     case 'CONFLICT':
       return error.message;
     default:
-      return 'Máy chủ đang gặp sự cố, vui lòng thử lại sau.';
+      return 'The server is having trouble, please try again later.';
   }
 }

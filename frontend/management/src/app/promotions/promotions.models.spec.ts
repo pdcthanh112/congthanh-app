@@ -3,17 +3,17 @@ import { emptyPromotionDraft, toPromotionRequest, validatePromotionDraft } from 
 describe('validatePromotionDraft', () => {
   it('giới hạn phần trăm giảm tối đa 100', () => {
     const draft = { ...emptyPromotionDraft(), code: 'SALE', discountValue: '120', currency: 'VND' };
-    expect(validatePromotionDraft(draft)).toEqual(['Phần trăm giảm tối đa 100.']);
+    expect(validatePromotionDraft(draft)).toEqual(['Percentage discount cannot exceed 100.']);
   });
 
   it('bắt buộc currency kể cả khi giảm theo phần trăm', () => {
     const draft = { ...emptyPromotionDraft(), code: 'SALE', discountValue: '10' };
-    expect(validatePromotionDraft(draft)).toEqual(['Cần currency 3 chữ cái (ví dụ VND).']);
+    expect(validatePromotionDraft(draft)).toEqual(['A 3-letter currency is required (e.g. VND).']);
   });
 
   it('yêu cầu kết thúc sau bắt đầu', () => {
     const draft = { ...emptyPromotionDraft(), code: 'SALE', discountValue: '10', currency: 'VND', startsAt: '2026-12-10T00:00', endsAt: '2026-12-01T00:00' };
-    expect(validatePromotionDraft(draft)).toEqual(['Thời điểm kết thúc phải sau thời điểm bắt đầu.']);
+    expect(validatePromotionDraft(draft)).toEqual(['End time must be after start time.']);
   });
 });
 

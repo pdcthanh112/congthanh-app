@@ -10,7 +10,7 @@ import {
 describe('validateProductDraft', () => {
   it('bắt buộc currency khi có giá', () => {
     const draft = { ...emptyProductDraft(), name: 'Áo', categoryIds: ['1'], price: '199000' };
-    expect(validateProductDraft(draft)).toEqual(['Có giá thì phải nhập currency 3 chữ cái (ví dụ VND).']);
+    expect(validateProductDraft(draft)).toEqual(['A price needs a 3-letter currency (e.g. VND).']);
   });
 
   it('chấp nhận bản nháp đủ tên, danh mục, giá và currency', () => {
@@ -20,7 +20,7 @@ describe('validateProductDraft', () => {
 
   it('từ chối giá âm hoặc quá 4 chữ số lẻ', () => {
     const draft = { ...emptyProductDraft(), name: 'Áo', categoryIds: ['1'], currency: 'USD', price: '1.23456' };
-    expect(validateProductDraft(draft)).toContain('Giá phải là số không âm, tối đa 4 chữ số lẻ.');
+    expect(validateProductDraft(draft)).toContain('Price must be a non-negative number with at most 4 decimals.');
   });
 });
 
@@ -51,7 +51,7 @@ describe('toProductDraft', () => {
 
 describe('biến thể', () => {
   it('cần SKU và ít nhất một giá trị tuỳ chọn', () => {
-    expect(validateVariantDraft(emptyVariantDraft())).toEqual(['Cần nhập SKU cho biến thể.', 'Chọn giá trị cho ít nhất một tuỳ chọn.']);
+    expect(validateVariantDraft(emptyVariantDraft())).toEqual(['Variant SKU is required.', 'Pick a value for at least one option.']);
   });
 
   it('chỉ gửi tuỳ chọn có giá trị, currency viết hoa', () => {

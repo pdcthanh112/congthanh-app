@@ -14,11 +14,11 @@ export const BROADCAST_CATEGORIES = ['PROMOTION', 'SYSTEM'] as const;
 export type BroadcastCategory = (typeof BROADCAST_CATEGORIES)[number];
 
 export const BROADCAST_STATUS_LABELS: Partial<Record<string, string>> = {
-  SCHEDULED: 'Đã hẹn giờ',
-  EXPANDING: 'Đang tạo danh sách',
-  SENDING: 'Đang gửi',
-  COMPLETED: 'Đã xong',
-  CANCELLED: 'Đã huỷ',
+  SCHEDULED: 'Scheduled',
+  EXPANDING: 'Building recipient list',
+  SENDING: 'Sending',
+  COMPLETED: 'Completed',
+  CANCELLED: 'Cancelled',
 };
 
 export interface Broadcast {

@@ -140,7 +140,7 @@ spec:
         standardFlowEnabled: true
         directAccessGrantsEnabled: false
         redirectUris:
-          - http://localhost:3001/*
+          - http://localhost:4200/*
           - https://admin.congthanh.vn/*
         webOrigins:
           - +

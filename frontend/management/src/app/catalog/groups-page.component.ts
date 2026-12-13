@@ -15,19 +15,19 @@ const ORDER_STEP = 10;
   imports: [FormsModule],
   template: `
     <form class="card row" (ngSubmit)="create()">
-      <label>Tên nhóm mới <input name="newName" [(ngModel)]="newName" maxlength="255" /></label>
-      <button type="submit" [disabled]="!newName.trim()">Thêm nhóm</button>
+      <label>New group name <input name="newName" [(ngModel)]="newName" maxlength="255" /></label>
+      <button type="submit" [disabled]="!newName.trim()">Add group</button>
     </form>
     <ul class="list">
       @for (g of drafts(); track g.id) {
         <li class="card row">
-          <label>Tên <input [name]="'name-' + g.id" [(ngModel)]="g.name" maxlength="255" /></label>
-          <label>Thứ tự <input type="number" [name]="'order-' + g.id" [(ngModel)]="g.displayOrder" /></label>
-          <button type="button" [disabled]="!g.name.trim()" (click)="save(g)">Lưu</button>
-          <button type="button" class="danger" (click)="remove(g)">Xoá</button>
+          <label>Name <input [name]="'name-' + g.id" [(ngModel)]="g.name" maxlength="255" /></label>
+          <label>Order <input type="number" [name]="'order-' + g.id" [(ngModel)]="g.displayOrder" /></label>
+          <button type="button" [disabled]="!g.name.trim()" (click)="save(g)">Save</button>
+          <button type="button" class="danger" (click)="remove(g)">Delete</button>
         </li>
       } @empty {
-        <li>Chưa có nhóm</li>
+        <li>No groups yet</li>
       }
     </ul>
   `,
@@ -46,16 +46,16 @@ export class GroupsPageComponent implements OnInit {
   create(): void {
     const name = this.newName.trim();
     if (!name) return;
-    this.api.saveGroup(null, name, this.drafts().length * ORDER_STEP).subscribe(this.done('Đã thêm nhóm', () => (this.newName = '')));
+    this.api.saveGroup(null, name, this.drafts().length * ORDER_STEP).subscribe(this.done('Group added', () => (this.newName = '')));
   }
 
   save(g: AttributeGroup): void {
-    this.api.saveGroup(g.id, g.name.trim(), Number(g.displayOrder) || 0).subscribe(this.done('Đã lưu nhóm'));
+    this.api.saveGroup(g.id, g.name.trim(), Number(g.displayOrder) || 0).subscribe(this.done('Group saved'));
   }
 
   remove(g: AttributeGroup): void {
-    if (!window.confirm(`Xoá nhóm "${g.name}"? Các thuộc tính trong nhóm sẽ thành không nhóm.`)) return;
-    this.api.deleteGroup(g.id).subscribe(this.done('Đã xoá nhóm'));
+    if (!window.confirm(`Delete group "${g.name}"? Its attributes will become ungrouped.`)) return;
+    this.api.deleteGroup(g.id).subscribe(this.done('Group deleted'));
   }
 
   private load(): void {

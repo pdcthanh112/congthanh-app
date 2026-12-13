@@ -34,57 +34,57 @@ const DELETE = `mutation DeleteBanner($id: ID!) { deleteBanner(id: $id) }`;
   imports: [FormsModule],
   template: `
     <div class="card row">
-      <span class="grow hint">Thứ tự nhỏ hiện trước. Trang chủ cập nhật sau khoảng một phút.</span>
-      <button type="button" (click)="startCreate()">Thêm banner</button>
+      <span class="grow hint">Lower order shows first. The homepage updates in about a minute.</span>
+      <button type="button" (click)="startCreate()">Add banner</button>
     </div>
     <table>
-      <thead><tr><th>Ảnh</th><th>Tiêu đề / link</th><th class="right">Thứ tự</th><th>Khung giờ</th><th>Trạng thái</th><th></th></tr></thead>
+      <thead><tr><th>Image</th><th>Title / link</th><th class="right">Order</th><th>Schedule</th><th>Status</th><th></th></tr></thead>
       <tbody>
         @for (b of banners(); track b.id) {
           <tr [class.selected]="draft?.id === b.id">
             <td><img [src]="b.imageUrl" [alt]="b.title" width="160" height="50" class="preview" /></td>
-            <td><strong>{{ b.title }}</strong><br /><span class="mono">{{ b.linkUrl || '(không link)' }}</span></td>
+            <td><strong>{{ b.title }}</strong><br /><span class="mono">{{ b.linkUrl || '(no link)' }}</span></td>
             <td class="right">{{ b.sortOrder }}</td>
-            <td>{{ dt(b.startsAt) || 'ngay' }} → {{ dt(b.endsAt) || 'không hết hạn' }}</td>
+            <td>{{ dt(b.startsAt) || 'now' }} → {{ dt(b.endsAt) || 'no expiry' }}</td>
             <td [class.error]="state(b) !== 'SHOWING'">{{ stateLabels[state(b)] }}</td>
             <td>
               <div class="row">
-                <button type="button" class="secondary" (click)="edit(b)">Sửa</button>
-                <button type="button" class="secondary" (click)="toggle(b)">{{ b.active ? 'Tắt' : 'Bật' }}</button>
-                <button type="button" class="danger" (click)="remove(b)">Xoá</button>
+                <button type="button" class="secondary" (click)="edit(b)">Edit</button>
+                <button type="button" class="secondary" (click)="toggle(b)">{{ b.active ? 'Disable' : 'Enable' }}</button>
+                <button type="button" class="danger" (click)="remove(b)">Delete</button>
               </div>
             </td>
           </tr>
         } @empty {
-          <tr><td colspan="6">Chưa có banner; trang chủ sẽ không hiện carousel.</td></tr>
+          <tr><td colspan="6">No banners yet; the homepage will not show a carousel.</td></tr>
         }
       </tbody>
     </table>
 
     @if (draft; as d) {
       <form class="card grid" (ngSubmit)="save(d)">
-        <h3 class="wide">{{ d.id ? 'Sửa banner' : 'Banner mới' }}</h3>
-        <label class="wide">Tiêu đề (mô tả ảnh) <input name="title" [(ngModel)]="d.title" maxlength="120" /></label>
-        <label class="wide">Ảnh (JPEG, PNG, WebP, AVIF, tối đa 10 MB; nên tỉ lệ 16:5)
+        <h3 class="wide">{{ d.id ? 'Edit banner' : 'New banner' }}</h3>
+        <label class="wide">Title (image alt text) <input name="title" [(ngModel)]="d.title" maxlength="120" /></label>
+        <label class="wide">Image (JPEG, PNG, WebP, AVIF, up to 10 MB; 16:5 ratio recommended)
           <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" [disabled]="uploading" (change)="upload($event, d)" />
         </label>
         @if (uploading) {
-          <p class="hint wide">Đang tải ảnh lên...</p>
+          <p class="hint wide">Uploading image...</p>
         }
         @if (d.imageUrl) {
           <img class="wide preview-large" [src]="d.imageUrl" [alt]="d.title" />
         }
-        <label class="wide">Link khi bấm <input name="link" [(ngModel)]="d.linkUrl" maxlength="1500" placeholder="/category/sale hoặc https://..." /></label>
-        <label>Thứ tự <input type="number" min="0" name="sortOrder" [(ngModel)]="d.sortOrder" /></label>
-        <label class="inline"><input type="checkbox" name="active" [(ngModel)]="d.active" /> Đang bật</label>
-        <label>Bắt đầu <input type="datetime-local" name="startsAt" [(ngModel)]="d.startsAt" /></label>
-        <label>Kết thúc <input type="datetime-local" name="endsAt" [(ngModel)]="d.endsAt" /></label>
+        <label class="wide">Click-through link <input name="link" [(ngModel)]="d.linkUrl" maxlength="1500" placeholder="/category/sale or https://..." /></label>
+        <label>Order <input type="number" min="0" name="sortOrder" [(ngModel)]="d.sortOrder" /></label>
+        <label class="inline"><input type="checkbox" name="active" [(ngModel)]="d.active" /> Active</label>
+        <label>Starts <input type="datetime-local" name="startsAt" [(ngModel)]="d.startsAt" /></label>
+        <label>Ends <input type="datetime-local" name="endsAt" [(ngModel)]="d.endsAt" /></label>
         @for (e of errors(); track e) {
           <p class="error wide">{{ e }}</p>
         }
         <div class="row wide">
-          <button type="submit" [disabled]="uploading">Lưu</button>
-          <button type="button" class="secondary" (click)="draft = null">Huỷ</button>
+          <button type="submit" [disabled]="uploading">Save</button>
+          <button type="button" class="secondary" (click)="draft = null">Cancel</button>
         </div>
       </form>
     }
@@ -145,7 +145,7 @@ export class BannersPageComponent implements OnInit {
     this.media
       .upload('BANNER', file)
       .pipe(finalize(() => (this.uploading = false)))
-      .subscribe(feedback(this.notices, 'Đã tải ảnh lên', (m) => (d.imageUrl = m.url)));
+      .subscribe(feedback(this.notices, 'Image uploaded', (m) => (d.imageUrl = m.url)));
   }
 
   save(d: BannerDraft): void {
@@ -155,7 +155,7 @@ export class BannersPageComponent implements OnInit {
     const input = toBannerInput(d);
     const request = d.id === null ? this.gql.request(CREATE, { input }) : this.gql.request(UPDATE, { id: d.id, version: d.version, input });
     request.subscribe(
-      feedback(this.notices, 'Đã lưu banner', () => {
+      feedback(this.notices, 'Banner saved', () => {
         this.draft = null;
         this.load();
       })
@@ -167,13 +167,13 @@ export class BannersPageComponent implements OnInit {
     const input = toBannerInput({ ...toBannerDraft(b), active: !b.active });
     this.gql
       .request(UPDATE, { id: b.id, version: b.version, input })
-      .subscribe(feedback(this.notices, b.active ? 'Đã tắt banner' : 'Đã bật banner', () => this.load()));
+      .subscribe(feedback(this.notices, b.active ? 'Banner disabled' : 'Banner enabled', () => this.load()));
   }
 
   remove(b: Banner): void {
-    if (!window.confirm(`Xoá banner "${b.title}"? Không khôi phục được.`)) return;
+    if (!window.confirm(`Delete banner "${b.title}"? This cannot be undone.`)) return;
     this.gql.request(DELETE, { id: b.id }).subscribe(
-      feedback(this.notices, 'Đã xoá banner', () => {
+      feedback(this.notices, 'Banner deleted', () => {
         if (this.draft?.id === b.id) this.draft = null;
         this.load();
       })

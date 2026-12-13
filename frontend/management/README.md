@@ -24,7 +24,7 @@ npm ci
 npm start
 ```
 
-Mở http://localhost:3001 (cổng này khớp redirect URI của client Keycloak `backoffice-web`). App chuyển sang trang đăng
+Mở http://localhost:4200 (cổng này khớp redirect URI của client Keycloak `backoffice-web`). App chuyển sang trang đăng
 nhập Keycloak (Authorization Code + PKCE). `ng serve` proxy `/api`, `/graphql` và `/admin/graphql` sang gateway
 (`proxy.conf.json`) nên gọi API cùng origin. Khi deploy, đặt app sau cùng domain với gateway hoặc bật CORS cho origin của backoffice ở APISIX.
 

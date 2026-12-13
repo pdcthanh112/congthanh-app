@@ -14,34 +14,34 @@ import { DraftGroup, fromDraft, newKey, toDraft } from './specifications';
   imports: [FormsModule],
   template: `
     <form class="card row" (ngSubmit)="open()">
-      <label>Mã sản phẩm <input name="productId" [(ngModel)]="productId" /></label>
-      <button type="submit" class="secondary" [disabled]="!productId.trim()">Mở</button>
+      <label>Product id <input name="productId" [(ngModel)]="productId" /></label>
+      <button type="submit" class="secondary" [disabled]="!productId.trim()">Open</button>
     </form>
     @if (product(); as p) {
       <h2>{{ p.name }}</h2>
-      <p class="hint">Chỉ để hiển thị. Thông số cần lọc hoặc so sánh hãy khai báo là thuộc tính.</p>
+      <p class="hint">Display only. Declare specs you need to filter or compare as attributes.</p>
       @for (g of groups; track g.key; let gi = $index) {
         <fieldset class="card">
-          <legend>Nhóm {{ gi + 1 }}</legend>
+          <legend>Group {{ gi + 1 }}</legend>
           <div class="row">
-            <label class="grow">Tên nhóm (để trống nếu không cần tiêu đề)
+            <label class="grow">Group name (leave empty for no heading)
               <input [name]="'group-' + g.key" [(ngModel)]="g.name" maxlength="120" />
             </label>
-            <button type="button" class="danger" (click)="removeGroup(g.key)">Bỏ nhóm</button>
+            <button type="button" class="danger" (click)="removeGroup(g.key)">Remove group</button>
           </div>
           @for (item of g.items; track item.key) {
             <div class="row">
-              <label>Tên thông số <input [name]="'name-' + item.key" [(ngModel)]="item.name" maxlength="120" /></label>
-              <label class="grow">Giá trị <input [name]="'value-' + item.key" [(ngModel)]="item.value" maxlength="1000" /></label>
-              <button type="button" class="secondary" (click)="removeItem(g, item.key)">Bỏ</button>
+              <label>Spec name <input [name]="'name-' + item.key" [(ngModel)]="item.name" maxlength="120" /></label>
+              <label class="grow">Value <input [name]="'value-' + item.key" [(ngModel)]="item.value" maxlength="1000" /></label>
+              <button type="button" class="secondary" (click)="removeItem(g, item.key)">Remove</button>
             </div>
           }
-          <button type="button" class="secondary" (click)="addItem(g)">Thêm dòng</button>
+          <button type="button" class="secondary" (click)="addItem(g)">Add row</button>
         </fieldset>
       }
       <div class="row">
-        <button type="button" class="secondary" (click)="addGroup()">Thêm nhóm</button>
-        <button type="button" [disabled]="saving" (click)="save(p)">Lưu</button>
+        <button type="button" class="secondary" (click)="addGroup()">Add group</button>
+        <button type="button" [disabled]="saving" (click)="save(p)">Save</button>
       </div>
     }
   `,
@@ -96,7 +96,7 @@ export class SpecificationsPageComponent implements OnInit {
     this.api.saveSpecifications(p.id, p.version, fromDraft(this.groups)).subscribe({
       next: (saved) => {
         this.saving = false;
-        this.notices.success('Đã lưu thông số');
+        this.notices.success('Specifications saved');
         this.show(saved);
       },
       error: (e: unknown) => {

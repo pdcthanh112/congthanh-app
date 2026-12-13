@@ -10,24 +10,24 @@ const RETURN_STATUSES = ['REQUESTED', 'APPROVED', 'RECEIVED', 'REFUND_PENDING', 
 type ReturnStatus = (typeof RETURN_STATUSES)[number];
 
 const STATUS_LABELS: Record<ReturnStatus, string> = {
-  REQUESTED: 'Chờ duyệt',
-  APPROVED: 'Đã duyệt, chờ nhận hàng',
-  RECEIVED: 'Đã nhận hàng',
-  REFUND_PENDING: 'Đang hoàn tiền',
-  REFUND_FAILED: 'Hoàn tiền lỗi',
-  REFUNDED: 'Đã hoàn tiền',
-  REJECTED: 'Từ chối',
-  CANCELLED: 'Khách huỷ',
+  REQUESTED: 'Pending approval',
+  APPROVED: 'Approved, awaiting items',
+  RECEIVED: 'Items received',
+  REFUND_PENDING: 'Refund pending',
+  REFUND_FAILED: 'Refund failed',
+  REFUNDED: 'Refunded',
+  REJECTED: 'Rejected',
+  CANCELLED: 'Cancelled by customer',
 };
 
 const CONDITIONS = ['PASSED', 'DAMAGED', 'MISSING', 'NOT_OURS'] as const;
 type ItemCondition = (typeof CONDITIONS)[number];
 
 const CONDITION_LABELS: Record<ItemCondition, string> = {
-  PASSED: 'Đạt',
-  DAMAGED: 'Hư hỏng',
-  MISSING: 'Thiếu',
-  NOT_OURS: 'Không phải hàng shop',
+  PASSED: 'Passed',
+  DAMAGED: 'Damaged',
+  MISSING: 'Missing',
+  NOT_OURS: 'Not our item',
 };
 
 /** Số yêu cầu tối đa mỗi lần tải. */
@@ -55,25 +55,25 @@ interface ReturnRequest {
   imports: [FormsModule],
   template: `
     <div class="card row">
-      <label>Trạng thái
+      <label>Status
         <select name="status" [(ngModel)]="status" (ngModelChange)="load()">
           @for (s of statuses; track s) {
             <option [value]="s">{{ labels[s] }}</option>
           }
         </select>
       </label>
-      <button type="button" class="secondary" (click)="load()">Làm mới</button>
+      <button type="button" class="secondary" (click)="load()">Refresh</button>
     </div>
 
     @for (r of returns(); track r.id) {
       <div class="card">
         <div class="row">
-          <strong class="grow">{{ r.rmaCode }} · đơn <span class="mono">#{{ r.orderId }}</span></strong>
+          <strong class="grow">{{ r.rmaCode }} · order <span class="mono">#{{ r.orderId }}</span></strong>
           <span>{{ labels[r.status] }}</span>
         </div>
-        <p class="hint">Khách <span class="mono">{{ r.customerId }}</span> · {{ dt(r.createdAt) }} · hoàn qua {{ r.refundMethod }}</p>
+        <p class="hint">Customer <span class="mono">{{ r.customerId }}</span> · {{ dt(r.createdAt) }} · refund via {{ r.refundMethod }}</p>
         <table>
-          <thead><tr><th>Sản phẩm</th><th class="right">SL</th><th>Lý do</th><th class="right">Đơn giá</th><th>Tình trạng</th></tr></thead>
+          <thead><tr><th>Product</th><th class="right">Qty</th><th>Reason</th><th class="right">Unit price</th><th>Condition</th></tr></thead>
           <tbody>
             @for (l of r.lines; track l.productId) {
               <tr>
@@ -97,7 +97,7 @@ interface ReturnRequest {
           </tbody>
         </table>
         @if (r.refundAmount !== null) {
-          <p>Hoàn: {{ money(r.refundAmount, r.currency) }}{{ r.restockingFee ? ' (phí nhập kho ' + money(r.restockingFee, r.currency) + ')' : '' }}</p>
+          <p>Refund: {{ money(r.refundAmount, r.currency) }}{{ r.restockingFee ? ' (restocking fee ' + money(r.restockingFee, r.currency) + ')' : '' }}</p>
         }
         @if (r.note) {
           <p><em>{{ r.note }}</em></p>
@@ -105,21 +105,21 @@ interface ReturnRequest {
         <div class="row">
           @switch (r.status) {
             @case ('REQUESTED') {
-              <button type="button" (click)="approve(r)">Duyệt</button>
-              <input class="grow" [name]="'reason-' + r.id" [(ngModel)]="reasons[r.id]" placeholder="Lý do từ chối" maxlength="500" />
-              <button type="button" class="danger" [disabled]="!reasons[r.id]?.trim()" (click)="reject(r)">Từ chối</button>
+              <button type="button" (click)="approve(r)">Approve</button>
+              <input class="grow" [name]="'reason-' + r.id" [(ngModel)]="reasons[r.id]" placeholder="Rejection reason" maxlength="500" />
+              <button type="button" class="danger" [disabled]="!reasons[r.id]?.trim()" (click)="reject(r)">Reject</button>
             }
             @case ('APPROVED') {
-              <button type="button" (click)="receive(r)">Xác nhận đã nhận hàng</button>
+              <button type="button" (click)="receive(r)">Confirm items received</button>
             }
             @case ('REFUND_FAILED') {
-              <button type="button" (click)="retry(r)">Thử hoàn tiền lại</button>
+              <button type="button" (click)="retry(r)">Retry refund</button>
             }
           }
         </div>
       </div>
     } @empty {
-      <p class="card">Không có yêu cầu</p>
+      <p class="card">No requests</p>
     }
   `,
 })
@@ -152,22 +152,22 @@ export class ReturnsPageComponent implements OnInit {
   }
 
   approve(r: ReturnRequest): void {
-    this.http.post(`${this.base}/${r.id}/approve`, {}).subscribe(feedback(this.notices, `Đã duyệt ${r.rmaCode}`, () => this.load()));
+    this.http.post(`${this.base}/${r.id}/approve`, {}).subscribe(feedback(this.notices, `Approved ${r.rmaCode}`, () => this.load()));
   }
 
   reject(r: ReturnRequest): void {
     this.http
       .post(`${this.base}/${r.id}/reject`, { reason: (this.reasons[r.id] ?? '').trim() })
-      .subscribe(feedback(this.notices, `Đã từ chối ${r.rmaCode}`, () => this.load()));
+      .subscribe(feedback(this.notices, `Rejected ${r.rmaCode}`, () => this.load()));
   }
 
   receive(r: ReturnRequest): void {
     const lines = Object.entries(this.conditions[r.id]).map(([productId, condition]) => ({ productId, condition }));
-    this.http.post(`${this.base}/${r.id}/receive`, { lines }).subscribe(feedback(this.notices, `Đã nhận hàng ${r.rmaCode}`, () => this.load()));
+    this.http.post(`${this.base}/${r.id}/receive`, { lines }).subscribe(feedback(this.notices, `Received ${r.rmaCode}`, () => this.load()));
   }
 
   retry(r: ReturnRequest): void {
-    this.http.post(`${this.base}/${r.id}/retry-refund`, {}).subscribe(feedback(this.notices, 'Đã gửi lại lệnh hoàn tiền', () => this.load()));
+    this.http.post(`${this.base}/${r.id}/retry-refund`, {}).subscribe(feedback(this.notices, 'Refund resubmitted', () => this.load()));
   }
 
   money(amount: number | null, currency: string): string {

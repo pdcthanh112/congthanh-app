@@ -26,38 +26,38 @@ const UPDATE = `mutation UpdateTag($id: Int!, $name: String, $status: TagStatus)
   imports: [FormsModule],
   template: `
     <form class="card row" (ngSubmit)="create()">
-      <label>Tag mới <input name="newName" [(ngModel)]="newName" maxlength="100" /></label>
-      <button type="submit" [disabled]="!newName.trim()">Thêm tag</button>
+      <label>New tag <input name="newName" [(ngModel)]="newName" maxlength="100" /></label>
+      <button type="submit" [disabled]="!newName.trim()">Add tag</button>
       <span class="grow"></span>
-      <label>Trạng thái
+      <label>Status
         <select name="status" [(ngModel)]="status" (ngModelChange)="page = 1; load()">
-          <option [ngValue]="null">Tất cả</option>
-          <option value="ACTIVE">Đang bật</option>
-          <option value="INACTIVE">Đã tắt</option>
+          <option [ngValue]="null">All</option>
+          <option value="ACTIVE">Enabled</option>
+          <option value="INACTIVE">Disabled</option>
         </select>
       </label>
     </form>
     <table>
-      <thead><tr><th>Tên</th><th>Trạng thái</th><th></th></tr></thead>
+      <thead><tr><th>Name</th><th>Status</th><th></th></tr></thead>
       <tbody>
         @for (t of tags(); track t.id) {
           <tr>
             <td><input [name]="'name-' + t.id" [(ngModel)]="t.name" maxlength="100" /></td>
-            <td>{{ t.status === 'ACTIVE' ? 'Đang bật' : 'Đã tắt' }}</td>
+            <td>{{ t.status === 'ACTIVE' ? 'Enabled' : 'Disabled' }}</td>
             <td class="row">
-              <button type="button" [disabled]="!t.name.trim()" (click)="rename(t)">Lưu tên</button>
-              <button type="button" class="secondary" (click)="toggle(t)">{{ t.status === 'ACTIVE' ? 'Tắt' : 'Bật' }}</button>
+              <button type="button" [disabled]="!t.name.trim()" (click)="rename(t)">Save name</button>
+              <button type="button" class="secondary" (click)="toggle(t)">{{ t.status === 'ACTIVE' ? 'Disable' : 'Enable' }}</button>
             </td>
           </tr>
         } @empty {
-          <tr><td colspan="3">Không có tag</td></tr>
+          <tr><td colspan="3">No tags</td></tr>
         }
       </tbody>
     </table>
     <div class="row card">
-      <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; load()">Trước</button>
-      <span>Trang {{ page }} / {{ pages() }} ({{ total() }} tag)</span>
-      <button type="button" class="secondary" [disabled]="page >= pages()" (click)="page = page + 1; load()">Sau</button>
+      <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; load()">Previous</button>
+      <span>Page {{ page }} / {{ pages() }} ({{ total() }} tag)</span>
+      <button type="button" class="secondary" [disabled]="page >= pages()" (click)="page = page + 1; load()">Next</button>
     </div>
   `,
 })
@@ -82,7 +82,7 @@ export class TagsPageComponent implements OnInit {
     this.gql
       .request(CREATE, { name: this.newName.trim() })
       .subscribe(
-        feedback(this.notices, 'Đã thêm tag', () => {
+        feedback(this.notices, 'Tag added', () => {
           this.newName = '';
           this.load();
         })
@@ -90,12 +90,12 @@ export class TagsPageComponent implements OnInit {
   }
 
   rename(t: Tag): void {
-    this.gql.request(UPDATE, { id: t.id, name: t.name.trim() }).subscribe(feedback(this.notices, 'Đã đổi tên tag', () => this.load()));
+    this.gql.request(UPDATE, { id: t.id, name: t.name.trim() }).subscribe(feedback(this.notices, 'Tag renamed', () => this.load()));
   }
 
   toggle(t: Tag): void {
     const status: TagStatus = t.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
-    this.gql.request(UPDATE, { id: t.id, status }).subscribe(feedback(this.notices, 'Đã cập nhật tag', () => this.load()));
+    this.gql.request(UPDATE, { id: t.id, status }).subscribe(feedback(this.notices, 'Tag updated', () => this.load()));
   }
 
   load(): void {

@@ -14,52 +14,52 @@ const CODE_PATTERN = /^[a-z][a-z0-9_]{0,63}$/;
   template: `
     <form [formGroup]="form" (ngSubmit)="submit()" class="card grid">
       <label
-        >Tên
+        >Name
         <input formControlName="name" maxlength="255" />
         @if (form.controls.name.touched && form.controls.name.invalid) {
-          <small class="error">Bắt buộc nhập</small>
+          <small class="error">Required</small>
         }
       </label>
       <label
-        >Mã (code)
+        >Code
         <input formControlName="code" maxlength="64" />
         @if (form.controls.code.invalid) {
-          <small class="error">Chữ thường, số và _, bắt đầu bằng chữ</small>
+          <small class="error">Lowercase letters, digits and _, starting with a letter</small>
         }
         @if (form.errors?.["codeNeeded"]) {
-          <small class="error">Thuộc tính dùng làm bộ lọc phải có mã</small>
+          <small class="error">Filterable attributes need a code</small>
         }
       </label>
       <label
-        >Kiểu dữ liệu
+        >Data type
         <select formControlName="dataType">
           @for (type of dataTypes; track type) {
             <option [value]="type">{{ labels[type] }}</option>
           }
         </select>
       </label>
-      <label>Đơn vị <input formControlName="unit" maxlength="16" /></label>
+      <label>Unit <input formControlName="unit" maxlength="16" /></label>
       <label
-        >Nhóm
+        >Group
         <select formControlName="groupId">
-          <option value="">Không nhóm</option>
+          <option value="">No group</option>
           @for (g of groups; track g.id) {
             <option [value]="g.id">{{ g.name }}</option>
           }
         </select>
       </label>
-      <label>Thứ tự <input type="number" formControlName="displayOrder" /></label>
-      <label class="inline"><input type="checkbox" formControlName="filterable" /> Dùng làm bộ lọc</label>
-      <label class="inline"><input type="checkbox" formControlName="searchable" /> Đưa vào tìm kiếm</label>
+      <label>Order <input type="number" formControlName="displayOrder" /></label>
+      <label class="inline"><input type="checkbox" formControlName="filterable" /> Use as filter</label>
+      <label class="inline"><input type="checkbox" formControlName="searchable" /> Include in search</label>
       @if (allowsOptions()) {
         <label class="wide"
-          >Giá trị cho phép (mỗi dòng một giá trị, để trống = nhập tự do)
+          >Allowed values (one per line, empty = free text)
           <textarea rows="5" formControlName="optionsText"></textarea>
         </label>
       }
       <div class="wide actions">
-        <button type="submit" [disabled]="saving">Lưu</button>
-        <button type="button" class="secondary" (click)="closed.emit()">Đóng</button>
+        <button type="submit" [disabled]="saving">Save</button>
+        <button type="button" class="secondary" (click)="closed.emit()">Close</button>
       </div>
     </form>
   `,
@@ -141,7 +141,7 @@ export class AttributeFormComponent implements OnInit {
       .subscribe({
         next: () => {
           this.saving = false;
-          this.notices.success("Đã lưu thuộc tính");
+          this.notices.success("Attribute saved");
           this.saved.emit();
         },
         error: (e: unknown) => {

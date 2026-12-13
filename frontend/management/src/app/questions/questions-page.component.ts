@@ -29,7 +29,7 @@ interface AdminQuestion {
   product: { id: string; name: string };
 }
 
-const ROLE_LABELS: Record<AnswerRole, string> = { CUSTOMER: 'Khách', SELLER: 'Người bán', STAFF: 'Nhân viên' };
+const ROLE_LABELS: Record<AnswerRole, string> = { CUSTOMER: 'Customer', SELLER: 'Seller', STAFF: 'Staff' };
 
 /** Số câu hỏi mỗi trang. */
 const PAGE_SIZE = 20;
@@ -50,15 +50,15 @@ const MODERATE_ANSWER = `mutation ModerateProductAnswer($id: ID!, $status: Revie
   imports: [FormsModule],
   template: `
     <form class="card row" (ngSubmit)="page = 1; load()">
-      <label>Trạng thái
+      <label>Status
         <select name="status" [(ngModel)]="status">
-          <option [ngValue]="null">Tất cả</option>
-          <option value="PUBLISHED">Đang hiện</option>
-          <option value="HIDDEN">Đã ẩn</option>
+          <option [ngValue]="null">All</option>
+          <option value="PUBLISHED">Visible</option>
+          <option value="HIDDEN">Hidden</option>
         </select>
       </label>
-      <label>Mã sản phẩm <input name="productId" [(ngModel)]="productId" /></label>
-      <button type="submit">Lọc</button>
+      <label>Product id <input name="productId" [(ngModel)]="productId" /></label>
+      <button type="submit">Filter</button>
     </form>
 
     @for (q of questions(); track q.id) {
@@ -67,29 +67,29 @@ const MODERATE_ANSWER = `mutation ModerateProductAnswer($id: ID!, $status: Revie
           <strong class="grow">{{ q.content }}</strong>
           <span [class.error]="q.status === 'HIDDEN'">{{ statusLabel(q.status) }}</span>
           <button type="button" [class.danger]="q.status === 'PUBLISHED'" (click)="moderateQuestion(q)">
-            {{ q.status === 'PUBLISHED' ? 'Ẩn câu hỏi' : 'Hiện lại' }}
+            {{ q.status === 'PUBLISHED' ? 'Hide question' : 'Unhide' }}
           </button>
         </div>
         <p class="hint">{{ q.authorName }} · {{ dt(q.createdAt) }} · {{ q.product.name }} <span class="mono">#{{ q.product.id }}</span></p>
         @for (a of q.answers; track a.id) {
           <div class="row">
             <span class="grow" [class.hint]="a.status === 'HIDDEN'">
-              <strong>{{ a.authorName }}</strong> ({{ roles[a.role] }}{{ a.verifiedBuyer ? ', đã mua' : '' }}) · {{ dt(a.createdAt) }}: {{ a.content }}
+              <strong>{{ a.authorName }}</strong> ({{ roles[a.role] }}{{ a.verifiedBuyer ? ', verified buyer' : '' }}) · {{ dt(a.createdAt) }}: {{ a.content }}
             </span>
             <span [class.error]="a.status === 'HIDDEN'">{{ statusLabel(a.status) }}</span>
-            <button type="button" class="secondary" (click)="moderateAnswer(a)">{{ a.status === 'PUBLISHED' ? 'Ẩn' : 'Hiện lại' }}</button>
+            <button type="button" class="secondary" (click)="moderateAnswer(a)">{{ a.status === 'PUBLISHED' ? 'Hide' : 'Unhide' }}</button>
           </div>
         } @empty {
-          <p class="hint">Chưa có câu trả lời</p>
+          <p class="hint">No answers yet</p>
         }
       </div>
     } @empty {
-      <p class="card">Không có câu hỏi</p>
+      <p class="card">No questions</p>
     }
     <div class="row card">
-      <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; load()">Trước</button>
-      <span>Trang {{ page }} / {{ pages() }} ({{ total() }} câu hỏi)</span>
-      <button type="button" class="secondary" [disabled]="page >= pages()" (click)="page = page + 1; load()">Sau</button>
+      <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; load()">Previous</button>
+      <span>Page {{ page }} / {{ pages() }} ({{ total() }} questions)</span>
+      <button type="button" class="secondary" [disabled]="page >= pages()" (click)="page = page + 1; load()">Next</button>
     </div>
   `,
 })
@@ -115,14 +115,14 @@ export class QuestionsPageComponent implements OnInit {
     const status = toggled(q.status);
     this.gql
       .request(MODERATE_QUESTION, { id: q.id, status })
-      .subscribe(feedback(this.notices, status === 'HIDDEN' ? 'Đã ẩn câu hỏi' : 'Đã hiện lại câu hỏi', () => this.load()));
+      .subscribe(feedback(this.notices, status === 'HIDDEN' ? 'Question hidden' : 'Question unhidden', () => this.load()));
   }
 
   moderateAnswer(a: AdminAnswer): void {
     const status = toggled(a.status);
     this.gql
       .request(MODERATE_ANSWER, { id: a.id, status })
-      .subscribe(feedback(this.notices, status === 'HIDDEN' ? 'Đã ẩn câu trả lời' : 'Đã hiện lại câu trả lời', () => this.load()));
+      .subscribe(feedback(this.notices, status === 'HIDDEN' ? 'Answer hidden' : 'Answer unhidden', () => this.load()));
   }
 
   load(): void {
@@ -136,7 +136,7 @@ export class QuestionsPageComponent implements OnInit {
   }
 
   statusLabel(status: ReviewStatus): string {
-    return status === 'HIDDEN' ? 'Đã ẩn' : 'Đang hiện';
+    return status === 'HIDDEN' ? 'Hidden' : 'Visible';
   }
 
   dt(iso: string): string {

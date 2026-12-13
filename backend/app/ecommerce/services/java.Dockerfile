@@ -16,7 +16,7 @@ COPY libs/java ./libs/java
 # chỉ service đang build mới cần mã nguồn, nên đổi code service khác không làm mất cache lớp này.
 COPY --parents services/*/build.gradle.kts ./
 COPY services/${SERVICE} ./services/${SERVICE}
-RUN --mount=type=cache,target=/root/.gradle ./gradlew :services:${SERVICE}:bootJar --no-daemon -x test \
+RUN --mount=type=cache,target=/root/.gradle,sharing=locked ./gradlew :services:${SERVICE}:bootJar --no-daemon -x test \
     && cp services/${SERVICE}/build/libs/${SERVICE}.jar /workspace/app.jar
 
 FROM eclipse-temurin:${JAVA_VERSION}-jre

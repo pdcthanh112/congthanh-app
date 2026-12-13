@@ -20,9 +20,9 @@ describe('validateBannerDraft', () => {
   });
 
   it('từ chối link //host, javascript: và thiếu ảnh', () => {
-    expect(validateBannerDraft({ ...valid, linkUrl: '//evil.example' })).toContain('Đường dẫn phải bắt đầu bằng / (trong app) hoặc http(s)://.');
-    expect(validateBannerDraft({ ...valid, linkUrl: 'javascript:alert(1)' })).toContain('Đường dẫn phải bắt đầu bằng / (trong app) hoặc http(s)://.');
-    expect(validateBannerDraft({ ...valid, imageUrl: '' })).toEqual(['Cần tải ảnh banner lên.']);
+    expect(validateBannerDraft({ ...valid, linkUrl: '//evil.example' })).toContain('Link must start with / (in-app) or http(s)://.');
+    expect(validateBannerDraft({ ...valid, linkUrl: 'javascript:alert(1)' })).toContain('Link must start with / (in-app) or http(s)://.');
+    expect(validateBannerDraft({ ...valid, imageUrl: '' })).toEqual(['Please upload a banner image.']);
   });
 
   it('link trống gửi null, giờ trống gửi null', () => {

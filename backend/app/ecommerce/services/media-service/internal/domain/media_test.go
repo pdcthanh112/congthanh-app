@@ -16,6 +16,8 @@ func TestUploadValidate(t *testing.T) {
 		{Purpose: PurposeAvatar, FileName: "a", ContentType: "image/png", SizeBytes: 6 << 20},
 		{Purpose: PurposeProductImage, FileName: "a", ContentType: "image/png", SizeBytes: 1},
 		{Purpose: PurposeBanner, IsSeller: true, FileName: "a", ContentType: "image/png", SizeBytes: 1},
+		{Purpose: PurposeCategoryImage, IsSeller: true, FileName: "a", ContentType: "image/png", SizeBytes: 1},
+		{Purpose: PurposeCategoryImage, IsAdmin: true, FileName: "a", ContentType: "image/png", SizeBytes: 6 << 20},
 	}
 	for _, b := range bad {
 		if b.Validate() == nil {
@@ -28,6 +30,13 @@ func TestBannerRequiresAdmin(t *testing.T) {
 	r := UploadRequest{OwnerID: "u1", IsAdmin: true, Purpose: PurposeBanner, FileName: "b.webp", ContentType: "image/webp", SizeBytes: 1 << 20}
 	if err := r.Validate(); err != nil {
 		t.Fatalf("admin banner upload: got %v, want nil", err)
+	}
+}
+
+func TestCategoryImageAllowsAdmin(t *testing.T) {
+	r := UploadRequest{OwnerID: "u1", IsAdmin: true, Purpose: PurposeCategoryImage, FileName: "books.png", ContentType: "image/png", SizeBytes: 40 << 10}
+	if err := r.Validate(); err != nil {
+		t.Fatalf("admin category image upload: got %v, want nil", err)
 	}
 }
 

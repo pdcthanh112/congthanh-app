@@ -5,7 +5,7 @@
         <span class="brand-mark" aria-hidden="true">CT</span>
         <strong>CongThanh Backoffice</strong>
       </div>
-      <nav class="nav" aria-label="Menu quản trị">
+      <nav class="nav" aria-label="Admin menu">
         @for (group of navGroups; track group.label) {
           <p class="nav-label">{{ group.label }}</p>
           <ul>
@@ -18,7 +18,7 @@
         }
       </nav>
     </aside>
-    <button type="button" class="backdrop" aria-label="Đóng menu" (click)="menuOpen.set(false)"></button>
+    <button type="button" class="backdrop" aria-label="Close menu" (click)="menuOpen.set(false)"></button>
 
     <div class="content">
       <header class="topbar">
@@ -35,7 +35,7 @@
         @if (auth.username(); as name) {
           <span class="user">{{ name }}</span>
         }
-        <button type="button" class="secondary" (click)="auth.logout()">Đăng xuất</button>
+        <button type="button" class="secondary" (click)="auth.logout()">Sign out</button>
       </header>
       <main class="page">
         <ng-container [ngTemplateOutlet]="body" />
@@ -46,7 +46,7 @@
   <header class="topbar plain">
     <strong>CongThanh Backoffice</strong>
     <span class="grow"></span>
-    <button type="button" class="secondary" (click)="auth.logout()">Đăng xuất</button>
+    <button type="button" class="secondary" (click)="auth.logout()">Sign out</button>
   </header>
   <main class="page">
     <ng-container [ngTemplateOutlet]="body" />

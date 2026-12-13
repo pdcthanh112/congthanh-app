@@ -5,12 +5,12 @@ export const ADJUSTMENT_KINDS = ['RESTOCK', 'CORRECTION', 'RETURN', 'FOUND', 'DA
 export type AdjustmentKind = (typeof ADJUSTMENT_KINDS)[number];
 
 export const ADJUSTMENT_LABELS: Record<AdjustmentKind, string> = {
-  RESTOCK: 'Nhập hàng',
-  CORRECTION: 'Điều chỉnh kiểm kê',
-  RETURN: 'Hàng trả về',
-  FOUND: 'Tìm thấy',
-  DAMAGE: 'Hư hỏng',
-  LOSS: 'Thất lạc',
+  RESTOCK: 'Restock',
+  CORRECTION: 'Stocktake correction',
+  RETURN: 'Returned',
+  FOUND: 'Found',
+  DAMAGE: 'Damaged',
+  LOSS: 'Lost',
 };
 
 export interface StockLevel {
@@ -111,11 +111,11 @@ export function emptyVariantDraft(): VariantDraft {
 /** Kiểm biến thể: cần SKU và ít nhất một tuỳ chọn; có giá thì bắt buộc currency (ADR 0029). */
 export function validateVariantDraft(d: VariantDraft): string[] {
   const errors: string[] = [];
-  if (!d.sku.trim()) errors.push('Cần nhập SKU cho biến thể.');
-  if (Object.values(d.values).every((v) => !v.trim())) errors.push('Chọn giá trị cho ít nhất một tuỳ chọn.');
+  if (!d.sku.trim()) errors.push('Variant SKU is required.');
+  if (Object.values(d.values).every((v) => !v.trim())) errors.push('Pick a value for at least one option.');
   const price = d.price.trim();
-  if (price && !/^\d+(\.\d{1,4})?$/.test(price)) errors.push('Giá phải là số không âm, tối đa 4 chữ số lẻ.');
-  if (price && !/^[A-Za-z]{3}$/.test(d.currency.trim())) errors.push('Có giá thì phải nhập currency 3 chữ cái (ví dụ VND).');
+  if (price && !/^\d+(\.\d{1,4})?$/.test(price)) errors.push('Price must be a non-negative number with at most 4 decimals.');
+  if (price && !/^[A-Za-z]{3}$/.test(d.currency.trim())) errors.push('A price needs a 3-letter currency (e.g. VND).');
   return errors;
 }
 
@@ -193,10 +193,10 @@ export function toProductDraft(p: ProductDetail): ProductDraft {
  */
 export function validateProductDraft(d: ProductDraft): string[] {
   const errors: string[] = [];
-  if (!d.name.trim()) errors.push('Cần nhập tên sản phẩm.');
-  if (d.categoryIds.length === 0) errors.push('Chọn ít nhất một danh mục.');
+  if (!d.name.trim()) errors.push('Product name is required.');
+  if (d.categoryIds.length === 0) errors.push('Choose at least one category.');
   const price = d.price.trim();
-  if (price && !/^\d+(\.\d{1,4})?$/.test(price)) errors.push('Giá phải là số không âm, tối đa 4 chữ số lẻ.');
-  if (price && !/^[A-Za-z]{3}$/.test(d.currency.trim())) errors.push('Có giá thì phải nhập currency 3 chữ cái (ví dụ VND).');
+  if (price && !/^\d+(\.\d{1,4})?$/.test(price)) errors.push('Price must be a non-negative number with at most 4 decimals.');
+  if (price && !/^[A-Za-z]{3}$/.test(d.currency.trim())) errors.push('A price needs a 3-letter currency (e.g. VND).');
   return errors;
 }

@@ -19,9 +19,9 @@ interface TemplateRow {
   template: `
     <div class="card">
       <label
-        >Danh mục
+        >Category
         <select name="category" [ngModel]="categoryId()" (ngModelChange)="selectCategory($event)">
-          <option value="">Chọn danh mục</option>
+          <option value="">Choose a category</option>
           @for (c of categories(); track c.id) {
             <option [value]="c.id">{{ c.name }}</option>
           }
@@ -33,18 +33,18 @@ interface TemplateRow {
         @for (r of rows(); track r.attributeId; let i = $index; let last = $last) {
           <li class="card row">
             <span class="grow">{{ r.name }}</span>
-            <label class="inline"> <input type="checkbox" [name]="'required-' + r.attributeId" [(ngModel)]="r.required" /> Bắt buộc </label>
-            <button type="button" class="secondary" [disabled]="i === 0" (click)="move(i, -1)">Lên</button>
-            <button type="button" class="secondary" [disabled]="last" (click)="move(i, 1)">Xuống</button>
-            <button type="button" class="danger" (click)="removeRow(r.attributeId)">Bỏ</button>
+            <label class="inline"> <input type="checkbox" [name]="'required-' + r.attributeId" [(ngModel)]="r.required" /> Required </label>
+            <button type="button" class="secondary" [disabled]="i === 0" (click)="move(i, -1)">Up</button>
+            <button type="button" class="secondary" [disabled]="last" (click)="move(i, 1)">Down</button>
+            <button type="button" class="danger" (click)="removeRow(r.attributeId)">Remove</button>
           </li>
         } @empty {
-          <li>Danh mục chưa có mẫu</li>
+          <li>This category has no template</li>
         }
       </ol>
       <div class="card row">
         <label
-          >Thêm thuộc tính vào mẫu
+          >Add attribute to template
           <select name="adding" [(ngModel)]="adding">
             <option value="">—</option>
             @for (a of available(); track a.id) {
@@ -52,8 +52,8 @@ interface TemplateRow {
             }
           </select>
         </label>
-        <button type="button" class="secondary" [disabled]="!adding" (click)="addRow()">Thêm</button>
-        <button type="button" (click)="save()">Lưu mẫu</button>
+        <button type="button" class="secondary" [disabled]="!adding" (click)="addRow()">Add</button>
+        <button type="button" (click)="save()">Save template</button>
       </div>
     }
   `,
@@ -110,7 +110,7 @@ export class TemplatesPageComponent implements OnInit {
   save(): void {
     const rows = this.rows().map((r) => ({ attributeId: r.attributeId, required: r.required }));
     this.api.saveTemplate(this.categoryId(), rows).subscribe({
-      next: () => this.notices.success("Đã lưu mẫu"),
+      next: () => this.notices.success("Template saved"),
       error: (e: unknown) => this.notices.error(errorMessage(e)),
     });
   }

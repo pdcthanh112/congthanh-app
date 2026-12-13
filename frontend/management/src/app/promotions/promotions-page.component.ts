@@ -25,21 +25,21 @@ const PAGE_SIZE = 20;
   imports: [FormsModule],
   template: `
     <form class="card row" (ngSubmit)="page = 1; list()">
-      <label>Trạng thái
+      <label>Status
         <select name="active" [(ngModel)]="active">
-          <option [ngValue]="null">Tất cả</option>
-          <option [ngValue]="true">Đang chạy</option>
-          <option [ngValue]="false">Đã ngừng</option>
+          <option [ngValue]="null">All</option>
+          <option [ngValue]="true">Active</option>
+          <option [ngValue]="false">Stopped</option>
         </select>
       </label>
-      <label>Đầu mã <input name="prefix" [(ngModel)]="prefix" maxlength="32" /></label>
-      <button type="submit">Lọc</button>
+      <label>Code prefix <input name="prefix" [(ngModel)]="prefix" maxlength="32" /></label>
+      <button type="submit">Filter</button>
       <span class="grow"></span>
-      <button type="button" class="secondary" (click)="startCreate()">Tạo mã mới</button>
+      <button type="button" class="secondary" (click)="startCreate()">New code</button>
     </form>
     <table>
       <thead>
-        <tr><th>Mã</th><th>Loại</th><th>Giảm</th><th class="right">Đã dùng</th><th>Hiệu lực</th><th>Trạng thái</th></tr>
+        <tr><th>Code</th><th>Type</th><th>Discount</th><th class="right">Used</th><th>Valid</th><th>Status</th></tr>
       </thead>
       <tbody>
         @for (p of promotions()?.items ?? []; track p.id) {
@@ -49,21 +49,21 @@ const PAGE_SIZE = 20;
             <td>{{ discountText(p) }}</td>
             <td class="right">{{ p.usedCount }}/{{ p.usageLimit || '∞' }}</td>
             <td>{{ dt(p.startsAt) || '…' }} → {{ dt(p.endsAt) || '…' }}</td>
-            <td [class.error]="!p.active">{{ p.active ? 'Đang chạy' : 'Đã ngừng' }}</td>
+            <td [class.error]="!p.active">{{ p.active ? 'Active' : 'Stopped' }}</td>
           </tr>
         } @empty {
-          <tr><td colspan="6">Không có mã</td></tr>
+          <tr><td colspan="6">No codes</td></tr>
         }
       </tbody>
     </table>
     <div class="row card">
-      <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; list()">Trước</button>
-      <span>Trang {{ page }} / {{ pages() }} ({{ promotions()?.total ?? 0 }} mã)</span>
-      <button type="button" class="secondary" [disabled]="page >= pages()" (click)="page = page + 1; list()">Sau</button>
+      <button type="button" class="secondary" [disabled]="page <= 1" (click)="page = page - 1; list()">Previous</button>
+      <span>Page {{ page }} / {{ pages() }} ({{ promotions()?.total ?? 0 }} codes)</span>
+      <button type="button" class="secondary" [disabled]="page >= pages()" (click)="page = page + 1; list()">Next</button>
       <span class="grow"></span>
       <form class="row" (ngSubmit)="lookup()">
-        <label>Mã <input name="code" [(ngModel)]="code" /></label>
-        <button type="submit" [disabled]="!code.trim()">Tra cứu</button>
+        <label>Code <input name="code" [(ngModel)]="code" /></label>
+        <button type="submit" [disabled]="!code.trim()">Look up</button>
       </form>
     </div>
 
@@ -71,17 +71,17 @@ const PAGE_SIZE = 20;
       <div class="card">
         <div class="row">
           <h3 class="grow">{{ p.code }} <span class="mono">#{{ p.id }}</span></h3>
-          <strong [class.error]="!p.active">{{ p.active ? 'Đang chạy' : 'Đã ngừng' }}</strong>
+          <strong [class.error]="!p.active">{{ p.active ? 'Active' : 'Stopped' }}</strong>
         </div>
-        <p>{{ p.type }} · {{ discountText(p) }} · đã dùng {{ p.usedCount }}/{{ p.usageLimit || '∞' }}, mỗi khách {{ p.perCustomerLimit || '∞' }} lần</p>
-        <p class="hint">{{ dt(p.startsAt) || 'Không giới hạn' }} → {{ dt(p.endsAt) || 'không hết hạn' }}</p>
+        <p>{{ p.type }} · {{ discountText(p) }} · used {{ p.usedCount }}/{{ p.usageLimit || '∞' }}, per customer {{ p.perCustomerLimit || '∞' }}</p>
+        <p class="hint">{{ dt(p.startsAt) || 'Unlimited' }} → {{ dt(p.endsAt) || 'no expiry' }}</p>
         @if (p.description) {
           <p>{{ p.description }}</p>
         }
         <div class="row">
-          <button type="button" class="secondary" (click)="draft = toDraft(p)">Sửa</button>
+          <button type="button" class="secondary" (click)="draft = toDraft(p)">Edit</button>
           @if (p.active) {
-            <button type="button" class="danger" (click)="deactivate(p)">Ngừng mã</button>
+            <button type="button" class="danger" (click)="deactivate(p)">Stop code</button>
           }
         </div>
       </div>
@@ -89,37 +89,37 @@ const PAGE_SIZE = 20;
 
     @if (draft; as d) {
       <form class="card grid" (ngSubmit)="save(d)">
-        <h3 class="wide">{{ d.id ? 'Sửa mã ' + d.code : 'Mã mới' }}</h3>
-        <label>Mã <input name="dcode" [(ngModel)]="d.code" maxlength="32" /></label>
-        <label>Loại
+        <h3 class="wide">{{ d.id ? 'Edit code ' + d.code : 'New code' }}</h3>
+        <label>Code <input name="dcode" [(ngModel)]="d.code" maxlength="32" /></label>
+        <label>Type
           <select name="type" [(ngModel)]="d.type">
             @for (t of types; track t) {
               <option [value]="t">{{ t }}</option>
             }
           </select>
         </label>
-        <label>Kiểu giảm
+        <label>Discount kind
           <select name="kind" [(ngModel)]="d.discountKind">
             @for (k of kinds; track k) {
-              <option [value]="k">{{ k === 'PERCENTAGE' ? 'Phần trăm' : 'Số tiền' }}</option>
+              <option [value]="k">{{ k === 'PERCENTAGE' ? 'Percentage' : 'Fixed amount' }}</option>
             }
           </select>
         </label>
-        <label>Mức giảm <input name="value" [(ngModel)]="d.discountValue" inputmode="decimal" /></label>
+        <label>Discount value <input name="value" [(ngModel)]="d.discountValue" inputmode="decimal" /></label>
         <label>Currency <input name="currency" [(ngModel)]="d.currency" maxlength="3" placeholder="VND" /></label>
-        <label>Đơn tối thiểu <input name="min" [(ngModel)]="d.minSubtotal" inputmode="decimal" /></label>
-        <label>Giảm tối đa <input name="max" [(ngModel)]="d.maxDiscount" inputmode="decimal" /></label>
-        <label>Tổng lượt dùng (0 = không giới hạn) <input type="number" min="0" name="usage" [(ngModel)]="d.usageLimit" /></label>
-        <label>Lượt mỗi khách (0 = không giới hạn) <input type="number" min="0" name="perCustomer" [(ngModel)]="d.perCustomerLimit" /></label>
-        <label>Bắt đầu <input type="datetime-local" name="startsAt" [(ngModel)]="d.startsAt" /></label>
-        <label>Kết thúc <input type="datetime-local" name="endsAt" [(ngModel)]="d.endsAt" /></label>
-        <label class="wide">Mô tả <textarea name="description" rows="2" [(ngModel)]="d.description" maxlength="2000"></textarea></label>
+        <label>Minimum subtotal <input name="min" [(ngModel)]="d.minSubtotal" inputmode="decimal" /></label>
+        <label>Maximum discount <input name="max" [(ngModel)]="d.maxDiscount" inputmode="decimal" /></label>
+        <label>Total uses (0 = unlimited) <input type="number" min="0" name="usage" [(ngModel)]="d.usageLimit" /></label>
+        <label>Uses per customer (0 = unlimited) <input type="number" min="0" name="perCustomer" [(ngModel)]="d.perCustomerLimit" /></label>
+        <label>Starts <input type="datetime-local" name="startsAt" [(ngModel)]="d.startsAt" /></label>
+        <label>Ends <input type="datetime-local" name="endsAt" [(ngModel)]="d.endsAt" /></label>
+        <label class="wide">Description <textarea name="description" rows="2" [(ngModel)]="d.description" maxlength="2000"></textarea></label>
         @for (e of errors(); track e) {
           <p class="error wide">{{ e }}</p>
         }
         <div class="row wide">
-          <button type="submit">Lưu</button>
-          <button type="button" class="secondary" (click)="draft = null">Huỷ</button>
+          <button type="submit">Save</button>
+          <button type="button" class="secondary" (click)="draft = null">Cancel</button>
         </div>
       </form>
     }
@@ -173,7 +173,7 @@ export class PromotionsPageComponent implements OnInit {
     this.errors.set(errors);
     if (errors.length > 0) return;
     this.api.save(d.id, toPromotionRequest(d)).subscribe(
-      feedback(this.notices, 'Đã lưu mã khuyến mãi', (p) => {
+      feedback(this.notices, 'Promotion saved', (p) => {
         this.draft = null;
         this.code = p.code;
         this.found.set(p);
@@ -183,9 +183,9 @@ export class PromotionsPageComponent implements OnInit {
   }
 
   deactivate(p: Promotion): void {
-    if (!window.confirm(`Ngừng mã ${p.code}? Khách sẽ không dùng được nữa.`)) return;
+    if (!window.confirm(`Stop code ${p.code}? Customers will no longer be able to use it.`)) return;
     this.api.deactivate(p.id).subscribe(
-      feedback(this.notices, 'Đã ngừng mã', () => {
+      feedback(this.notices, 'Code stopped', () => {
         this.lookup();
         this.list();
       })
@@ -193,9 +193,9 @@ export class PromotionsPageComponent implements OnInit {
   }
 
   discountText(p: Promotion): string {
-    const value = p.discountKind === 'PERCENTAGE' ? `giảm ${p.discountValue}%` : `giảm ${formatMoney(p.discountValue, p.currency)}`;
-    const min = p.minSubtotal ? `, đơn từ ${formatMoney(p.minSubtotal, p.currency)}` : '';
-    const max = p.maxDiscount ? `, tối đa ${formatMoney(p.maxDiscount, p.currency)}` : '';
+    const value = p.discountKind === 'PERCENTAGE' ? `${p.discountValue}%` : `${formatMoney(p.discountValue, p.currency)}`;
+    const min = p.minSubtotal ? `, orders from ${formatMoney(p.minSubtotal, p.currency)}` : '';
+    const max = p.maxDiscount ? `, up to ${formatMoney(p.maxDiscount, p.currency)}` : '';
     return value + min + max;
   }
 

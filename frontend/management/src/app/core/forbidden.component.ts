@@ -7,9 +7,9 @@ import { AuthService } from './auth.service';
   standalone: true,
   template: `
     <div class="card">
-      <h2>Không có quyền</h2>
-      <p>Tài khoản {{ auth.username() }} không có quyền quản trị (cần role ADMIN).</p>
-      <button type="button" (click)="auth.logout()">Đăng xuất</button>
+      <h2>Access denied</h2>
+      <p>Account {{ auth.username() }} does not have admin access (ADMIN role required).</p>
+      <button type="button" (click)="auth.logout()">Sign out</button>
     </div>
   `,
 })

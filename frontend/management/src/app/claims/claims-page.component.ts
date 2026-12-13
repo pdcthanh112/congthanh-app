@@ -10,13 +10,13 @@ const CLAIM_STATUSES = ['OPEN', 'RESOLVED', 'REJECTED'] as const;
 type ClaimStatus = (typeof CLAIM_STATUSES)[number];
 type ClaimType = 'NOT_RECEIVED' | 'DAMAGED' | 'WRONG_ITEM' | 'NOT_AS_DESCRIBED' | 'OTHER';
 
-const STATUS_LABELS: Record<ClaimStatus, string> = { OPEN: 'Đang chờ xử lý', RESOLVED: 'Đã giải quyết', REJECTED: 'Đã từ chối' };
+const STATUS_LABELS: Record<ClaimStatus, string> = { OPEN: 'Open', RESOLVED: 'Resolved', REJECTED: 'Rejected' };
 const TYPE_LABELS: Record<ClaimType, string> = {
-  NOT_RECEIVED: 'Chưa nhận được hàng',
-  DAMAGED: 'Hàng bị hỏng',
-  WRONG_ITEM: 'Giao sai hàng',
-  NOT_AS_DESCRIBED: 'Không đúng mô tả',
-  OTHER: 'Khác',
+  NOT_RECEIVED: 'Not received',
+  DAMAGED: 'Damaged',
+  WRONG_ITEM: 'Wrong item',
+  NOT_AS_DESCRIBED: 'Not as described',
+  OTHER: 'Other',
 };
 
 /** Số khiếu nại tối đa mỗi lần tải. */
@@ -42,7 +42,7 @@ interface Claim {
   imports: [FormsModule],
   template: `
     <div class="card row">
-      <label>Trạng thái
+      <label>Status
         <select name="status" [(ngModel)]="status" (ngModelChange)="load()">
           @for (s of statuses; track s) {
             <option [value]="s">{{ labels[s] }}</option>
@@ -57,24 +57,24 @@ interface Claim {
           <strong class="grow">{{ types[c.type] }}</strong>
           <span>{{ labels[c.status] }}</span>
         </div>
-        <p class="hint">Đơn <span class="mono">{{ c.orderId }}</span> · mở {{ dt(c.createdAt) }}{{ c.status !== 'OPEN' ? ' · đóng ' + dt(c.updatedAt) : '' }}</p>
+        <p class="hint">Order <span class="mono">{{ c.orderId }}</span> · opened {{ dt(c.createdAt) }}{{ c.status !== 'OPEN' ? ' · closed ' + dt(c.updatedAt) : '' }}</p>
         <p>{{ c.description }}</p>
         @if (c.resolutionNote) {
-          <p><em>Trả lời khách: {{ c.resolutionNote }}</em></p>
+          <p><em>Reply to customer: {{ c.resolutionNote }}</em></p>
         }
         @if (c.status === 'OPEN') {
           <div class="row">
             <textarea class="grow" [name]="'note-' + c.id" [(ngModel)]="notes[c.id]" rows="2" [maxlength]="maxNote"
-              placeholder="Ghi chú gửi khách (bắt buộc)"></textarea>
+              placeholder="Note to customer (required)"></textarea>
           </div>
           <div class="row">
-            <button type="button" [disabled]="!notes[c.id]?.trim()" (click)="close(c, 'resolve')">Giải quyết</button>
-            <button type="button" class="danger" [disabled]="!notes[c.id]?.trim()" (click)="close(c, 'reject')">Từ chối</button>
+            <button type="button" [disabled]="!notes[c.id]?.trim()" (click)="close(c, 'resolve')">Resolve</button>
+            <button type="button" class="danger" [disabled]="!notes[c.id]?.trim()" (click)="close(c, 'reject')">Reject</button>
           </div>
         }
       </div>
     } @empty {
-      <p class="card">Không có khiếu nại</p>
+      <p class="card">No claims</p>
     }
   `,
 })
@@ -104,11 +104,11 @@ export class ClaimsPageComponent implements OnInit {
   }
 
   close(c: Claim, action: 'resolve' | 'reject'): void {
-    const verb = action === 'resolve' ? 'giải quyết' : 'từ chối';
-    if (!window.confirm(`Đánh dấu khiếu nại đơn ${c.orderId} là ${verb}? Khách sẽ thấy ghi chú này.`)) return;
+    const verb = action === 'resolve' ? 'resolved' : 'rejected';
+    if (!window.confirm(`Mark the claim for order ${c.orderId} as ${verb}? The customer will see this note.`)) return;
     this.http
       .post(`${this.base}/${c.id}/${action}`, { note: (this.notes[c.id] ?? '').trim() })
-      .subscribe(feedback(this.notices, action === 'resolve' ? 'Đã giải quyết khiếu nại' : 'Đã từ chối khiếu nại', () => this.load()));
+      .subscribe(feedback(this.notices, action === 'resolve' ? 'Claim resolved' : 'Claim rejected', () => this.load()));
   }
 
   dt(iso: string): string {
