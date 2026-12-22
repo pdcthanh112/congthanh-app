@@ -1,6 +1,6 @@
 [versions]
 jdk = "25"
-spring-boot = "4.2.0"
+spring-boot = "4.2.1"
 temporal = "1.41.1"
 resilience4j = "2.4.0"
 archunit = "1.5.1"
