@@ -30,17 +30,17 @@
     "supergraph:check": "node tools/scripts/compose-supergraph.mjs --check"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
-    "@swc/core": "^1.16.22",
-    "@testcontainers/postgresql": "12.2.2",
-    "@types/node": "^26.6.11",
-    "dependency-cruiser": "^18.9.0",
+    "@biomejs/biome": "2.6.11",
+    "@swc/core": "^1.16.30",
+    "@testcontainers/postgresql": "12.2.3",
+    "@types/node": "^26.6.12",
+    "dependency-cruiser": "^18.9.1",
     "pino-pretty": "^13.2.0",
-    "testcontainers": "12.2.2",
+    "testcontainers": "12.2.3",
     "typescript": "~7.0.2",
     "unplugin-swc": "^2.0.0",
     "vitest": "^5.1.2",
-    "wgc": "^0.136.2"
+    "wgc": "^0.136.6"
   },
   "allowScripts": {
     "@confluentinc/kafka-javascript": true,
