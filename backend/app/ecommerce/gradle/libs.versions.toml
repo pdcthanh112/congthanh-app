@@ -6,7 +6,7 @@ resilience4j = "2.4.0"
 archunit = "1.5.1"
 jib = "3.5.5"
 # Không thấp hơn native-build-tools-plugin.version trong BOM Spring Boot (4.2.0 dùng 1.1.18).
-graalvm-native = "1.1.20"
+graalvm-native = "1.1.21"
 springdoc = "3.2.1"
 modelmapper = "3.2.8"
 protoc = "4.36.2"
