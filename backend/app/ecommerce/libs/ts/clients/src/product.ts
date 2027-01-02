@@ -94,13 +94,14 @@ export class ProductClient {
     this.rest = new RestClient({ baseUrl: opts.restBaseUrl, name: "product-service" });
   }
 
-  async byIds(ids: readonly string[], includeInactive = false): Promise<Map<string, ProductSummary>> {
+  /** Tóm tắt theo id qua gRPC; token là JWT của người gọi, gRPC server của product-service bắt buộc xác thực. */
+  async byIds(ids: readonly string[], includeInactive = false, token?: string): Promise<Map<string, ProductSummary>> {
     const map = new Map<string, ProductSummary>();
     if (ids.length === 0) return map;
     try {
       // product-service giới hạn 200 id mỗi lần.
       for (let i = 0; i < ids.length; i += 200) {
-        const res = await this.policy.execute(({ signal }) => this.grpc.getProductsByIds({ productIds: ids.slice(i, i + 200), includeInactive }, bearer(undefined, { signal })));
+        const res = await this.policy.execute(({ signal }) => this.grpc.getProductsByIds({ productIds: ids.slice(i, i + 200), includeInactive }, bearer(token, { signal })));
         for (const p of res.products) {
           if (!p.sellingPriceMoney?.currencyCode || !p.originalPriceMoney?.currencyCode) continue;
           map.set(p.productId, {

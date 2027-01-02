@@ -3,7 +3,7 @@ CREATE TABLE carts (
     id          BIGINT PRIMARY KEY,
     name        TEXT        NOT NULL,
     customer_id TEXT        NOT NULL,
-    status      TEXT        NOT NULL DEFAULT 'ACTIVE',  
+    status      TEXT        NOT NULL DEFAULT 'ACTIVE' CONSTRAINT carts_status_chk CHECK (status IN ('ACTIVE', 'INACTIVE')),
     is_default  BOOLEAN     NOT NULL DEFAULT FALSE,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()

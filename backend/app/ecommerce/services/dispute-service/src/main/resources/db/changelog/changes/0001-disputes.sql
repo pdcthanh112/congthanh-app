@@ -10,7 +10,7 @@ CREATE TABLE disputes (
     order_id            VARCHAR(36),
     customer_id         VARCHAR(64),
     amount              NUMERIC(19, 4) NOT NULL CHECK (amount > 0),
-    fee                 NUMERIC(19, 4) NOT NULL DEFAULT 0,
+    fee                 NUMERIC(19, 4) NOT NULL DEFAULT 0 CHECK (fee >= 0),
     currency            VARCHAR(3)     NOT NULL,
     reason              VARCHAR(32)    NOT NULL,
     evidence_due_by     TIMESTAMPTZ,
@@ -33,7 +33,7 @@ CREATE TABLE order_facts (
     region          VARCHAR(64),
     postal_code     VARCHAR(16),
     product_ids     JSONB,
-    total           NUMERIC(19, 4),
+    total           NUMERIC(19, 4) CHECK (total IS NULL OR total >= 0),
     carrier         VARCHAR(64),
     tracking_number VARCHAR(128),
     shipped_at      TIMESTAMPTZ,
@@ -52,7 +52,7 @@ CREATE TABLE payment_refs (
 CREATE TABLE order_refunds (
     refund_key VARCHAR(128)   PRIMARY KEY,
     order_id   VARCHAR(36)    NOT NULL,
-    amount     NUMERIC(19, 4) NOT NULL,
+    amount     NUMERIC(19, 4) NOT NULL CHECK (amount > 0),
     at         TIMESTAMPTZ    NOT NULL
 );
 CREATE INDEX order_refunds_order ON order_refunds (order_id);

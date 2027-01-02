@@ -18,6 +18,8 @@ dependencies {
     testImplementation(libs.temporal.sdk)
     compileOnly("io.micrometer:micrometer-core")
     compileOnly("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
+    // Tuỳ chọn: bảo mật gRPC (GrpcSecurityAutoConfiguration) chỉ bật khi service có gRPC server.
+    compileOnly("org.springframework.boot:spring-boot-starter-grpc-server")
     annotationProcessor("org.springframework.boot:spring-boot-autoconfigure-processor")
     annotationProcessor("org.springframework.boot:spring-boot-configuration-processor")
 

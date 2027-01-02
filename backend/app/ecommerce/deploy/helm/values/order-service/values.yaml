@@ -17,7 +17,12 @@ env:
   PRODUCT_GRPC_ADDR: product-service:29090
   PROMOTION_GRPC_ADDR: promotion-service:9095
   INVENTORY_GRPC_ADDR: inventory-service:9092
+  SERVICE_ACCOUNT_TOKEN_URI: http://keycloak-service.identity.svc.cluster.local:8080/realms/ecommerce/protocol/openid-connect/token
+  SERVICE_ACCOUNT_CLIENT_ID: order-service
 secretEnv:
+- name: SERVICE_ACCOUNT_CLIENT_SECRET
+  key: ecommerce/order-service
+  property: keycloak_client_secret
 - name: DATABASE_URL
   key: ecommerce/order-service
   property: database_url

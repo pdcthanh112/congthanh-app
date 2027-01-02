@@ -51,6 +51,10 @@ class PromotionTest {
                 .isInstanceOf(PromotionException.class);
         assertThatThrownBy(() -> new DiscountRule(DiscountRule.Kind.FIXED_AMOUNT, amount("1"), "XYZ", null, null))
                 .isInstanceOf(PromotionException.class);
+        assertThatThrownBy(() -> new DiscountRule(DiscountRule.Kind.FIXED_AMOUNT, amount("1"), "USD", amount("-1"), null))
+                .isInstanceOf(PromotionException.class);
+        assertThatThrownBy(() -> new DiscountRule(DiscountRule.Kind.PERCENTAGE, amount("10"), "USD", null, amount("-5")))
+                .isInstanceOf(PromotionException.class);
     }
 
     @Test

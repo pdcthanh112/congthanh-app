@@ -6,14 +6,15 @@ CREATE TABLE shipping_rates (
     service_name     TEXT    NOT NULL,
     country_code     CHAR(2) NOT NULL,
     region_code      TEXT    NOT NULL DEFAULT '',
-    currency         CHAR(3) NOT NULL,
+    currency         CHAR(3) NOT NULL CHECK (currency ~ '^[A-Z]{3}$'),
     base_fee_minor   BIGINT  NOT NULL CHECK (base_fee_minor >= 0),      -- gồm kg đầu tiên
     per_kg_fee_minor BIGINT  NOT NULL CHECK (per_kg_fee_minor >= 0),    -- mỗi kg tiếp theo (làm tròn lên)
-    free_over_minor  BIGINT,                                            -- miễn phí khi giá trị đơn >= mức này
-    days_min         INT     NOT NULL,
+    free_over_minor  BIGINT CHECK (free_over_minor IS NULL OR free_over_minor >= 0), -- miễn phí khi giá trị đơn >= mức này
+    days_min         INT     NOT NULL CHECK (days_min >= 0),
     days_max         INT     NOT NULL,
     active           BOOLEAN NOT NULL DEFAULT true,
-    UNIQUE (carrier, service_code, country_code, region_code)
+    UNIQUE (carrier, service_code, country_code, region_code),
+    CONSTRAINT shipping_rates_days_chk CHECK (days_max >= days_min)
 );
 
 CREATE TABLE shipments (
@@ -23,7 +24,8 @@ CREATE TABLE shipments (
     carrier         TEXT        NOT NULL DEFAULT '',
     service_code    TEXT        NOT NULL DEFAULT '',
     tracking_number TEXT UNIQUE,
-    status          TEXT        NOT NULL,
+    status          TEXT        NOT NULL CONSTRAINT shipments_status_chk
+        CHECK (status IN ('PENDING', 'LABEL_CREATED', 'PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED', 'FAILED', 'RETURNED', 'CANCELLED')),
     address         JSONB,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -33,7 +35,8 @@ CREATE INDEX shipments_customer ON shipments (customer_id, created_at DESC);
 CREATE TABLE shipment_events (
     id          BIGSERIAL PRIMARY KEY,
     shipment_id BIGINT      NOT NULL REFERENCES shipments (id) ON DELETE CASCADE,
-    status      TEXT        NOT NULL,
+    status      TEXT        NOT NULL CONSTRAINT shipment_events_status_chk
+        CHECK (status IN ('PENDING', 'LABEL_CREATED', 'PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED', 'FAILED', 'RETURNED', 'CANCELLED')),
     note        TEXT        NOT NULL DEFAULT '',
     location    TEXT        NOT NULL DEFAULT '',
     occurred_at TIMESTAMPTZ NOT NULL DEFAULT now()

@@ -4,7 +4,7 @@ CREATE TABLE assessments (
     checkout_id    TEXT        NOT NULL,
     customer_id    TEXT        NOT NULL,
     order_id       TEXT,
-    amount_minor   BIGINT      NOT NULL,
+    amount_minor   BIGINT      NOT NULL CHECK (amount_minor >= 0),
     currency       CHAR(3)     NOT NULL,
     payment_method TEXT        NOT NULL,
     score          INT         NOT NULL,
@@ -32,7 +32,7 @@ CREATE INDEX reviews_status ON reviews (status, created_at);
 CREATE TABLE customer_orders (
     order_id          TEXT PRIMARY KEY,
     customer_id       TEXT        NOT NULL,
-    amount_minor      BIGINT      NOT NULL,
+    amount_minor      BIGINT      NOT NULL CHECK (amount_minor >= 0),
     currency          CHAR(3)     NOT NULL,
     payment_method    TEXT,
     address_fp        TEXT,

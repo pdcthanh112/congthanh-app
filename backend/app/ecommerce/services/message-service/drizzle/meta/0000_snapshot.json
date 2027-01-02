@@ -56,7 +56,12 @@
       },
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "conversation_reads_last_read_seq_chk": {
+          "name": "conversation_reads_last_read_seq_chk",
+          "value": "\"message_service\".\"conversation_reads\".\"last_read_seq\" >= 0"
+        }
+      },
       "isRLSEnabled": false
     },
     "message_service.conversations": {
@@ -202,7 +207,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "conversations_last_seq_chk": {
+          "name": "conversations_last_seq_chk",
+          "value": "\"message_service\".\"conversations\".\"last_seq\" >= 0"
+        }
+      },
       "isRLSEnabled": false
     },
     "message_service.messages": {
@@ -328,7 +338,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "messages_seq_chk": {
+          "name": "messages_seq_chk",
+          "value": "\"message_service\".\"messages\".\"seq\" > 0"
+        }
+      },
       "isRLSEnabled": false
     },
     "message_service.outbox": {

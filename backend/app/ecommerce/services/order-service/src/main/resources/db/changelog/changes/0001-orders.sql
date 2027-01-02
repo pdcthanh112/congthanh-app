@@ -48,7 +48,10 @@ CREATE TABLE orders (
     updated_at       TIMESTAMPTZ    NOT NULL,
     version          BIGINT         NOT NULL DEFAULT 0,
     CONSTRAINT orders_status_chk CHECK (status IN ('PENDING', 'RESERVED', 'CONFIRMED', 'CANCELLED')),
-    CONSTRAINT orders_amounts_chk CHECK (subtotal >= 0 AND discount >= 0 AND total = subtotal - discount)
+    CONSTRAINT orders_currency_chk CHECK (currency ~ '^[A-Z]{3}$'),
+    -- Tổng khớp cách domain tính (Order.place): tạm tính - giảm giá + phí ship + thuế; giảm giá không vượt tạm tính.
+    CONSTRAINT orders_amounts_chk CHECK (subtotal >= 0 AND discount >= 0 AND discount <= subtotal
+        AND shipping_fee >= 0 AND tax >= 0 AND total = subtotal - discount + shipping_fee + tax)
 );
 
 CREATE INDEX orders_customer_placed ON orders (customer_id, placed_at DESC);

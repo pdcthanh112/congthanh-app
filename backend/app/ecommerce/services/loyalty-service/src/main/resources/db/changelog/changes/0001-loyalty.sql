@@ -17,7 +17,7 @@ CREATE TABLE lots (
     points      BIGINT         NOT NULL CHECK (points > 0),
     remaining   BIGINT         NOT NULL CHECK (remaining >= 0 AND remaining <= points),
     status      VARCHAR(10)    NOT NULL CHECK (status IN ('PENDING', 'AVAILABLE', 'EXPIRED', 'REVERSED')),
-    order_total NUMERIC(19, 4) NOT NULL,
+    order_total NUMERIC(19, 4) NOT NULL CHECK (order_total >= 0),
     earned_at   TIMESTAMPTZ    NOT NULL,
     confirm_at  TIMESTAMPTZ,
     expires_at  TIMESTAMPTZ

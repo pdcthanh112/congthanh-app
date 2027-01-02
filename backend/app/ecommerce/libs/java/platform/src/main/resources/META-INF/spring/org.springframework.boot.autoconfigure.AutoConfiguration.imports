@@ -1,2 +1,4 @@
 com.congthanh.platform.autoconfigure.PlatformAutoConfiguration
 com.congthanh.platform.temporal.TemporalAutoConfiguration
+com.congthanh.platform.security.GrpcSecurityAutoConfiguration
+com.congthanh.platform.security.ServiceAccountAutoConfiguration

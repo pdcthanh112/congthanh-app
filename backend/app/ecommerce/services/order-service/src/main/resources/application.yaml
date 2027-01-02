@@ -60,6 +60,11 @@ server:
   shutdown: graceful
 
 platform:
+  # Danh tính của order-service (Keycloak client credentials) cho bước saga gọi RPC bắt buộc JWT (Redeem/CancelRedemption).
+  service-account:
+    token-uri: ${SERVICE_ACCOUNT_TOKEN_URI:http://localhost:8080/realms/ecommerce/protocol/openid-connect/token}
+    client-id: ${SERVICE_ACCOUNT_CLIENT_ID:order-service}
+    client-secret: ${SERVICE_ACCOUNT_CLIENT_SECRET:}
   idempotency:
     paths: [/api/ecommerce/checkout]
     required: true

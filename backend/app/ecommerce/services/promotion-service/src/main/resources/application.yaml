@@ -73,3 +73,11 @@ logging:
   structured:
     format:
       console: ${LOG_FORMAT:ecs}
+
+platform:
+  # Báo giá giảm giá và tra mã là đọc công khai (giỏ của khách chưa đăng nhập). Redeem/CancelRedemption bắt buộc JWT.
+  grpc:
+    public-methods:
+      - ecommerce.promotion.v1.PromotionService/GetPromotion
+      - ecommerce.promotion.v1.PromotionService/GetPromotionByCode
+      - ecommerce.promotion.v1.PromotionService/QuoteDiscount

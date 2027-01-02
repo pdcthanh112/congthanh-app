@@ -10,7 +10,8 @@ x-go-env: &go-env
 x-node-env: &node-env
   DATABASE_URL: postgres://postgres:postgres@postgres:5432/ecommerce
   MIGRATE_ON_START: "true"
-  OIDC_ISSUER_URI: http://keycloak:8080/realms/ecommerce
+  # Issuer cố định theo KC_HOSTNAME của keycloak (địa chỉ trình duyệt thấy); JWKS vẫn lấy qua mạng nội bộ.
+  OIDC_ISSUER_URI: http://localhost:8180/realms/ecommerce
   JWT_JWKS_URL: http://keycloak:8080/realms/ecommerce/protocol/openid-connect/certs
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
   LOG_FORMAT: json
@@ -164,6 +165,10 @@ services:
       KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
       KC_DB_USERNAME: postgres
       KC_DB_PASSWORD: postgres
+      # Token luôn mang iss = địa chỉ trình duyệt dùng (localhost:8180), kể cả khi service gọi qua keycloak:8080;
+      # thiếu dòng này thì iss đổi theo host của request và service (OIDC_ISSUER_URI) từ chối token đăng nhập từ web.
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       KEYCLOAK_GATEWAY_SECRET: local-gateway-secret
       ORDER_SERVICE_CLIENT_SECRET: local-order-secret
       PRIVACY_SERVICE_CLIENT_SECRET: local-privacy-secret
@@ -355,7 +360,7 @@ services:
     ports: ["5008:5008", "29090:29090"]
     environment:
       <<: &java-env
-        OIDC_ISSUER_URI: http://keycloak:8080/realms/ecommerce
+        OIDC_ISSUER_URI: http://localhost:8180/realms/ecommerce
         JWT_JWKS_URL: http://keycloak:8080/realms/ecommerce/protocol/openid-connect/certs
         OTLP_TRACES_ENDPOINT: http://otel-collector:4318/v1/traces
         DATABASE_USER: postgres
@@ -377,6 +382,9 @@ services:
     ports: ["5006:5006", "19090:19090"]
     environment:
       <<: *java-env
+      SERVICE_ACCOUNT_TOKEN_URI: http://keycloak:8080/realms/ecommerce/protocol/openid-connect/token
+      SERVICE_ACCOUNT_CLIENT_ID: order-service
+      SERVICE_ACCOUNT_CLIENT_SECRET: local-order-secret
       DATABASE_URL: jdbc:postgresql://postgres:5432/ecommerce?currentSchema=order_service
       PRODUCT_GRPC_ADDR: product-service:29090
       PROMOTION_GRPC_ADDR: promotion-service:9095

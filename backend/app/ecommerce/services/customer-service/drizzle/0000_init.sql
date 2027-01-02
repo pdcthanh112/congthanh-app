@@ -54,4 +54,8 @@ CREATE TABLE "customer_service"."wishlist_items" (
 CREATE INDEX "search_history_recent_idx" ON "customer_service"."search_history" USING btree ("user_id","searched_at");--> statement-breakpoint
 CREATE INDEX "shipping_addresses_customer_idx" ON "customer_service"."shipping_addresses" USING btree ("customer_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "shipping_addresses_one_default" ON "customer_service"."shipping_addresses" USING btree ("customer_id") WHERE "customer_service"."shipping_addresses"."is_default";--> statement-breakpoint
-CREATE INDEX "wishlist_items_recent_idx" ON "customer_service"."wishlist_items" USING btree ("customer_id","added_at");
+CREATE INDEX "wishlist_items_recent_idx" ON "customer_service"."wishlist_items" USING btree ("customer_id","added_at");--> statement-breakpoint
+ALTER TABLE "customer_service"."shipping_addresses" ADD CONSTRAINT "shipping_addresses_country_code_chk" CHECK ("customer_service"."shipping_addresses"."country_code" ~ '^[A-Z]{2}$');--> statement-breakpoint
+ALTER TABLE "customer_service"."shipping_addresses" ADD CONSTRAINT "shipping_addresses_coordinates_chk" CHECK (("customer_service"."shipping_addresses"."latitude" IS NULL) = ("customer_service"."shipping_addresses"."longitude" IS NULL));--> statement-breakpoint
+ALTER TABLE "customer_service"."shipping_addresses" ADD CONSTRAINT "shipping_addresses_latitude_chk" CHECK ("customer_service"."shipping_addresses"."latitude" IS NULL OR "customer_service"."shipping_addresses"."latitude" BETWEEN -90 AND 90);--> statement-breakpoint
+ALTER TABLE "customer_service"."shipping_addresses" ADD CONSTRAINT "shipping_addresses_longitude_chk" CHECK ("customer_service"."shipping_addresses"."longitude" IS NULL OR "customer_service"."shipping_addresses"."longitude" BETWEEN -180 AND 180);

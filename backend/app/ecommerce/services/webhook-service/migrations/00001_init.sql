@@ -4,7 +4,7 @@ CREATE TABLE webhooks (
     name        TEXT        NOT NULL,
     url         TEXT        NOT NULL,
     secret      TEXT        NOT NULL,
-    events      TEXT[]      NOT NULL,
+    events      TEXT[]      NOT NULL CONSTRAINT webhooks_events_chk CHECK (cardinality(events) > 0),
     active      BOOLEAN     NOT NULL DEFAULT true,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -18,8 +18,9 @@ CREATE TABLE deliveries (
     event_id         TEXT        NOT NULL,
     event_type       TEXT        NOT NULL,
     payload          JSONB       NOT NULL,
-    status           TEXT        NOT NULL DEFAULT 'PENDING', -- PENDING, SUCCEEDED, DEAD
-    attempts         INT         NOT NULL DEFAULT 0,
+    status           TEXT        NOT NULL DEFAULT 'PENDING' CONSTRAINT deliveries_status_chk
+        CHECK (status IN ('PENDING', 'SUCCEEDED', 'DEAD')),
+    attempts         INT         NOT NULL DEFAULT 0 CONSTRAINT deliveries_attempts_chk CHECK (attempts >= 0),
     next_attempt_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     last_status_code INT,
     last_error       TEXT,

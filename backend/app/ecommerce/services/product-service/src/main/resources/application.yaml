@@ -130,3 +130,12 @@ platform:
   idempotency:
     paths: [/api/ecommerce/products, /api/ecommerce/products/*/variants]
     required: false
+  # RPC chỉ đọc dữ liệu catalog công khai: storefront-bff gọi cho khách chưa đăng nhập, order-service gọi nội bộ.
+  # RPC còn lại (UpdateProductStock) bắt buộc JWT (GrpcSecurityAutoConfiguration).
+  grpc:
+    public-methods:
+      - ecommerce.product.v1.ProductService/GetProductById
+      - ecommerce.product.v1.ProductService/GetProductsByIds
+      - ecommerce.product.v1.ProductService/GetProductDetails
+      - ecommerce.product.v1.ProductService/ValidateProducts
+      - ecommerce.product.v1.ProductService/GetProductsForOrder

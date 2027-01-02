@@ -19,8 +19,8 @@ CREATE TABLE stocks (
     quantity         INTEGER     NOT NULL DEFAULT 0 CHECK (quantity >= 0),
     reserved         INTEGER     NOT NULL DEFAULT 0 CHECK (reserved >= 0),
     in_transit       INTEGER     NOT NULL DEFAULT 0 CHECK (in_transit >= 0),
-    reorder_point    INTEGER     NOT NULL DEFAULT 0,
-    reorder_quantity INTEGER     NOT NULL DEFAULT 0,
+    reorder_point    INTEGER     NOT NULL DEFAULT 0 CHECK (reorder_point >= 0),
+    reorder_quantity INTEGER     NOT NULL DEFAULT 0 CHECK (reorder_quantity >= 0),
     discontinued     BOOLEAN     NOT NULL DEFAULT FALSE,
     created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -33,8 +33,8 @@ CREATE TABLE reservations (
     id          TEXT PRIMARY KEY,       
     customer_id TEXT        NOT NULL DEFAULT '',
     order_id    TEXT        NOT NULL DEFAULT '',
-    type        TEXT        NOT NULL,       -- ORDER | CART | QUOTE
-    status      TEXT        NOT NULL,       -- RESERVED | RELEASED | EXPIRED | COMMITTED
+    type        TEXT        NOT NULL CONSTRAINT reservations_type_chk CHECK (type IN ('ORDER', 'CART', 'QUOTE', 'FLASH_SALE')),
+    status      TEXT        NOT NULL CONSTRAINT reservations_status_chk CHECK (status IN ('RESERVED', 'RELEASED', 'EXPIRED', 'COMMITTED')),
     reason      TEXT        NOT NULL DEFAULT '',
     expires_at  TIMESTAMPTZ NOT NULL,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -48,7 +48,8 @@ CREATE TABLE reservation_items (
     product_id     TEXT    NOT NULL,
     warehouse_id   TEXT    NOT NULL,
     quantity       INTEGER NOT NULL CHECK (quantity > 0),
-    status         TEXT    NOT NULL DEFAULT 'RESERVED',
+    status         TEXT    NOT NULL DEFAULT 'RESERVED' CONSTRAINT reservation_items_status_chk
+        CHECK (status IN ('RESERVED', 'RELEASED', 'EXPIRED', 'COMMITTED')),
     PRIMARY KEY (reservation_id, stock_id)
 );
 

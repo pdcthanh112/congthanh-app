@@ -55,4 +55,7 @@ CREATE UNIQUE INDEX "conversations_pair_key" ON "message_service"."conversations
 CREATE INDEX "conversations_customer_idx" ON "message_service"."conversations" USING btree ("customer_id","last_message_at");--> statement-breakpoint
 CREATE INDEX "conversations_counterpart_idx" ON "message_service"."conversations" USING btree ("counterpart_id","last_message_at");--> statement-breakpoint
 CREATE UNIQUE INDEX "messages_seq_key" ON "message_service"."messages" USING btree ("conversation_id","seq");--> statement-breakpoint
-CREATE UNIQUE INDEX "messages_client_id_key" ON "message_service"."messages" USING btree ("conversation_id","sender_id","client_message_id");
+CREATE UNIQUE INDEX "messages_client_id_key" ON "message_service"."messages" USING btree ("conversation_id","sender_id","client_message_id");--> statement-breakpoint
+ALTER TABLE "message_service"."conversation_reads" ADD CONSTRAINT "conversation_reads_last_read_seq_chk" CHECK ("message_service"."conversation_reads"."last_read_seq" >= 0);--> statement-breakpoint
+ALTER TABLE "message_service"."conversations" ADD CONSTRAINT "conversations_last_seq_chk" CHECK ("message_service"."conversations"."last_seq" >= 0);--> statement-breakpoint
+ALTER TABLE "message_service"."messages" ADD CONSTRAINT "messages_seq_chk" CHECK ("message_service"."messages"."seq" > 0);

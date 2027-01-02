@@ -305,7 +305,24 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "shipping_addresses_country_code_chk": {
+          "name": "shipping_addresses_country_code_chk",
+          "value": "\"customer_service\".\"shipping_addresses\".\"country_code\" ~ '^[A-Z]{2}$'"
+        },
+        "shipping_addresses_coordinates_chk": {
+          "name": "shipping_addresses_coordinates_chk",
+          "value": "(\"customer_service\".\"shipping_addresses\".\"latitude\" IS NULL) = (\"customer_service\".\"shipping_addresses\".\"longitude\" IS NULL)"
+        },
+        "shipping_addresses_latitude_chk": {
+          "name": "shipping_addresses_latitude_chk",
+          "value": "\"customer_service\".\"shipping_addresses\".\"latitude\" IS NULL OR \"customer_service\".\"shipping_addresses\".\"latitude\" BETWEEN -90 AND 90"
+        },
+        "shipping_addresses_longitude_chk": {
+          "name": "shipping_addresses_longitude_chk",
+          "value": "\"customer_service\".\"shipping_addresses\".\"longitude\" IS NULL OR \"customer_service\".\"shipping_addresses\".\"longitude\" BETWEEN -180 AND 180"
+        }
+      },
       "isRLSEnabled": false
     },
     "customer_service.wishlist_items": {

@@ -1,5 +1,6 @@
 import { platformTables, snowflakeId } from '@ecommerce/platform';
-import { bigint, index, pgSchema, primaryKey, text, timestamp, uniqueIndex, varchar } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { bigint, check, index, pgSchema, primaryKey, text, timestamp, uniqueIndex, varchar } from 'drizzle-orm/pg-core';
 
 export const messageSchema = pgSchema('message_service');
 
@@ -23,6 +24,7 @@ export const conversations = messageSchema.table(
     uniqueIndex('conversations_pair_key').on(t.kind, t.customerId, t.counterpartId),
     index('conversations_customer_idx').on(t.customerId, t.lastMessageAt),
     index('conversations_counterpart_idx').on(t.counterpartId, t.lastMessageAt),
+    check('conversations_last_seq_chk', sql`${t.lastSeq} >= 0`),
   ],
 );
 
@@ -43,6 +45,8 @@ export const messages = messageSchema.table(
   (t) => [
     uniqueIndex('messages_seq_key').on(t.conversationId, t.seq),
     uniqueIndex('messages_client_id_key').on(t.conversationId, t.senderId, t.clientMessageId),
+    // seq cấp từ conversations.last_seq + 1 nên bắt đầu từ 1.
+    check('messages_seq_chk', sql`${t.seq} > 0`),
   ],
 );
 
@@ -55,7 +59,10 @@ export const conversationReads = messageSchema.table(
     userId: text().notNull(),
     lastReadSeq: bigint({ mode: 'number' }).notNull().default(0),
   },
-  (t) => [primaryKey({ columns: [t.conversationId, t.userId] })],
+  (t) => [
+    primaryKey({ columns: [t.conversationId, t.userId] }),
+    check('conversation_reads_last_read_seq_chk', sql`${t.lastReadSeq} >= 0`),
+  ],
 );
 
 export const { outbox, processedEvents } = platformTables(messageSchema);

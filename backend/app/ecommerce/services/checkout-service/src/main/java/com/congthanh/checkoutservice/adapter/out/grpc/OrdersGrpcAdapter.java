@@ -7,6 +7,7 @@ import com.congthanh.ecommerce.order.v1.OrderAddress;
 import com.congthanh.ecommerce.order.v1.OrderServiceGrpc;
 import com.congthanh.ecommerce.order.v1.PlaceOrderRequest;
 import com.congthanh.ecommerce.order.v1.PricedLine;
+import com.congthanh.platform.security.ForwardedBearerToken;
 import io.github.resilience4j.retry.annotation.Retry;
 import io.grpc.StatusRuntimeException;
 import org.springframework.grpc.client.GrpcChannelFactory;
@@ -20,7 +21,8 @@ class OrdersGrpcAdapter implements Orders {
     private final OrderServiceGrpc.OrderServiceBlockingStub stub;
 
     OrdersGrpcAdapter(GrpcChannelFactory channels) {
-        this.stub = OrderServiceGrpc.newBlockingStub(channels.createChannel("order"));
+        // PlaceOrder bắt buộc JWT: gửi kèm token của khách đang đặt hàng (lời gọi nằm trong request của họ).
+        this.stub = OrderServiceGrpc.newBlockingStub(channels.createChannel("order")).withInterceptors(new ForwardedBearerToken());
     }
 
     @Override

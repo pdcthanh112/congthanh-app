@@ -10,7 +10,7 @@ export class Loaders {
 
   constructor(svc: BackofficeService, principal: Principal | undefined) {
     this.summary = new DataLoader(async (ids) => {
-      const map = await svc.products.byIds(ids, true);
+      const map = await svc.products.byIds(ids, true, principal?.token);
       return ids.map((id) => map.get(id) ?? null);
     });
     this.detail = new DataLoader((ids) => Promise.all(ids.map((id) => svc.products.detail(id).catch((e: unknown) => e as Error))), { maxBatchSize: 20 });

@@ -28,6 +28,12 @@ public record DiscountRule(Kind kind, BigDecimal value, String currency, BigDeci
             throw PromotionException.invalid("unknown currency " + currency);
         }
         minSubtotal = minSubtotal == null ? BigDecimal.ZERO : minSubtotal;
+        if (minSubtotal.signum() < 0) {
+            throw PromotionException.invalid("minimum subtotal must not be negative");
+        }
+        if (maxDiscount != null && maxDiscount.signum() < 0) {
+            throw PromotionException.invalid("maximum discount must not be negative");
+        }
     }
 
     /** Số tiền giảm cho subtotal, không vượt quá subtotal, làm tròn theo số lẻ của tiền tệ. */

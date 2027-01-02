@@ -44,7 +44,7 @@ export class BackofficeService {
   }
 
   async assertCanManage(p: Principal, productId: string): Promise<void> {
-    const product = (await this.products.byIds([productId], true)).get(productId);
+    const product = (await this.products.byIds([productId], true, p.token)).get(productId);
     if (!product) throw DomainError.notFound(`product ${productId} not found`);
     if (hasAnyRole(p, [Role.ADMIN])) return;
     if (hasAnyRole(p, [Role.SELLER]) && product.sellerId === p.id) return;

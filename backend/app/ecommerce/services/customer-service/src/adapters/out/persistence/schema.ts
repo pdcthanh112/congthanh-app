@@ -1,6 +1,6 @@
 import { platformTables, snowflakeId } from "@ecommerce/platform";
 import { sql } from "drizzle-orm";
-import { boolean, doublePrecision, index, pgSchema, primaryKey, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core";
+import { boolean, check, doublePrecision, index, pgSchema, primaryKey, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core";
 
 export const customerSchema = pgSchema("customer_service");
 
@@ -31,6 +31,11 @@ export const shippingAddresses = customerSchema.table(
     uniqueIndex("shipping_addresses_one_default")
       .on(t.customerId)
       .where(sql`${t.isDefault}`),
+    // Khớp normalizeAddress: mã quốc gia ISO alpha-2 chữ hoa, toạ độ đi cùng nhau và trong miền hợp lệ.
+    check("shipping_addresses_country_code_chk", sql`${t.countryCode} ~ '^[A-Z]{2}$'`),
+    check("shipping_addresses_coordinates_chk", sql`(${t.latitude} IS NULL) = (${t.longitude} IS NULL)`),
+    check("shipping_addresses_latitude_chk", sql`${t.latitude} IS NULL OR ${t.latitude} BETWEEN -90 AND 90`),
+    check("shipping_addresses_longitude_chk", sql`${t.longitude} IS NULL OR ${t.longitude} BETWEEN -180 AND 180`),
   ],
 );
 

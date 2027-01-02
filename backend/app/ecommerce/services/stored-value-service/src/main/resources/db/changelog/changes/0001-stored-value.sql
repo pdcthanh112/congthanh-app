@@ -21,7 +21,7 @@ CREATE TABLE movements (
     reason        VARCHAR(64),
     reference     VARCHAR(128)   NOT NULL,
     order_id      VARCHAR(36),
-    balance_after NUMERIC(19, 4) NOT NULL,
+    balance_after NUMERIC(19, 4) NOT NULL CHECK (balance_after >= 0),
     at            TIMESTAMPTZ    NOT NULL,
     UNIQUE (type, reference)
 );

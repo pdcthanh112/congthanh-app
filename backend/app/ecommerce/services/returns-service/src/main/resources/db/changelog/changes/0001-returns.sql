@@ -4,7 +4,7 @@ CREATE TABLE order_snapshots (
     status       VARCHAR(16),
     payment_id   VARCHAR(36),
     currency     VARCHAR(3),
-    total        NUMERIC(19, 4),
+    total        NUMERIC(19, 4) CHECK (total IS NULL OR total >= 0),
     lines        JSONB,
     delivered_at TIMESTAMPTZ,
     updated_at   TIMESTAMPTZ    NOT NULL DEFAULT now()
@@ -23,7 +23,7 @@ CREATE TABLE return_requests (
     -- Khách chọn nhận hoàn tiền về phương thức gốc hay thành store credit (ADR 0025).
     refund_method  VARCHAR(16)    NOT NULL DEFAULT 'ORIGINAL_PAYMENT'
                                   CHECK (refund_method IN ('ORIGINAL_PAYMENT', 'STORE_CREDIT')),
-    restocking_fee NUMERIC(19, 4),
+    restocking_fee NUMERIC(19, 4) CHECK (restocking_fee IS NULL OR restocking_fee >= 0),
     payment_id     VARCHAR(36),
     note           TEXT,
     created_at     TIMESTAMPTZ    NOT NULL,
