@@ -596,8 +596,6 @@
   "footer": {
     "about": "CongThanhApp 是 Cong Thanh 的个人项目，包括电商网站、官方网站、员工管理页面和管理后台。详情见 <github>GitHub</github>。",
     "connect": "关注我",
-    "backend": "后端",
-    "frontend": "前端与云",
     "contact": "联系方式",
     "copyright": "© {year} CongThanhApp。保留所有权利。",
     "made_by": "由 pdcthanh 设计和开发",

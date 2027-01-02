@@ -765,8 +765,6 @@
   "footer": {
     "about": "CongThanhApp is Cong Thanh's personal project, including an e-commerce site, an official website, an employee management page and an admin site. See details on <github>GitHub</github>.",
     "connect": "Connect with me",
-    "backend": "Backend",
-    "frontend": "Frontend & Cloud",
     "contact": "Contact",
     "copyright": "© {year} CongThanhApp. All rights reserved.",
     "made_by": "Designed and built by pdcthanh",

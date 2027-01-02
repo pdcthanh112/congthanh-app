@@ -564,8 +564,6 @@
   "footer": {
     "about": "CongThanhApp は Cong Thanh の個人プロジェクトで、EC サイト、公式サイト、従業員管理ページ、管理画面を含みます。詳細は <github>GitHub</github> をご覧ください。",
     "connect": "SNS でつながる",
-    "backend": "バックエンド",
-    "frontend": "フロントエンド & クラウド",
     "contact": "お問い合わせ",
     "copyright": "© {year} CongThanhApp. All rights reserved.",
     "made_by": "デザイン・開発: pdcthanh",

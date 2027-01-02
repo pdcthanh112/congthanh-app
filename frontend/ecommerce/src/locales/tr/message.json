@@ -564,8 +564,6 @@
   "footer": {
     "about": "CongThanhApp, Cong Thanh'ın kişisel projesidir: e-ticaret sitesi, resmi web sitesi, çalışan yönetimi ve yönetici paneli. Ayrıntılar <github>GitHub</github>'da.",
     "connect": "Benimle bağlantı kurun",
-    "backend": "Backend",
-    "frontend": "Frontend ve Bulut",
     "contact": "İletişim",
     "copyright": "© {year} CongThanhApp. Tüm hakları saklıdır.",
     "made_by": "pdcthanh tarafından tasarlandı ve geliştirildi",

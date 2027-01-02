@@ -596,8 +596,6 @@
   "footer": {
     "about": "CongThanhApp은 Cong Thanh의 개인 프로젝트로 쇼핑몰, 공식 웹사이트, 직원 관리 페이지, 관리자 사이트를 포함합니다. 자세한 내용은 <github>GitHub</github>에서 확인하세요.",
     "connect": "소셜 채널",
-    "backend": "백엔드",
-    "frontend": "프론트엔드 & 클라우드",
     "contact": "연락처",
     "copyright": "© {year} CongThanhApp. 모든 권리 보유.",
     "made_by": "디자인 및 개발: pdcthanh",

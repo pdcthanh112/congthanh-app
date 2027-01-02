@@ -564,8 +564,6 @@
   "footer": {
     "about": "CongThanhApp er Cong Thanhs personlige prosjekt: nettbutikk, offisiell nettside, ansattadministrasjon og adminside. Detaljer på <github>GitHub</github>.",
     "connect": "Følg meg",
-    "backend": "Backend",
-    "frontend": "Frontend og sky",
     "contact": "Kontakt",
     "copyright": "© {year} CongThanhApp. Med enerett.",
     "made_by": "Designet og utviklet av pdcthanh",

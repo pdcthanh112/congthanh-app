@@ -771,8 +771,6 @@
   "footer": {
     "about": "CongThanhApp là dự án cá nhân của Công Thành, gồm trang thương mại điện tử, website chính thức, trang quản lý nhân viên và trang quản trị. Xem chi tiết trên <github>GitHub</github>.",
     "connect": "Kết nối với tôi",
-    "backend": "Backend",
-    "frontend": "Frontend & Cloud",
     "contact": "Liên hệ",
     "copyright": "© {year} CongThanhApp. Bảo lưu mọi quyền.",
     "made_by": "Thiết kế và phát triển bởi pdcthanh",

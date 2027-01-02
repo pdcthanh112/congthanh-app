@@ -564,8 +564,6 @@
   "footer": {
     "about": "CongThanhApp é o projeto pessoal de Cong Thanh: loja online, site oficial, gestão de funcionários e painel administrativo. Detalhes no <github>GitHub</github>.",
     "connect": "Conecte-se comigo",
-    "backend": "Backend",
-    "frontend": "Frontend e Cloud",
     "contact": "Contato",
     "copyright": "© {year} CongThanhApp. Todos os direitos reservados.",
     "made_by": "Projetado e desenvolvido por pdcthanh",

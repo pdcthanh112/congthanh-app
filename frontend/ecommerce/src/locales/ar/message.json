@@ -564,8 +564,6 @@
   "footer": {
     "about": "CongThanhApp مشروع شخصي لـ Cong Thanh يضم متجرًا إلكترونيًا وموقعًا رسميًا وصفحة لإدارة الموظفين ولوحة إدارة. التفاصيل على <github>GitHub</github>.",
     "connect": "تواصل معي",
-    "backend": "الواجهة الخلفية",
-    "frontend": "الواجهة الأمامية والسحابة",
     "contact": "تواصل",
     "copyright": "© {year} CongThanhApp. جميع الحقوق محفوظة.",
     "made_by": "تصميم وتطوير pdcthanh",

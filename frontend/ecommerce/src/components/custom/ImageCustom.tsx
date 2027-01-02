@@ -11,12 +11,18 @@ export interface ImageCustomProps extends Omit<ImageProps, 'src'> {
   ref?: Ref<HTMLImageElement>;
 }
 
+/** So ảnh theo đường dẫn: ảnh import tĩnh truyền từ Server Component là object mới sau mỗi lần server render lại. */
+const srcKey = (src: ImageProps['src']): string => {
+  if (typeof src === 'string') return src;
+  return 'default' in src ? src.default.src : src.src;
+};
+
 export default function ImageCustom({ src, fallbackSrc = IMAGE.defaultImage, fill, className, alt, onLoad, onError, ...props }: ImageCustomProps) {
-  const [failedSrc, setFailedSrc] = useState<ImageProps['src'] | null>(null);
-  const [loadedSrc, setLoadedSrc] = useState<ImageProps['src'] | null>(null);
-  const failed = !src || failedSrc === src;
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const failed = !src || failedSrc === srcKey(src);
   const current = failed ? fallbackSrc : src;
-  const loaded = loadedSrc === current;
+  const loaded = loadedSrc === srcKey(current);
 
   return (
     <Image
@@ -26,11 +32,11 @@ export default function ImageCustom({ src, fallbackSrc = IMAGE.defaultImage, fil
       fill={fill}
       className={cn(!loaded && 'animate-pulse bg-muted', fill && 'object-cover', className)}
       onLoad={(e) => {
-        setLoadedSrc(current);
+        setLoadedSrc(srcKey(current));
         onLoad?.(e);
       }}
       onError={(e) => {
-        if (src) setFailedSrc(src);
+        if (src) setFailedSrc(srcKey(src));
         onError?.(e);
       }}
     />
